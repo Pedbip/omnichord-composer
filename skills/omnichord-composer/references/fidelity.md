@@ -1,4 +1,4 @@
-# Omnichord Composer 3.1 | Sound, sources and limits
+# Omnichord Composer 3.2 | Sound, sources and limits
 
 ## Choose a reference
 
@@ -10,7 +10,7 @@ For [After the Last Train](../assets/last-train.json), the first bar exposes the
 python scripts/compare.py --score assets/last-train.json --out output/train
 ```
 
-The comparison checks byte-for-byte MIDI equality, renders three mono files and matches their integrated loudness to a common target of −20 LUFS or lower for peak headroom. It estimates peaks by 4× upsampling. The short file has the first 11.5 seconds of v2, half a second of silence and the same passage in v3 from 12 seconds. The excerpt pair is matched separately. Specify `--seconds` to change the excerpt length. Use a fresh output directory. The comparison measures changes between software versions. A physical A/B test needs a recording of the same performance on a known unit.
+This historical comparison turns off automatic calibration. The comparison checks byte-for-byte MIDI equality, renders three mono files and matches their integrated loudness to a common target of −20 LUFS or lower for peak headroom. It estimates peaks by 4× upsampling. The short file has the first 11.5 seconds of v2, half a second of silence and the same passage in v3 from 12 seconds. The excerpt pair is matched separately. Specify `--seconds` to change the excerpt length. Use a fresh output directory. The comparison measures changes between software versions. A physical A/B test needs a recording of the same performance on a known unit.
 
 ## What actually plays
 
@@ -82,6 +82,16 @@ For isolated notes, choose the DecentSampler edition with accessible WAV files. 
 | `Keyboard_` | `steady` | [Keyboard](https://github.com/benjamindehli/Omni-84/blob/main/DecentSampler/Keyboard.dspreset) |
 | `Bass_` | `bass` | [Bass](https://github.com/benjamindehli/Omni-84/blob/main/DecentSampler/Bass.dspreset) |
 
+### Automatic local setup
+
+Leave the official `Omni-84-DecentSampler*.zip` in `~/Downloads`. The installer and the first v3 render look in `~/.omnichord-composer/inbox` first, then Downloads. Each location can also contain an extracted folder of the same name. The newest matching item in the first matching location wins. To select a specific file or replace an existing cache, run `python scripts/local_profile.py "path/to/library.zip"` from this skill folder. At the repository root the equivalent is `python setup.py --omni84 "path/to/library.zip"`.
+
+The importer reads recognized single-note WAVs into temporary storage and validates 171 sounding pitches against the tested 2.2.0 layout. All four banks in that release sound one octave above their preset trigger numbers. The 559 ms bass recordings use a 500 ms minimum and a 450 ms spectral window. The other voices require 650 ms. An incomplete import cannot replace the working cache. A missing library leaves the stock engine available.
+
+The cache is `~/.omnichord-composer/profiles/omni84-v1.json`. Set `OMNICHORD_HOME` to choose another private parent for `profiles` and `inbox`. It is shared by project and user skill copies. A valid cache takes precedence over new downloads. Use `--stock` to skip profile loading or `--profile` to specify a different JSON. Version 2 retains its original defaults. Manual `--samples` notes take priority wherever matched. The measured voices apply wherever the score uses pulse, trem, steady or bass, including compatible selectors on other model presets.
+
+### Manual measurement
+
 Run the following from the skill directory using a Python environment with the requirements installed. Use only recordings you are authorized to analyze. Keep personal profiles in a private output directory.
 
 ```sh
@@ -91,4 +101,16 @@ python scripts/omni.py --score assets/last-train.json --profile output/my-84.jso
 
 The importer searches subdirectories and reads individual notes such as `SonicStrings2_3A.wav`. A file’s nominal trigger becomes `triggerNote`. The analyzer checks that register and its two neighboring octaves for the strongest fundamental candidate. It measures the selected pitch and saves the sounding MIDI note separately. Check the reported ranges and compare a few isolated tones by ear. Strong overtones can mislead octave selection. The importer reports invalid WAVs and stops on duplicate pitch assignments. Chords and percussion are excluded because a single fundamental cannot describe them. Without permission to analyze a library, use personal line recordings with the [standard workflow](panel.md#calibrate-from-your-own-recordings).
 
-The filename mapping and analysis were tested with synthetic signals. No accuracy claim for a physical OM-84 follows from this test. The [Omnidrums pack by Jake Lipiec](https://jakelipiec.gumroad.com/l/omnidrums) offers 11 individual drum sounds recorded through a preamp and tape. It is a separate reference for percussion with audible recording-chain coloration.
+The filename mapping was tested on synthetic signals and the 171 individual notes of a local 2.2.0 installation. A match to an individual physical unit would require a separate recording of that unit. The [Omnidrums pack by Jake Lipiec](https://jakelipiec.gumroad.com/l/omnidrums) offers 11 individual drum sounds recorded through a preamp and tape. It is a separate reference for percussion with audible recording-chain coloration.
+
+## Calibrated output check
+
+Run the following from the installed skill directory with a local profile. The comparison writes two full takes and `prior-then-clean.mp3`. The first passage uses the previous drive level. The second starts at 12 seconds with the reduced drive. Both use the same calibration, MIDI and loudness target.
+
+```sh
+python scripts/compare.py --score assets/blue-hour-ferry.json --drive-check --out output/drive
+```
+
+In a local test of the 26-second score, both full renders measured −20 LUFS. Compared with a least-squares linear fit to the oversampled amplifier input, the nonlinear residual fell from −28.5 to −39.6 dB relative to the fitted signal. The test used the entire mono recording immediately around the soft saturation stage. This measures added distortion on this performance only.
+
+High-frequency energy above 8 kHz measured approximately −64.3 dBFS RMS for stock v3, −67.6 for the earlier calibration and −67.8 after the adjustment, using a sixth-order Butterworth high-pass on the output WAVs. That band contains musical harmonics and percussion. It cannot identify hiss by itself. There was no clipping. The calibrated oscillator synthesizes harmonics and envelopes, so broadband noise from the source WAVs is never directly replayed in this mode. Timbre, tremolo and overlapping decays can still sound grainy. Use `profileDriveDb:0` to recall the previous saturation level.

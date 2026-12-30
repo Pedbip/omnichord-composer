@@ -1,4 +1,4 @@
-# Panel controls, MIDI output, and calibration • version 3.1
+# Panel controls, MIDI output, and calibration • version 3.2
 
 Program the panel by bar and by event in the JSON score. The skill renders the performance and can transmit a prepared sequence. Live gesture input would require a separate interface. See the [score reference](score.md) for notes and intensity, and the [panel](../assets/panel.json) and [drum kit](../assets/drum-kits.json) examples for complete scores.
 

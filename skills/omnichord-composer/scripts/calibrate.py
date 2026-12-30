@@ -10,12 +10,12 @@ import soundfile as sf
 from scipy import signal
 
 
-def measure(path, n, a4):
+def measure(path, n, a4, *, minimum_ms=650):
     y, sr = sf.read(path, dtype="float64", always_2d=True)
     x = y[:, np.argmax(np.std(y, axis=0))]
-    if len(x) < sr * 0.65 or not np.isfinite(x).all() or max(abs(x)) < 0.001:
+    if len(x) < sr * minimum_ms / 1000 or not np.isfinite(x).all() or max(abs(x)) < 0.001:
         raise ValueError(
-            f"{path}: supply at least 650 ms of an isolated note without extended silence"
+            f"{path}: supply at least {minimum_ms} ms of an isolated note without extended silence"
         )
     x = x - np.mean(x)
     env = np.sqrt(
@@ -132,7 +132,9 @@ def scan_omni84(folder, a4=440):
         )
         try:
             audio, sr = sf.read(path, frames=sf.info(path).samplerate, always_2d=True)
-            if len(audio) < 0.65 * sr or not np.isfinite(audio).all():
+            # Omni-84 2.2.0 bass one-shots last 559 ms. The spectral window uses 450 ms.
+            minimum_ms = 500 if lane == "bass" else 650
+            if len(audio) < minimum_ms * sr / 1000 or not np.isfinite(audio).all():
                 raise ValueError("short or invalid audio")
             y = audio[:, np.argmax(audio.std(axis=0))]
             power = abs(np.fft.rfft((y - y.mean()) * np.hanning(len(y)), sr * 2))
@@ -144,7 +146,7 @@ def scan_omni84(folder, a4=440):
 
             choices = [n for n in (nominal, nominal - 12, nominal + 12) if 24 <= n <= 113]
             note = max(choices, key=strength)
-            row = measure(path, note, a4)
+            row = measure(path, note, a4, minimum_ms=minimum_ms)
         except (ValueError, sf.LibsndfileError) as exc:
             skipped.append((path.name, str(exc)))
             continue

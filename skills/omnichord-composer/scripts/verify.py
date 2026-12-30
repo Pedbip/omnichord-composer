@@ -408,6 +408,8 @@ def verify_exchange():
             ("Bass_1C", 36),
         ]:
             y = 0.55 * np.sin(2 * np.pi * o.freq(n) * t) * np.exp(-t / 0.65)
+            if stem.startswith("Bass_"):
+                y = y[: round(48000 * 0.559)]
             sf.write(samples / (stem + ".wav"), y, 48000)
         profile = scan_omni84(dest)
         assert {k: v[0]["note"] for k, v in profile.items()} == {
@@ -442,3 +444,80 @@ def verify_exchange():
 
 
 verify_exchange()
+
+
+def verify_local_defaults():
+    """Exercise the private cache without depending on any downloaded library."""
+    import zipfile
+    from unittest.mock import patch
+
+    import local_profile as lp
+
+    with tempfile.TemporaryDirectory() as d:
+        root = Path(d)
+        data = {
+            name: [
+                {
+                    "note": n,
+                    "triggerNote": n - 12,
+                    "measuredHz": o.freq(n),
+                    "attack": 0.005,
+                    "decay": 0.8,
+                    "weights": [1, 0.25],
+                    "attackWeights": [1, 0.35],
+                    "phases": [0, 0],
+                }
+                for n in range(lo, hi + 1)
+            ]
+            for name, (lo, hi) in lp.RANGES.items()
+        }
+        assert sum(map(len, data.values())) == 171
+        with (
+            patch.object(lp, "home", return_value=root),
+            patch.object(Path, "home", return_value=root),
+        ):
+            assert not lp.default_profile()
+            path = root / "Downloads" / "Omni-84-DecentSampler-test.zip"
+            path.parent.mkdir()
+            with zipfile.ZipFile(path, "w") as z:
+                z.writestr("Samples/README.txt", "No audio")
+            assert lp.discover() == path
+            with patch.object(lp, "from_zip", return_value=data) as importer:
+                assert lp.default_profile() == data
+                assert lp.default_profile() == data
+                importer.assert_called_once_with(path)
+            try:
+                lp.install(path)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("Incomplete ZIP accepted")
+            assert lp.default_profile() == data
+            score = {
+                "model": "om84",
+                "output": "line",
+                "seconds": 1.7,
+                "pad": 0,
+                "bars": [{"chord": "Am7", "bass": [], "sweeps": [[0, 0, 5, 0.29, 0.9]]}],
+            }
+            for label, extra in (
+                ("automatic", {}),
+                ("manual", {"profile": data}),
+                ("previous", {"profileDriveDb": 0}),
+                ("stock", {"calibration": "stock"}),
+            ):
+                o.render({**score, **extra}, root / label)
+
+            def audio(name):
+                return (root / f"{name}.wav").read_bytes()
+
+            assert audio("automatic") == audio("manual")
+            assert audio("automatic") != audio("stock")
+            assert audio("automatic") != audio("previous")
+            assert len({p.read_bytes() for p in root.glob("*.mid")}) == 1
+    print(
+        "Verified profile discovery, failed import recovery, automatic calibration, headroom and stock override."
+    )
+
+
+verify_local_defaults()

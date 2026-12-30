@@ -1,4 +1,4 @@
-# Omnichord Composer 3.1
+# Omnichord Composer 3.2
 
 **An AI agent skill for composing original soundtracks inspired by the Suzuki Omnichord.** Describe a scene to Codex, Claude Code, or another agent that reads project instructions. The agent writes the notes, chords, and strumplate gestures into an editable JSON score. A local Python synthesizer renders it to WAV, MP3, and MIDI.
 
@@ -6,13 +6,29 @@
 
 The synthesizer runs on your CPU and works offline after installation. It needs no API key. Your AI agent may have its own connection or subscription requirements.
 
-**New in 3.1** · [Compose with Stylophone and synths](#other-projects) · [Play the 21-second duet](https://raw.githubusercontent.com/Pedbip/omnichord-composer/main/previews/signal-lights.mp3) · [Calibrate from local Omni-84 WAVs](skills/omnichord-composer/references/fidelity.md#model-specific-om-84-references)
+**[Automatic OM-84 calibration](#automatic-om-84-calibration)** · [Compose with Stylophone and synths](#other-projects) · [Play the 21-second duet](https://raw.githubusercontent.com/Pedbip/omnichord-composer/main/previews/signal-lights.mp3) · [Calibrate from local Omni-84 WAVs](skills/omnichord-composer/references/fidelity.md#model-specific-om-84-references)
+
+## Automatic OM-84 calibration
+
+Version 3.2 uses the local OM-84 measurements by default in v3 renders, including Stylophone duets. Once you have the [Dehli Musikk Omni-84 DecentSampler edition](https://benjamindehli.github.io/Omni-84/), calibration requires no file renaming, plugin installation or audio editing.
+
+1. Get the **DecentSampler ZIP** from the [official store](https://store.dehlimusikk.no/l/omni-84). Leave `Omni-84-DecentSampler-2.2.0.zip` in your Downloads folder. The publisher handles access to the library.
+2. Run `python setup.py --agent both --test` from the repository, or render normally with the standalone skill. Setup and the first v3 render look for the ZIP when no cached profile exists.
+3. Look for `Installed 171 measured notes` during import and `Using local Omni-84 profile` when rendering. The 120 harp notes, 32 keyboard notes and 19 bass notes are analyzed locally. No Dehli Musikk samples or derived profile are distributed here.
+
+For a different location or a fresh calibration use `python setup.py --omni84 "path/to/Omni-84-DecentSampler-2.2.0.zip"`. An extracted folder also works. Without the library the built-in engine remains available. Pass `--stock` to bypass the profile for one render.
+
+```sh
+python compose.py --score skills/omnichord-composer/assets/blue-hour-ferry.json --out output/ferry --mp3
+```
+
+[Blue Hour Ferry](skills/omnichord-composer/assets/blue-hour-ferry.json) begins with six seconds of exposed harp. The calibrated mix now enters the emulated amplifier 6 dB lower to reduce distortion during sweeps. The final loudness target stays the same. [Reproduce the listening test and review the measurements](skills/omnichord-composer/references/fidelity.md#calibrated-output-check).
 
 ## Hear the difference
 
 [**Play v2 followed by v3**](https://raw.githubusercontent.com/Pedbip/omnichord-composer/main/previews/last-train/v2-then-v3.mp3) · 23.5 seconds. The same passage starts again at **0:12**. Listen for the upper notes of the first sweep and the sustained chord that enters in the second bar.
 
-**After the Last Train** is a 30-second original cue at 84 BPM. All three renders use identical MIDI and matched loudness. [Editable score](skills/omnichord-composer/assets/last-train.json) · [MIDI](previews/last-train/last-train.mid)
+The following previews use the stock v3.0 sound. **After the Last Train** is a 30-second original cue at 84 BPM. All three renders use identical MIDI and matched loudness. [Editable score](skills/omnichord-composer/assets/last-train.json) · [MIDI](previews/last-train/last-train.mid)
 
 | Full recording | Sound |
 |---|---|
@@ -81,7 +97,7 @@ python setup.py --agent both --test
 The installer creates an isolated Python environment, installs dependencies, tests the engine, and registers the skill **in this project** for Codex and Claude Code. Listen to `output/test/panel.mp3`, then open the folder in your agent or start a new session there.
 
 - For one client, replace `both` with `codex` or `claude`.
-- To register the skill across your projects, run `python setup.py --agent both --user`. The installer upgrades unmodified v2 and v3.0 copies and leaves custom copies untouched.
+- To register the skill across your projects, run `python setup.py --agent both --user`. The installer upgrades known unmodified v2, v3.0 and v3.1 copies and leaves custom copies untouched.
 - To use the synthesizer alone, run `python setup.py`. [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md), and [SKILL.md](skills/omnichord-composer/SKILL.md) provide instructions for agents working in this repository.
 
 Try this prompt.
@@ -129,6 +145,12 @@ Save this as `scene.json` and run `python compose.py --score scene.json --out ou
 ```
 
 Each entry in `sweeps` describes a finger movement. In `[0, 0, 5, 0.5, 0.75]`, the sweep starts on beat zero, crosses contacts 0 through 5 in half a beat, and uses an intensity of 0.75. The two bars take six seconds. The tail adds two seconds for the sound to fade.
+
+## Tempo and OM-84 controls
+
+Set `bpm` once per score, from 20 to 300 in this engine. Use `meter:4` for four quarter notes per bar or `meter:3` for waltz. Turn on `mode:"auto"` with a rhythm to hear automatic bass and chord accents. The ten OM-84 style names are `rock1`, `rock2`, `disco`, `latin`, `country`, `march`, `tango`, `blues`, `swing` and `waltz`. Each pattern is an original arrangement.
+
+The software offers two harp layers, sustain, hold, sync, keyboard, transposition and chord memory. The [physical OM-84](https://www.omnichord-heaven.com/downloads/manuals/om-84/OM-84_Operation_Manual.html) also supports live tempo changes and footswitch-controlled memory playback. In the software, tempo is fixed for each render and memory advances by bar. The model presets share a note layout based on the OM-108. See the [panel guide](skills/omnichord-composer/references/panel.md) for the exact controls.
 
 ## What the emulation covers
 

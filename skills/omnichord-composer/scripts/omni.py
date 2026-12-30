@@ -13,6 +13,7 @@ import numpy as np
 import pyloudnorm as pyln
 import soundfile as sf
 from calibrate import interpolate, scan
+from local_profile import default_profile
 from miditx import live_messages, save_midi, transmit
 from rhythm import BEATS, COMP, DRUMS, drum, drums
 from scipy import signal
@@ -701,6 +702,16 @@ def render(s, dest, mp3=False):
     if engine not in ("v2", "v3"):
         raise ValueError("engine must be v2 or v3")
     modern = engine == "v3"
+    mode = s.get("calibration", "auto")
+    if mode not in ("auto", "stock"):
+        raise ValueError("calibration must be auto or stock")
+    if modern and "profile" not in s and mode == "auto":
+        profile = default_profile()
+        print("Using local Omni-84 profile." if profile else "Using stock v3 voices.")
+    drive = s.get("profileDriveDb", -6)
+    if not -18 <= drive <= 0:
+        raise ValueError("profileDriveDb must be between -18 and 0")
+    measured_used = False
     output = s.get("output", "studio")
     if output not in ("line", "studio", "speaker") or (not modern and output == "speaker"):
         raise ValueError("Use line, studio or (v3 only) speaker")
@@ -759,6 +770,7 @@ def render(s, dest, mp3=False):
             fade = min(len(y), 192)
             y[-fade:] *= np.linspace(1, 0, fade)
         else:
+            measured_used |= bool(profile.get(name))
             y = tone(
                 name,
                 n,
@@ -790,6 +802,10 @@ def render(s, dest, mp3=False):
     if modern:
         if direct:
             x = x[:, :1]
+        # Measured partials can sum more strongly on sweeps. Keep the output
+        # stage away from hard drive. The LUFS pass restores the listening level.
+        if measured_used:
+            x *= 10 ** (drive / 20)
         x = analog.output_stage(x, output == "speaker", s.get("ir"))
     end = min(len(x) // 2, max(240, round(SR * s.get("fade", 0.67))))
     x[-end:] *= np.cos(np.linspace(0, np.pi / 2, end))[:, None] ** 2
@@ -854,6 +870,9 @@ if __name__ == "__main__":
     p.add_argument("--output", choices=["line", "studio", "speaker"])
     p.add_argument("--ir", type=Path, help="Mono cabinet impulse response for speaker output")
     profiles = p.add_mutually_exclusive_group()
+    profiles.add_argument(
+        "--stock", action="store_true", help="Bypass automatic and embedded calibration"
+    )
     profiles.add_argument("--profile", type=Path)
     profiles.add_argument(
         "--calibrate",
@@ -884,6 +903,9 @@ if __name__ == "__main__":
             score["output"] = a.output
         if a.ir:
             score["ir"] = analog.read_ir(a.ir)
+        if a.stock:
+            score.pop("profile", None)
+            score["calibration"] = "stock"
         if a.calibrate:
             score["profile"] = scan(a.calibrate, score.get("a4", 440))
         if a.profile:

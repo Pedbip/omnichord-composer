@@ -3,9 +3,11 @@ name: omnichord-composer
 description: Compose, edit, and render original Suzuki Omnichord-inspired soundtracks in local Python. Use for electronic chord harp and strumplate arrangements, Stylophone Composer duets, synth routing from Omnichord chords or sweeps, hybrid sample playback, timbre calibration, Omni 1 and 2, voice demos, OM-108 note and tuning questions, and JSON, WAV, MIDI, or MP3 exports.
 ---
 
-# Omnichord Composer • v3.1
+# Omnichord Composer • v3.2
 
 For joint music with Stylophone or its synths, read the [duet guide](references/duets.md) and [Signal Lights](assets/signal-lights.json). Use one timeline. Let a synth follow `chords`, `root`, `plate` or `bass`, or write independent tracks. For synth-only music with the harp, omit the stylus track. Run the usual render command and check the combined MIDI and the two stems. To exchange a plain partner score without rendering, add `--export-stylophone`. Use `--stylophone-score` to import the other agent’s JSON.
+
+Use v3 with automatic local calibration by default. If the user has the official Omni-84 DecentSampler ZIP in Downloads, setup or first render measures it once. For a custom location use `python scripts/local_profile.py "path/to/library.zip"` from the skill directory. Check whether the renderer reports the local profile or stock voices before describing the sound. Use `--stock` for a deliberate comparison. Keep third-party samples and the user's private measurements outside the distributed skill.
 
 Start with the bundled v3 engine. Read the [sound and calibration guide](references/fidelity.md) when matching hardware, comparing engines or working with recordings. For a vintage two-layer cue, use `"model":"om84","mode":"manual","output":"line"` and explicit sweeps. Choose `speaker` for a small cabinet sound or `studio` for stereo. See [After the Last Train](assets/last-train.json) for a complete example. The 84 recorded chord buttons come from an unspecified model. Harp oscillators and cabinet filtering are approximations. Avoid claims of a verified hardware match.
 

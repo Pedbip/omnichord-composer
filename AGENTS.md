@@ -14,6 +14,10 @@ For sound, chord, or composition requests in this repository, read [the skill](s
 
 Read the [duet guide](skills/omnichord-composer/references/duets.md) and [example](skills/omnichord-composer/assets/signal-lights.json) for joint cues. Keep one tempo, meter, tuning and ending. Use synth followers to avoid rewriting changed chords, and hand-write independent stylus phrases. Deliver the joint JSON, mix, two stems, combined MIDI and expanded partner score. Use a trusted installed companion or specify its checkout with `--stylophone-dir`. An absent companion still permits score export with `--export-stylophone`.
 
+## Local calibration
+
+Keep automatic calibration enabled for standard v3 cues. Check the render log before describing which profile was used. See [local setup](skills/omnichord-composer/references/fidelity.md#automatic-local-setup). Do not commit private profiles, downloaded library files or individual third-party samples.
+
 ## Choosing the sound
 
 - Read the [v3 sound guide](skills/omnichord-composer/references/fidelity.md) for reference matching and sample provenance. For a classic sound, try `omni1` with `sub` at 0.30, a short sweep, two taps, and a rest. Set `output` to `line` for dry mono. Write explicit `sweeps` in manual and auto modes.

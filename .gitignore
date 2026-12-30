@@ -12,3 +12,9 @@ Thumbs.db
 /profile.json
 /.agents/skills/omnichord-composer/
 /.claude/skills/omnichord-composer/
+# Keep personal measurements and third-party sample packs private.
+/Omni-84-DecentSampler*/
+Omni-84-DecentSampler*.zip
+omni84-v1.json
+om84-profile.json
+.omnichord-composer/

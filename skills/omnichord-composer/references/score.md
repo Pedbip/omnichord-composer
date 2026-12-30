@@ -21,6 +21,8 @@ All musical times are in quarter-note beats, counting from zero in each bar. Onl
 |---|---|---|
 | `stylophone` | absent | Optional partner score containing written tracks or synth followers |
 | `duetMix` | optional | Post-render balance of the Omnichord and partner buses |
+| `calibration` | `auto` | Use the local Omni-84 profile when available. `stock` skips automatic loading. `--stock` bypasses embedded profiles as well |
+| `profileDriveDb` | −6 | Input gain of the output stage on v3 mixes using measured voices, −18 to 0 dB. Zero reproduces the previous drive |
 | `engine` | `v3` | Hybrid rendering. Use `v2` for legacy synthesis |
 | `output` | `studio` | Stereo studio, dry mono `line` or mono `speaker`. The CLI can override this |
 | `recordedChords` | true | Use the bundled 84 buttons. False selects separate synthesized notes |
