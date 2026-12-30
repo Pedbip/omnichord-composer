@@ -521,3 +521,129 @@ def verify_local_defaults():
 
 
 verify_local_defaults()
+
+
+def verify_om84():
+    import om84
+    import pedal
+    from duet import expand
+    from tempo import TempoMap
+
+    totals = {
+        "rock1": (28, 6, 8),
+        "rock2": (26, 4, 8),
+        "disco": (44, 10, 11),
+        "latin": (34, 8, 7),
+        "country": (29, 4, 4),
+        "march": (18, 5, 4),
+        "tango": (20, 10, 10),
+        "blues": (17, 12, 5),
+        "swing": (22, 6, 4),
+        "waltz": (14, 4, 3),
+    }
+    assert om84.PATTERNS.keys() == totals.keys()
+    for style, expected in totals.items():
+        meter = 3 if style == "waltz" else 4
+        bars = 1 if style == "blues" else 2
+        score = {
+            "mode": "auto",
+            "model": "om84",
+            "rhythm": style,
+            "meter": meter,
+            "bars": [{"chord": "C", "bpm": 80 + i * 20} for i in range(bars)],
+        }
+        ev, _ = o.arrange(score)
+        drums = [e for e in ev if e[0] == "drums"]
+        bass = [e for e in ev if e[0] == "bass"]
+        assert (len(drums), len(ev.buttons), len(bass)) == expected
+        assert all(e[2] in {36, 37, 38, 42, 49} for e in drums)
+        assert all(e[2] in {36, 40, 43} for e in bass)
+        if style == "rock1":
+            assert np.allclose([ev.tempo.beats(e[1]) for e in bass], [0, 1.5, 2, 4, 5.5, 6, 7, 7.5])
+            assert [e[2] for e in bass] == [36, 36, 43, 36, 36, 43, 40, 43]
+    for root in roots:
+        for buttons, quality in om84.BUTTONS.items():
+            assert om84.chord_symbol([root, buttons]) == root + quality
+
+    score = {
+        "bpm": 60,
+        "mode": "manual",
+        "model": "om84",
+        "memory": ["C", "-", "G7", "Am"],
+        "skipTo": 3,
+        "bars": [
+            {"pedal": [0, 1, 2, [3, "skip"]], "melody": [[1, "key:0", 0.5, 0.7]]},
+            {"pedal": [[0, "repeat"], 0.5], "instantOff": 2},
+        ],
+    }
+    ev, _ = o.arrange(score)
+    assert ev.buttons == {0: "0:", 2: "7:7", 3: "9:m", 4: "9:m", 4.5: "0:"}
+    assert ev.stops == [6] and any(e[0] == "key" for e in ev)
+
+    for button in range(20):
+        keys, _ = o.arrange(
+            {
+                "model": "om84",
+                "mode": "keyboard",
+                "transpose": 3,
+                "bars": [{"octave": -1, "melody": [[0, f"key:{button}", 0.5, 0.7]]}],
+            }
+        )
+        assert keys.raw[0][2] == 48 + button
+
+    def cc(value):
+        return mido.Message("control_change", control=64, value=value)
+
+    capture = pedal.capture(
+        dict(score, tempoMap=[[0, 2, 120]]),
+        [(7, cc(127)), (7.1, cc(127)), (7.2, cc(0)), (10.5, cc(127))],
+    )
+    assert [b["pedal"] for b in capture["bars"]] == [[0], [1]]
+    bad = [
+        {"memory": ["C"] * 52},
+        {"tempoMap": [[0, 1, 180], [0, 0.5, 80]]},
+        {"tempoMap": [[0, 4, 70]]},
+        {"tempoMap": [[0, 0, 320]]},
+        {"bars": [{"endBpm": 0}]},
+        {"bars": [{"endBpm": 120}], "tempoMap": [[0, 1, 90]]},
+    ]
+    for change in bad:
+        try:
+            o.arrange({**score, **change})
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(change)
+    test = {
+        "bpm": 60,
+        "tail": 0,
+        "tempoMap": [[0, 2, 120]],
+        "mode": "studio",
+        "bars": [
+            {"chord": "C", "sweeps": [[1, 1, 1, 0, 0.8, 4]]},
+            {"endBpm": 60, "sweeps": []},
+            {"bpm": 100},
+        ],
+    }
+    clock = TempoMap(test)
+    assert clock.at(4) == 3 and abs(clock.at(8) - (3 + 4 * math.log(2))) < 1e-9
+    assert np.allclose([clock.beats(clock.at(i / 7)) for i in range(105)], np.arange(105) / 7)
+    ev, dur = o.arrange(test)
+    main = next(e for e in ev if e[0] == "main")
+    assert abs(main[3] - (clock.at(5) - 1)) < 1e-9
+    partner = expand(dict(test, stylophone={"voice": "pluck", "follow": "plate"}), ev, dur)
+    assert partner["bars"][0][0][2] == 4
+    ticks = [t for t, m in o.live_messages(ev, test, dur) if m.type == "clock"]
+    assert len(ticks) == 12 * 24 and np.allclose(ticks, [clock.at(i / 24) for i in range(288)])
+    with tempfile.TemporaryDirectory() as tmp:
+        f = Path(tmp) / "ramp.mid"
+        o.save_midi(f, ev, test, dur)
+        mid = mido.MidiFile(f)
+        assert abs(mid.length - dur) < 0.0001
+        assert sum(1 for m in mid if m.type == "set_tempo") == 99
+    print(
+        "Verified ten OM-84 cycles, button combinations, playback cues, pedal edges, tempo ramps, synth follow and MIDI clock."
+    )
+
+
+verify_om84()

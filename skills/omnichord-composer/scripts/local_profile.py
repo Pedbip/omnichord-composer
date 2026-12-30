@@ -21,7 +21,7 @@ def home():
 
 
 def cache_path():
-    return home() / "profiles" / "omni84-v1.json"
+    return home() / "profiles" / "omni84-v2.json"
 
 
 def discover():
@@ -121,6 +121,14 @@ def default_profile():
         print(
             f"Omni-84 calibration unavailable ({exc}). Rebuild with --omni84 PATH.", file=sys.stderr
         )
+    old = cache_path().with_name("omni84-v1.json")
+    if old.is_file():
+        try:
+            result = validate(json.loads(old.read_text(encoding="utf8")))
+            print("Using previous calibration. Supply the archive to update harmonic analysis.")
+            return result
+        except (OSError, ValueError, KeyError, TypeError):
+            pass
     return {}
 
 

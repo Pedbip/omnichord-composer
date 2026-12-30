@@ -69,3 +69,9 @@ The first command needs only Omnichord Composer. It writes `output/exchange.styl
 - `.mid` uses a single tempo track. The partner uses MIDI channels 7, 8, 9, 11–15 as needed. Channel 10 stays available for Omnichord drums. `.omnichord.mid` and `.stylophone.mid` retain their native routing. The MIDI files carry notes, not the final audio balance.
 - `.stylophone.json` is the expanded partner score. `.stylophone.tabs.txt` appears for a stylus performance. Keep the original joint JSON as the editable source.
 - `python setup.py --test` checks score expansion even without the companion. When both skills are discoverable it also checks audio alignment, the stem sum, MIDI channel separation and tab export. Live MIDI flags are for solo scores only.
+
+## Variable tempo
+
+Keep [tempo changes](om84.md#change-tempo-during-a-cue) on the Omnichord side. The adapter expands synth patterns on the regular beat grid, then retimes the partner's strokes and slide contacts before synthesis. All three MIDI files carry the conductor track. Notes retain their original pitch.
+
+Keep `.stylophone.tempo.json` beside `.stylophone.json` when exchanging a score with changing BPM. The plain JSON alone plays at a constant reference speed in standalone Stylophone Composer. Use `--stylophone-score` on a matching Omnichord score without an embedded partner to recover the timing. Explicit Omnichord tempo changes take precedence. The adapter uses the installed Python companion's score, mix and MIDI functions. Use a trusted installation.

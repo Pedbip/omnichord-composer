@@ -10,7 +10,7 @@ import soundfile as sf
 from scipy import signal
 
 
-def measure(path, n, a4, *, minimum_ms=650):
+def measure(path, n, a4, *, minimum_ms=650, separate_body=False):
     y, sr = sf.read(path, dtype="float64", always_2d=True)
     x = y[:, np.argmax(np.std(y, axis=0))]
     if len(x) < sr * minimum_ms / 1000 or not np.isfinite(x).all() or max(abs(x)) < 0.001:
@@ -55,6 +55,26 @@ def measure(path, n, a4, *, minimum_ms=650):
 
     early, _ = snapshot(max(0.075, 6 / measured))
     _, phases = snapshot(0.45)
+    if separate_body:
+        # Tremolo creates sidebands and the bass changes shape during its decay.
+        # Locate the local fundamental before measuring each partial. Avoid a
+        # wide search for upper harmonics crossing into the next harmonic.
+        def partials(start, stop):
+            data = x[round(sr * start) : round(sr * stop)]
+            bins = abs(np.fft.rfft(data * np.hanning(len(data)), 4 * sr))
+            centre = round(4 * measured)
+            radius = max(12, round(0.01 * centre))
+            lo = centre - radius
+            base = lo + np.argmax(bins[lo : centre + radius + 1])
+            result = []
+            for k in range(1, len(weights) + 1):
+                delta = min(round(0.24 * base), max(12, round(base * k * 0.003)))
+                result.append(bins[k * base - delta : k * base + delta + 1].max())
+            return np.clip(np.asarray(result) / max(1e-10, result[0]), 0, 4)
+
+        early = partials(0, max(0.09, 6 / measured))
+        weights = partials(0.155, 0.425).tolist()
+
     t = np.arange(len(env)) / sr
     attack = np.flatnonzero(env >= 0.8)[0] / sr / 1.61
     valid = (t > 0.09) & (t < 1.3) & (env > 0.09)
@@ -92,6 +112,8 @@ def interpolate(choices, n):
         return lo
     u = (n - lo["note"]) / (hi["note"] - lo["note"])
     out = {}
+    if lo.get("separateBody") and hi.get("separateBody"):
+        out["separateBody"] = True
     for key in ("attack", "decay", "rate", "depth"):
         if key in lo or key in hi:
             default = 5.65 if key == "rate" else 0
@@ -146,7 +168,8 @@ def scan_omni84(folder, a4=440):
 
             choices = [n for n in (nominal, nominal - 12, nominal + 12) if 24 <= n <= 113]
             note = max(choices, key=strength)
-            row = measure(path, note, a4, minimum_ms=minimum_ms)
+            row = measure(path, note, a4, minimum_ms=minimum_ms, separate_body=True)
+            row["separateBody"] = True
         except (ValueError, sf.LibsndfileError) as exc:
             skipped.append((path.name, str(exc)))
             continue

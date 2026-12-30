@@ -107,15 +107,21 @@ def events(ev, s, dur, preset):
 
 def save_midi(path, ev, s, dur):
     mid = mido.MidiFile(type=1, ticks_per_beat=960)
-    tempo = mido.bpm2tempo(s.get("bpm", 90))
+    clock = ev.tempo
 
     def tick(t):
-        return round(mido.second2tick(t, 960, tempo))
+        return round(clock.beats(t) * 960)
 
     tr = mid.add_track("Tempo")
-    tr.append(mido.MetaMessage("set_tempo", tempo=tempo))
-    tr.append(mido.MetaMessage("time_signature", numerator=s.get("meter", 4), denominator=4))
-    tr.append(mido.MetaMessage("end_of_track", time=tick(dur)))
+    previous = 0
+    for position, tempo in clock.midi_changes(dur):
+        tr.append(mido.MetaMessage("set_tempo", tempo=tempo, time=position - previous))
+        if position == 0:
+            tr.append(
+                mido.MetaMessage("time_signature", numerator=s.get("meter", 4), denominator=4)
+            )
+        previous = position
+    tr.append(mido.MetaMessage("end_of_track", time=tick(dur) - previous))
     msgs = events(ev, s, dur, s.get("preset", 0))
     for part, ch in CHANNELS.items():
         selected = [(tick(t), order, m) for t, order, m in msgs if m.channel == ch]
@@ -142,10 +148,10 @@ def live_messages(ev, s, dur):
     stream = events(ev, s, dur, preset)
     if preset != 4:
         # 24 clock messages per quarter. Do not embed MIDI real-time bytes in SMF.
-        interval = 60 / s.get("bpm", 90) / 24
-        for k in range(int(dur / interval) + 1):
-            if k * interval < dur - 1e-9:
-                stream.append((k * interval, -1, mido.Message("clock")))
+        for k in range(int(ev.tempo.beats(dur) * 24) + 1):
+            at = ev.tempo.at(k / 24)
+            if at < dur - 1e-9:
+                stream.append((at, -1, mido.Message("clock")))
         for t, what in ev.transport:
             stream.append((min(t, dur), -2, mido.Message(what)))
     if s.get("activeSense", True):

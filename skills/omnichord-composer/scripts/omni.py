@@ -9,14 +9,17 @@ from itertools import pairwise
 from pathlib import Path
 
 import analog
+import local_bank
 import numpy as np
+import om84
 import pyloudnorm as pyln
 import soundfile as sf
 from calibrate import interpolate, scan
-from local_profile import default_profile
+from local_profile import default_profile, discover
 from miditx import live_messages, save_midi, transmit
 from rhythm import BEATS, COMP, DRUMS, drum, drums
 from scipy import signal
+from tempo import TempoMap
 
 SR = 48000
 TAU = 2 * np.pi
@@ -278,12 +281,18 @@ def tone(name, n, gate, sus, a4, offset, profile=None, vibrato=0, modern=False):
         y = np.sin(x + index * np.exp(-t / 0.185) * np.sin(x * 2))
     else:
         attack, decay, partials = BANK[name]
+    if modern and measured and "phases" in measured:
+        if measured.get("separateBody"):
+            u = np.clip((t - 0.055) / 0.125, 0, 1)
+            early = 1 - u * u * (3 - 2 * u)
+        else:
+            early = np.exp(-t / 0.095)
     for ratio, level in partials:
         if f * ratio > SR * 0.45:
             continue
         if modern and measured and "phases" in measured:
             partial = np.cos(x * ratio + measured["phases"][ratio - 1])
-            level = level + (measured["attackWeights"][ratio - 1] - level) * np.exp(-t / 0.095)
+            level = level + (measured["attackWeights"][ratio - 1] - level) * early
         else:
             partial = np.sin(x * ratio)
         if (
@@ -330,6 +339,7 @@ class Performance(list):
         self.stops = []
         self.positions = {}
         self.buttons = {}
+        self.vintage = set()
         self.harmony = []
         self.transport = []
         self.raw = []
@@ -341,15 +351,14 @@ def arrange(s):
     rng = np.random.default_rng(s.get("seed", 84))
     tr = s.get("transpose", 0)
     meter = s.get("meter", 4)
-    bpm = s.get("bpm", 90)
-    if meter not in (3, 4) or not 20 <= bpm <= 300 or type(tr) != int or not -6 <= tr <= 6:
+    if meter not in (3, 4) or type(tr) != int or not -6 <= tr <= 6:
         raise ValueError("Use 3/4 or 4/4, 20–300 BPM and an integer transposition from -6 to 6")
     if s.get("octave", 0) not in (-1, 0, 1):
         raise ValueError("octave must be -1, 0 or 1")
     if s.get("preset", 0) not in range(5):
         raise ValueError("MIDI preset must be between 0 and 4")
-    beat = 60 / bpm
     ev = Performance()
+    clock = ev.tempo = TempoMap(s)
 
     def add(part, at, n, gate, v, sound, pan=0, sus=1, raw=False):
         if not sound or v == 0:
@@ -364,7 +373,9 @@ def arrange(s):
             and -1 <= pan <= 1
         ):
             raise ValueError((part, at, n, gate, v, sound, pan, sus))
-        (ev.raw if raw else ev).append((part, at * beat, n, gate * beat, v, sound, pan, sus))
+        (ev.raw if raw else ev).append(
+            (part, clock.at(at), n, clock.gate(at, gate), v, sound, pan, sus)
+        )
 
     held = None
     launch = None
@@ -373,6 +384,9 @@ def arrange(s):
     memory = s.get("memory", [])
     if not isinstance(memory, list) or len(memory) > 120:
         raise ValueError("memory accepts up to 120 chord symbols")
+    playback = om84.Playback(s)
+    memory = playback.slots
+    last_bank = None
     for i, b in enumerate(s["bars"]):
         start = i * meter
         end = start + meter
@@ -382,65 +396,81 @@ def arrange(s):
             raise ValueError("Choose studio, manual, auto or keyboard mode")
         keyboard = mode == "keyboard"
         hold = cfg.get("hold", True)
-        sync = cfg.get("sync", False) and not keyboard
         style = cfg.get("rhythm", "off")
         model = cfg.get("model", "om108")
+        if model == "om84" and len(memory) > 51:
+            raise ValueError("OM-84 memory accepts up to 51 chords")
+        if playback.manual and (keyboard or not hold):
+            raise ValueError("Pedal playback needs hold and a chord mode. Add melody directly.")
+        sync = cfg.get("sync", mode == "auto" and model == "om84") and not keyboard
+        bank = cfg.get(
+            "rhythmBank", "om84" if model == "om84" and style in om84.PATTERNS else "studio"
+        )
+        if bank not in ("om84", "studio"):
+            raise ValueError("Choose om84 or studio for rhythmBank")
         default_voice, default_kit = MODEL_DEFAULTS[model]
         kit = cfg.get("kit", default_kit)
-        if kit not in ("om84", "om108") or style not in ("off", *BEATS):
+        if kit not in ("om84", "om108") or style not in (
+            "off",
+            *(om84.PATTERNS if bank == "om84" else BEATS),
+        ):
             raise ValueError((kit, style))
         if style != "off" and (style == "waltz") != (meter == 3):
             raise ValueError("Use 3/4 for waltz and 4/4 for the other rhythms")
         accent = cfg.get("level", 1)
-        remembered = memory[i % len(memory)] if memory else ("C" if mode == "studio" else None)
-        chord = b.get("chord", remembered)
-        press = b.get("press", 0)
-        if not 0 <= press < meter:
-            raise ValueError("press falls outside the bar")
-        if keyboard or chord == "-":
-            held = chord = None
-        hit = start + press
-        if not hold:
-            held = None
-        if chord:
-            held = chord
+        if cfg.get("octave", 0) not in (-1, 0, 1):
+            raise ValueError("octave must be -1, 0 or 1")
+        if playback.manual:
+            spans = [(start + a, start + z, name) for a, z, name in playback.spans(b, meter, held)]
+            hit, chord = next(((a, name) for a, _, name in spans if name), (start, None))
         else:
-            hit = start
-        onset = hit
-        until = end if hold else min(end, onset + b.get("chordLength", 1))
-        if until <= onset:
-            raise ValueError("chordLength must be positive")
+            remembered = memory[i % len(memory)] if memory else ("C" if mode == "studio" else None)
+            chord = om84.chord_symbol(b.get("chord", remembered))
+            press = b.get("press", 0)
+            if not 0 <= press < meter:
+                raise ValueError("press falls outside the bar")
+            if keyboard or chord == "-":
+                held = chord = None
+            if not hold:
+                held = None
+            hit = start + press if chord else start
+            held = chord or held
+            until = end if hold else min(end, hit + b.get("chordLength", 1))
+            if until <= hit:
+                raise ValueError("chordLength must be positive")
+            spans = [(hit, until, held)]
         off = b.get("instantOff")
         if off is not None and not 0 <= off <= meter:
             raise ValueError("instantOff falls outside the bar")
-        stop = off is not None and sync
+        stop = off is not None and (sync or (model == "om84" and not keyboard))
         if stop:
-            until = min(until, start + off)
-            ev.stops.append(until * beat)
+            ev.stops.append(clock.at(start + off))
         bar_limit = start + off if stop else end
-        if launch is not None and (style == "off" or previous != style or active_sync != sync):
+        if launch is not None and (
+            style == "off" or previous != style or last_bank != bank or active_sync != sync
+        ):
             if style == "off" or active_sync != sync:
-                ev.transport.append((start * beat, "stop"))
+                ev.transport.append((clock.at(start), "stop"))
                 launch = None
             else:
                 launch = start
         active_sync = sync
-        previous = style
+        previous, last_bank = style, bank
         if launch is None and style != "off" and (not sync or chord):
             initial = hit if sync else start
             if initial < bar_limit:
                 launch = initial
-                ev.transport.append((launch * beat, "start"))
+                ev.transport.append((clock.at(launch), "start"))
         voice = cfg.get("voice", default_voice)
         main, sub, _ = ALL_VOICES[voice]
         sus = cfg.get("sustain", 1.15)
         amount = cfg.get("sub", 0.31 if model in ("om84", "om108") else 0)
         pad = cfg.get("pad", 0.26)
         drum_level = cfg.get("drum", 0.65)
-        key = cfg.get("key", voice if keyboard else "omni2")
+        key = cfg.get("key", "omni1" if model == "om84" else voice if keyboard else "omni2")
         ev.cc.append(
             (
-                start * beat,
+                clock.at(start),
                 [
                     cfg.get("main", 1),
                     pad,
@@ -451,8 +481,10 @@ def arrange(s):
                 sus,
             )
         )
-        sweeps = b.get("sweeps", [[0, 0, 5, 0.48, 0.7]] if mode == "studio" else [])
-        if sweeps and not held:
+        sweeps = b.get(
+            "sweeps", [[0, 0, 5, 0.48, 0.7]] if mode == "studio" and not playback.manual else []
+        )
+        if sweeps and not any(name for _, _, name in spans):
             raise ValueError("The strumplate needs an active chord. Use hits for drums.")
 
         def percussion(
@@ -478,11 +510,32 @@ def arrange(s):
                     -0.24 if n in (42, 46) else 0.07,
                 )
 
-        if held:
+        cycles = []
+        if launch is not None:
+            first_cycle = max(0, int((start - launch) // meter))
+            for cycle in (first_cycle, first_cycle + 1):
+                origin = launch + cycle * meter
+                if origin >= bar_limit:
+                    continue
+                cycles.append((cycle, origin))
+                fill = b.get("fill", False)
+                hits = (
+                    om84.pattern(style, cycle, 0, "", fill)[0]
+                    if bank == "om84"
+                    else drums(style, rng, cycle, fill)
+                )
+                for t, n, v in hits:
+                    percussion(origin + t, n, v)
+
+        contact_times = {}
+        for onset, until, held in spans:
+            until = min(until, bar_limit)
+            if not held or until <= onset:
+                continue
             row = plate(held, tr, s.get("add9", "no3"))
             if onset < until:
                 ev.harmony.append((onset, until - onset, row[:3], accent))
-            for gesture in sweeps:
+            for gesture_index, gesture in enumerate(sweeps):
                 at, first, last, spread, vol = gesture[:5]
                 if (
                     len(gesture) not in (5, 6)
@@ -499,7 +552,13 @@ def arrange(s):
                     u = j / max(steps, 1)
                     when = start + at + spread * (0.62 * u + 0.38 * u**1.55)
                     if j not in (0, steps):
-                        when += rng.uniform(-1, 1) * min(0.008, spread / steps * 0.15)
+                        # A cue inside a sweep must not double or lose the crossing contact.
+                        token = (gesture_index, j)
+                        if token not in contact_times:
+                            contact_times[token] = when + rng.uniform(-1, 1) * min(
+                                0.008, spread / steps * 0.15
+                            )
+                        when = contact_times[token]
                     if when < onset or when >= until:
                         continue
                     vel = vol * accent * (1 - 0.24 * u) * rng.uniform(0.93, 1.04)
@@ -507,7 +566,7 @@ def arrange(s):
                     length = (
                         gesture[5] if len(gesture) == 6 else min(0.95, max(0.29, end - when + 0.05))
                     )
-                    ev.positions[when * beat, row[k]] = k
+                    ev.positions[clock.at(when), row[k]] = k
                     add(
                         "main",
                         when,
@@ -521,11 +580,23 @@ def arrange(s):
                     add("sub", when, row[k], length, vel * amount, sub, -pan + 0.10, sus)
             base = 33 + (row[0] - 33) % 12
 
-            def comp(t, d, onset=onset, until=until, row=row, pad=pad, accent=accent, held=held):
+            def comp(
+                t,
+                d,
+                onset=onset,
+                until=until,
+                row=row,
+                pad=pad,
+                accent=accent,
+                held=held,
+                model=model,
+            ):
                 if onset <= t < until:
                     root, suffix = pitch(held)
                     quality = {"M7": "maj7", "maj": ""}.get(suffix, suffix)
-                    ev.buttons[t * beat] = f"{(root + tr) % 12}:{quality}"
+                    if model == "om84":
+                        ev.vintage.add(clock.at(t))
+                    ev.buttons[clock.at(t)] = f"{(root + tr) % 12}:{quality}"
                     for j, n in enumerate(row[:3]):
                         add(
                             "chord",
@@ -552,15 +623,27 @@ def arrange(s):
                         v * accent,
                         "bass",
                     )
-        if launch is not None:
-            first_cycle = max(0, int((start - launch) // meter))
-            for cycle in (first_cycle, first_cycle + 1):
-                origin = launch + cycle * meter
-                if origin >= bar_limit:
+            for cycle, origin in cycles:
+                if mode != "auto":
                     continue
-                for t, n, v in drums(style, rng, cycle, b.get("fill", False)):
-                    percussion(origin + t, n, v)
-                if mode == "auto" and held:
+                if bank == "om84":
+                    root, kind = pitch(held)
+                    _, chords, bass = om84.pattern(style, cycle, (root + tr) % 12, kind)
+                    for t, gate in chords:
+                        comp(origin + t, gate)
+                    if "bass" not in b:
+                        for t, note, gate in bass:
+                            tm = origin + t
+                            if onset <= tm < until:
+                                add(
+                                    "bass",
+                                    tm,
+                                    note,
+                                    min(gate, until - tm),
+                                    cfg.get("bassLevel", 0.68 * pad / 0.26) * accent,
+                                    "bass",
+                                )
+                else:
                     chords, bass = COMP[style]
                     for t in chords:
                         comp(origin + t, 0.40)
@@ -593,17 +676,26 @@ def arrange(s):
             percussion(start + off, 39, 1)
         if stop:
             if launch is not None:
-                ev.transport.append((bar_limit * beat, "stop"))
+                ev.transport.append((clock.at(bar_limit), "stop"))
             launch = None
         if not hold or stop:
             held = None
         # Preserve the keyboard gestures separately. Local Omni 1 is last-note priority;
         # the hardware MIDI OUT still sends all physical notes.
-        if mode not in ("studio", "keyboard") and b.get("melody"):
+        if (
+            mode not in ("studio", "keyboard")
+            and b.get("melody")
+            and not (model == "om84" and memory)
+        ):
             raise ValueError("Use studio mode to layer keyboard and strumplate")
         notes = []
         for ix, (at, n, dur, v) in enumerate(b.get("melody", [])):
-            note = midi(n) + s.get("octave", 0) * 12
+            if model == "om84" and isinstance(n, str) and n.startswith("key:"):
+                button = int(n[4:])
+                if not 0 <= button <= 19:
+                    raise ValueError("Use key:0 through key:19 for the OM-84 chromatic keyboard")
+                n = 60 + button
+            note = midi(n) + cfg.get("octave", 0) * 12
             if not 0 <= at < meter or dur <= 0 or not 0 <= note <= 127:
                 raise ValueError(("keyboard", at, n, dur))
             notes.append((start + at, start + at + dur, ix, note, v * accent))
@@ -624,7 +716,7 @@ def arrange(s):
                     -0.13,
                     sus,
                 )
-    total = len(s["bars"]) * meter * beat
+    total = clock.at(len(s["bars"]) * meter)
     duration = s.get("seconds", total + s.get("tail", 2.4))
     if launch is not None:
         ev.transport.append((min(total, duration), "stop"))
@@ -727,6 +819,14 @@ def render(s, dest, mp3=False):
         and s.get("recordedChords", True)
         and not (profile.get("chord") or any(voice == "chord" for voice, _ in library))
     )
+    local = {}
+    if modern and profile and "profile" not in s and mode == "auto" and s.get("localBank", True):
+        local = local_bank.load(
+            discover(),
+            {ev.buttons[t] for t in ev.vintage} if buttons else set(),
+            {n for part, _, n, _, _, name, *_ in ev if part == "drums" and name == "om84"},
+        )
+    round_robin = {}
     played = set()
     # Instant OFF and closed hi-hat choke must also silence long releases.
     hats = sorted(at for part, at, n, *_ in ev if part == "drums" and n == 42)
@@ -736,7 +836,12 @@ def render(s, dest, mp3=False):
         source = analog.zone(library, name, n, radius) if modern and library else None
         key = ev.buttons.get(at)
         if part == "drums":
-            if modern and name == "om84" and n in analog.KIT:
+            if name == "om84" and n in local:
+                idx_hit = round_robin.get(n, 0)
+                y = local[n][idx_hit % len(local[n])]
+                round_robin[n] = idx_hit + 1
+                y = analog.measured_input(y)
+            elif modern and name == "om84" and n in analog.KIT:
                 y = analog.percussion(n).copy()
             else:
                 y = drum(n, rng, name)
@@ -747,7 +852,10 @@ def render(s, dest, mp3=False):
                 continue
             played.add(at)
             pan = 0
-            y = analog.recorded(key, gate, a4)
+            if key in local and at in ev.vintage:
+                y = analog.measured_input(local_bank.button(local[key], gate, a4))
+            else:
+                y = analog.recorded(key, gate, a4)
         elif modern and name in analog.VOICES and not profile.get(name):
             y = analog.oscillator(
                 name,
@@ -782,6 +890,8 @@ def render(s, dest, mp3=False):
                 vib,
                 modern,
             )
+            if modern and profile.get(name):
+                y = analog.measured_input(y)
         cuts = ev.stops
         if part == "drums" and n == 46:
             cuts = cuts + hats
@@ -865,6 +975,10 @@ if __name__ == "__main__":
     group.add_argument("--tables", action="store_true")
     p.add_argument("--out", required=True, type=Path)
     p.add_argument("--mp3", action="store_true")
+    p.add_argument(
+        "--pedal-in", help="Record memory cues from this exact MIDI input before rendering"
+    )
+    p.add_argument("--pedal-cc", type=int, default=64)
     p.add_argument("--port", help="Transmit only to this exact MIDI output name")
     p.add_argument("--engine", choices=["v2", "v3"])
     p.add_argument("--output", choices=["line", "studio", "speaker"])
@@ -897,6 +1011,10 @@ if __name__ == "__main__":
         tables(a.out)
     else:
         score = audition() if a.demo else json.loads(a.score.read_text(encoding="utf-8-sig"))
+        if a.pedal_in:
+            import pedal
+
+            score = pedal.record(score, a.pedal_in, a.pedal_cc, Path(str(a.out) + ".pedal.json"))
         if a.engine:
             score["engine"] = a.engine
         if a.output:
@@ -931,6 +1049,21 @@ if __name__ == "__main__":
             if "stylophone" in score:
                 p.error("Choose either an embedded stylophone part or --stylophone-score")
             score["stylophone"] = json.loads(a.stylophone_score.read_text(encoding="utf-8-sig"))
+            companion = a.stylophone_score.with_suffix(".tempo.json")
+            if companion.exists():
+                grid = json.loads(companion.read_text(encoding="utf-8-sig"))
+                if len(grid["bars"]) != len(score["bars"]) or grid.get("meter", 4) != score.get(
+                    "meter", 4
+                ):
+                    p.error("The partner timing file uses a different bar count or meter")
+                for k in ("bpm", "seconds"):
+                    score["stylophone"].pop(k, None)
+                if "tempoMap" not in score and not any(
+                    "bpm" in bar or "endBpm" in bar for bar in score["bars"]
+                ):
+                    score.update({k: grid[k] for k in ("bpm", "seconds", "tempoMap")})
+                    for bar, point in zip(score["bars"], grid["bars"]):
+                        bar.update({k: point[k] for k in ("bpm", "endBpm") if k in point})
         if "stylophone" in score:
             from duet import render_duet
 

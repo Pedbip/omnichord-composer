@@ -164,6 +164,11 @@ def peak(x, frequency, q, db):
     )
 
 
+def measured_input(y):
+    """Cancel the modeled resonance on voices already measured through a line output."""
+    return peak(y, RESONANCE, 1.1, -1.65)
+
+
 def output_stage(x, speaker, ir=None):
     """Soft saturation at twice the mix rate followed by the selected monitor."""
     x = peak(x, RESONANCE, 1.1, 1.65)

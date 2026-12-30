@@ -1,4 +1,4 @@
-# Omnichord Composer 3.2
+# Omnichord Composer 3.3
 
 **An AI agent skill for composing original soundtracks inspired by the Suzuki Omnichord.** Describe a scene to Codex, Claude Code, or another agent that reads project instructions. The agent writes the notes, chords, and strumplate gestures into an editable JSON score. A local Python synthesizer renders it to WAV, MP3, and MIDI.
 
@@ -8,13 +8,25 @@ The synthesizer runs on your CPU and works offline after installation. It needs 
 
 **[Automatic OM-84 calibration](#automatic-om-84-calibration)** · [Compose with Stylophone and synths](#other-projects) · [Play the 21-second duet](https://raw.githubusercontent.com/Pedbip/omnichord-composer/main/previews/signal-lights.mp3) · [Calibrate from local Omni-84 WAVs](skills/omnichord-composer/references/fidelity.md#model-specific-om-84-references)
 
+## Hear the tempo change
+
+**[Play Tide Clock](https://raw.githubusercontent.com/Pedbip/omnichord-composer/main/previews/tide-clock.mp3)** · [MIDI](previews/tide-clock.mid) · [Editable score](skills/omnichord-composer/assets/tide-clock.json) · [OM-84 controls and measurements](skills/omnichord-composer/references/om84.md)
+
+The first two bars sit at 80 BPM. At 6 seconds, Rock 1 accelerates to 120 BPM over two bars. Disco enters at about 10.87 seconds. Latin takes over, the tempo drops to 96 mid-bar, and the harp slows to 72 on the last chord. This public preview uses the stock bank. Run the following command for a locally calibrated performance.
+
+```sh
+python compose.py --score skills/omnichord-composer/assets/tide-clock.json --out output/tide-clock --mp3
+```
+
 ## Automatic OM-84 calibration
 
-Version 3.2 uses the local OM-84 measurements by default in v3 renders, including Stylophone duets. Once you have the [Dehli Musikk Omni-84 DecentSampler edition](https://benjamindehli.github.io/Omni-84/), calibration requires no file renaming, plugin installation or audio editing.
+Version 3.3 uses the local OM-84 measurements by default in v3 renders, including Stylophone duets. Once you have the [Dehli Musikk Omni-84 DecentSampler edition](https://benjamindehli.github.io/Omni-84/), calibration requires no file renaming, plugin installation or audio editing.
 
 1. Get the **DecentSampler ZIP** from the [official store](https://store.dehlimusikk.no/l/omni-84). Leave `Omni-84-DecentSampler-2.2.0.zip` in your Downloads folder. The publisher handles access to the library.
 2. Run `python setup.py --agent both --test` from the repository, or render normally with the standalone skill. Setup and the first v3 render look for the ZIP when no cached profile exists.
 3. Look for `Installed 171 measured notes` during import and `Using local Omni-84 profile` when rendering. The 120 harp notes, 32 keyboard notes and 19 bass notes are analyzed locally. No Dehli Musikk samples or derived profile are distributed here.
+
+Keep the archive in Downloads or `~/.omnichord-composer/inbox` for optional direct playback of the 84 chord buttons and 22 percussion hits. The new harmonic profile separates attack and body and corrects the line-output resonance. [See the 171-note check](skills/omnichord-composer/references/om84.md#local-sound-and-harmonic-checks).
 
 For a different location or a fresh calibration use `python setup.py --omni84 "path/to/Omni-84-DecentSampler-2.2.0.zip"`. An extracted folder also works. Without the library the built-in engine remains available. Pass `--stock` to bypass the profile for one render.
 
@@ -97,7 +109,7 @@ python setup.py --agent both --test
 The installer creates an isolated Python environment, installs dependencies, tests the engine, and registers the skill **in this project** for Codex and Claude Code. Listen to `output/test/panel.mp3`, then open the folder in your agent or start a new session there.
 
 - For one client, replace `both` with `codex` or `claude`.
-- To register the skill across your projects, run `python setup.py --agent both --user`. The installer upgrades known unmodified v2, v3.0 and v3.1 copies and leaves custom copies untouched.
+- To register the skill across your projects, run `python setup.py --agent both --user`. The installer upgrades known unmodified v2, v3.0, v3.1 and v3.2 copies and leaves custom copies untouched.
 - To use the synthesizer alone, run `python setup.py`. [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md), and [SKILL.md](skills/omnichord-composer/SKILL.md) provide instructions for agents working in this repository.
 
 Try this prompt.
@@ -148,13 +160,15 @@ Each entry in `sweeps` describes a finger movement. In `[0, 0, 5, 0.5, 0.75]`, t
 
 ## Tempo and OM-84 controls
 
-Set `bpm` once per score, from 20 to 300 in this engine. Use `meter:4` for four quarter notes per bar or `meter:3` for waltz. Turn on `mode:"auto"` with a rhythm to hear automatic bass and chord accents. The ten OM-84 style names are `rock1`, `rock2`, `disco`, `latin`, `country`, `march`, `tango`, `blues`, `swing` and `waltz`. Each pattern is an original arrangement.
+Use `"model":"om84", "mode":"auto"` with `rock1`, `rock2`, `disco`, `latin`, `country`, `march`, `tango`, `blues`, `swing` or `waltz`. Use `"meter":3` for Waltz. These ten reconstructions include chord gates, walking bass and five percussion lanes. Their [CC0 Chordian patterns](https://github.com/Jan125/pb.chordian/tree/018dac494ddf3cfecb677b8fc4d2e412c765bc52/_patterns/default) have no verified match to Suzuki ROM data. Select `"rhythmBank":"studio"` for the earlier grooves.
 
-The software offers two harp layers, sustain, hold, sync, keyboard, transposition and chord memory. The [physical OM-84](https://www.omnichord-heaven.com/downloads/manuals/om-84/OM-84_Operation_Manual.html) also supports live tempo changes and footswitch-controlled memory playback. In the software, tempo is fixed for each render and memory advances by bar. The model presets share a note layout based on the OM-108. See the [panel guide](skills/omnichord-composer/references/panel.md) for the exact controls.
+Set `bpm` at the beginning or in any bar. Set `endBpm` for a ramp. Use `"tempoMap":[[2,1.5,105]]` for a change inside the third bar. The renderer, MIDI clock, files, synth followers and Stylophone stems use the same timeline.
+
+The [OM-84 guide](skills/omnichord-composer/references/om84.md) covers all 84 button combinations, 51 memory slots, rests, Repeat, Skip, keyboard layering and MIDI pedal recording. The [original manual](https://www.omnichord-heaven.com/downloads/manuals/om-84/OM-84_Operation_Manual.html) documents the instrument controls. The pitch layout remains based on the OM-108 and pedal recording runs before offline rendering.
 
 ## What the emulation covers
 
-The skill includes the ten OM-108 voice pairs, vintage sounds, 19 rhythmic styles, two 14-sound drum kits, four MIDI transmission presets, and a studio mode for editing. Score events control manual, automatic, and keyboard modes. The hybrid engine plays original rhythm arrangements.
+The skill includes the ten OM-108 voice pairs, vintage sounds, 19 studio styles plus ten OM-84 patterns, two 14-sound drum kits, four MIDI transmission presets, and a studio mode for editing. Score events control manual, automatic, and keyboard modes.
 
 The repository includes the agent instructions and musical defaults. **Matching a physical unit requires recordings of that instrument.** Measure your own notes with `--calibrate notes`, apply a saved profile with `--profile`, play isolated WAV notes with `--samples` or use a measured cabinet response with `--output speaker --ir cabinet.wav`. See the [panel guide](skills/omnichord-composer/references/panel.md) for calibration and optional MIDI output.
 

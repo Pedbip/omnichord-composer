@@ -12,11 +12,15 @@ For sound, chord, or composition requests in this repository, read [the skill](s
 
 ## Stylophone and synth collaboration
 
-Read the [duet guide](skills/omnichord-composer/references/duets.md) and [example](skills/omnichord-composer/assets/signal-lights.json) for joint cues. Keep one tempo, meter, tuning and ending. Use synth followers to avoid rewriting changed chords, and hand-write independent stylus phrases. Deliver the joint JSON, mix, two stems, combined MIDI and expanded partner score. Use a trusted installed companion or specify its checkout with `--stylophone-dir`. An absent companion still permits score export with `--export-stylophone`.
+Read the [duet guide](skills/omnichord-composer/references/duets.md) and [example](skills/omnichord-composer/assets/signal-lights.json) for joint cues. Keep one tempo map, meter, tuning and ending. Use synth followers to avoid rewriting changed chords, and hand-write independent stylus phrases. Deliver the joint JSON, mix, two stems, combined MIDI and expanded partner score. Use a trusted installed companion or specify its checkout with `--stylophone-dir`. An absent companion still permits score export with `--export-stylophone`.
 
 ## Local calibration
 
 Keep automatic calibration enabled for standard v3 cues. Check the render log before describing which profile was used. See [local setup](skills/omnichord-composer/references/fidelity.md#automatic-local-setup). Do not commit private profiles, downloaded library files or individual third-party samples.
+
+## OM-84 and variable tempo
+
+Read [the OM-84 guide](skills/omnichord-composer/references/om84.md) and [Tide Clock](skills/omnichord-composer/assets/tide-clock.json). Prefer the ten reconstructed panel patterns on this model. Describe their emulator provenance. Use `bpm` for a step, `endBpm` for a ramp and `tempoMap` for mid-bar changes. Compare actual audio and MIDI length. Open a MIDI pedal input only at the player’s request.
 
 ## Choosing the sound
 

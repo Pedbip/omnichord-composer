@@ -1,4 +1,4 @@
-# Omnichord Composer 3.2 | Sound, sources and limits
+# Omnichord Composer 3.3 | Sound, sources and limits
 
 ## Choose a reference
 
@@ -88,7 +88,9 @@ Leave the official `Omni-84-DecentSampler*.zip` in `~/Downloads`. The installer 
 
 The importer reads recognized single-note WAVs into temporary storage and validates 171 sounding pitches against the tested 2.2.0 layout. All four banks in that release sound one octave above their preset trigger numbers. The 559 ms bass recordings use a 500 ms minimum and a 450 ms spectral window. The other voices require 650 ms. An incomplete import cannot replace the working cache. A missing library leaves the stock engine available.
 
-The cache is `~/.omnichord-composer/profiles/omni84-v1.json`. Set `OMNICHORD_HOME` to choose another private parent for `profiles` and `inbox`. It is shared by project and user skill copies. A valid cache takes precedence over new downloads. Use `--stock` to skip profile loading or `--profile` to specify a different JSON. Version 2 retains its original defaults. Manual `--samples` notes take priority wherever matched. The measured voices apply wherever the score uses pulse, trem, steady or bass, including compatible selectors on other model presets.
+The cache is `~/.omnichord-composer/profiles/omni84-v2.json`. Set `OMNICHORD_HOME` to choose another private parent for `profiles` and `inbox`. It is shared by project and user skill copies. A valid cache takes precedence over new downloads. Use `--stock` to skip profile loading or `--profile` to specify a different JSON. Version 2 retains its original defaults. Manual `--samples` notes take priority wherever matched. The measured voices apply wherever the score uses pulse, trem, steady or bass, including compatible selectors on other model presets.
+
+The new cache separates attack and body estimates. A previous v1 cache can still load when a fresh import is unavailable. Keeping the source in either discovery location also enables local chord and percussion playback. See the [harmonic comparison and limits](om84.md#local-sound-and-harmonic-checks). The pitch analyzer operates on isolated notes only.
 
 ### Manual measurement
 
@@ -99,7 +101,7 @@ python scripts/calibrate.py "path/to/Omni-84/Samples" --omni84 --out output/my-8
 python scripts/omni.py --score assets/last-train.json --profile output/my-84.json --out output/local-84 --mp3
 ```
 
-The importer searches subdirectories and reads individual notes such as `SonicStrings2_3A.wav`. A file’s nominal trigger becomes `triggerNote`. The analyzer checks that register and its two neighboring octaves for the strongest fundamental candidate. It measures the selected pitch and saves the sounding MIDI note separately. Check the reported ranges and compare a few isolated tones by ear. Strong overtones can mislead octave selection. The importer reports invalid WAVs and stops on duplicate pitch assignments. Chords and percussion are excluded because a single fundamental cannot describe them. Without permission to analyze a library, use personal line recordings with the [standard workflow](panel.md#calibrate-from-your-own-recordings).
+The importer searches subdirectories and reads individual notes such as `SonicStrings2_3A.wav`. A file’s nominal trigger becomes `triggerNote`. The analyzer checks that register and its two neighboring octaves for the strongest fundamental candidate. It measures the selected pitch and saves the sounding MIDI note separately. Check the reported ranges and compare a few isolated tones by ear. Strong overtones can mislead octave selection. The importer reports invalid WAVs and stops on duplicate pitch assignments. Chords and percussion are excluded from pitch analysis because a single fundamental cannot describe them. Without permission to analyze a library, use personal line recordings with the [standard workflow](panel.md#calibrate-from-your-own-recordings).
 
 The filename mapping was tested on synthetic signals and the 171 individual notes of a local 2.2.0 installation. A match to an individual physical unit would require a separate recording of that unit. The [Omnidrums pack by Jake Lipiec](https://jakelipiec.gumroad.com/l/omnidrums) offers 11 individual drum sounds recorded through a preamp and tape. It is a separate reference for percussion with audible recording-chain coloration.
 

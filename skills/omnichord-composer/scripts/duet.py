@@ -20,7 +20,7 @@ SYNTHS = {"pad", "sub", "arp", "pluck", "saw", "blip"}
 PITCHES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
 
 
-def follow(track, events, count, meter, bpm):
+def follow(track, events, count, meter):
     """Translate model-specific contact order and actual played notes to explicit pitches."""
     source = track.pop("follow")
     shift = track.pop("shift", 0)
@@ -36,7 +36,7 @@ def follow(track, events, count, meter, bpm):
     elif source in ("plate", "bass"):
         lane = "main" if source == "plate" else "bass"
         rows = [
-            (at * bpm / 60, gate * bpm / 60, [n], v)
+            (events.tempo.beats(at), events.tempo.beats(at + gate) - events.tempo.beats(at), [n], v)
             for part, at, n, gate, v, *_ in events
             if part == lane
         ]
@@ -108,7 +108,7 @@ def expand(score, events, duration):
         tracks = [data]
     for item in tracks:
         if "follow" in item:
-            follow(item, events, count, meter, bpm)
+            follow(item, events, count, meter)
         if not isinstance(item.get("bars"), list) or len(item["bars"]) > count:
             raise ValueError("Each Stylophone track must fit the Omnichord bar count")
     return data
@@ -212,7 +212,23 @@ def render_duet(score, dest, mp3, folder, arrange, render, export=None):
     if not 1 <= duration <= 600:
         raise ValueError("Use a duet length of 1 to 600 seconds")
     stylo = expand(score, events, duration)
+    variable = len(events.tempo.rates) > 1
+    if variable:
+        # Keep an editable score on its natural beat grid plus a separate clock file.
+        timing = {
+            "seconds": duration,
+            "meter": score.get("meter", 4),
+            "bpm": score.get("bpm", 90),
+            "tempoMap": score.get("tempoMap", []),
+            "bars": [{k: bar[k] for k in ("bpm", "endBpm") if k in bar} for bar in score["bars"]],
+        }
+        stylo["bpm"] = max(events.tempo.rates)
+        stylo["seconds"] = min(600, events.tempo.beats(duration) * 60 / stylo["bpm"])
+    else:
+        stylo["bpm"] = events.tempo.rates[0]
     if export:
+        if variable:
+            write_score(export.with_suffix(".tempo.json"), timing)
         write_score(export, stylo)
         return
     cli = locate(folder)
@@ -226,18 +242,32 @@ def render_duet(score, dest, mp3, folder, arrange, render, export=None):
         first, second = Path(tmp) / "omnichord", Path(tmp) / "stylophone"
         score_path = second.with_suffix(".json")
         write_score(score_path, stylo)
-        subprocess.run(
-            [sys.executable, "-B", str(cli), "--score", str(score_path), "--out", str(second)],
-            check=True,
-        )
         render(score, first)
+        if variable:
+            sidecar = second.with_suffix(".tempo.json")
+            write_score(sidecar, timing)
+            command = [
+                str(Path(__file__).with_name("duet_clock.py")),
+                str(cli),
+                str(second),
+                str(first.with_suffix(".mid")),
+                str(sidecar),
+            ]
+        else:
+            command = [str(cli), "--score", str(score_path), "--out", str(second)]
+        subprocess.run([sys.executable, "-B", *command], check=True)
         out = Path(tmp) / "master"
         combine_midi(first.with_suffix(".mid"), second.with_suffix(".mid"), out.with_suffix(".mid"))
         mix(first, second, out, score.get("duetMix", {}), mp3)
         for f in Path(tmp).iterdir():
             if f.stem == "master" or f.name.startswith("master."):
                 suffix = f.name[len("master") :]
-            elif f.suffix == ".mid" or f.name.endswith(".tabs.txt") or f == score_path:
+            elif (
+                f.suffix == ".mid"
+                or f.name.endswith(".tabs.txt")
+                or f == score_path
+                or f.name == "stylophone.tempo.json"
+            ):
                 suffix = "." + f.name
             else:
                 continue

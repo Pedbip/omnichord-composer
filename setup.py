@@ -21,6 +21,7 @@ V2_DIGEST = "4a66a1be19d797c5b41bcb1136159b883c83de93f59a356426ff354d8f5f8f76"
 V3_DIGEST = "4eeed5f4182ebd8f00f4d26a8d026144e329a3fa34754ca146d04871f2173af1"
 
 
+V32_DIGEST = "22d25e0aeb5612dd32d6a64c3c5b8b81f36af63dec59a1ea6af5e34c1803005e"
 V31_DIGEST = "4f9876bb5a91476c440aca5c529a397a77b2b884c86d2cd9e59690917ea22cf4"
 V31_SHORT_BASS_DIGEST = "9184c2733059a939f4ba75691370d09428556b32f366ccb8e5b9f0a2c3a76f45"
 
@@ -30,7 +31,13 @@ def stock_release(path, files):
     for f in sorted(files, key=lambda p: p.as_posix()):
         data = (path / f).read_bytes().replace(b"\r\n", b"\n")
         value.update(f.as_posix().encode() + b"\0" + hashlib.sha256(data).digest())
-    return value.hexdigest() in {V2_DIGEST, V3_DIGEST, V31_DIGEST, V31_SHORT_BASS_DIGEST}
+    return value.hexdigest() in {
+        V2_DIGEST,
+        V3_DIGEST,
+        V31_DIGEST,
+        V31_SHORT_BASS_DIGEST,
+        V32_DIGEST,
+    }
 
 
 def register(agent, user):
