@@ -24,13 +24,13 @@ Keep automatic calibration enabled for standard v3 cues. Check the render log be
 
 ## OM-84 and variable tempo
 
-Read [the OM-84 guide](skills/omnichord-composer/references/om84.md) and [Tide Clock](skills/omnichord-composer/assets/tide-clock.json). Prefer the ten reconstructed panel patterns on this model. Describe the Chordian source and the Omnidrums recording checks. For OM-84 Blues and Swing choose `"meter":"6/8"`. Use `bpm` for a step, `endBpm` for a ramp and `tempoMap` for mid-bar changes. Compare actual audio and MIDI length. Open a MIDI pedal input only at the player’s request.
+Read [timing and scene sync](skills/omnichord-composer/references/timing.md) for time conversions, ramps, meter and edit points. Read [the OM-84 guide](skills/omnichord-composer/references/om84.md) and [Tide Clock](skills/omnichord-composer/assets/tide-clock.json). Prefer the ten reconstructed panel patterns on this model. Describe the Chordian source and the Omnidrums recording checks. For OM-84 Blues and Swing choose `"meter":"6/8"`. Use `bpm` for a step, `endBpm` for a ramp and `tempoMap` for mid-bar changes. Compare actual audio and MIDI length. Open a MIDI pedal input only at the player’s request.
 
 ## Choosing the sound
 
 - Read the [v3 sound guide](skills/omnichord-composer/references/fidelity.md) for reference matching and sample provenance. For a classic sound, try `omni1` with `sub` at 0.30, a short sweep, two taps, and a rest. Set `output` to `line` for dry mono. Write explicit `sweeps` in manual and auto modes.
 - For nostalgia, try `omni2` with soft strings. For suspense, start sparsely and save a reverse sweep for the dramatic turn.
-- Calculate the tempo before filling the bars. Eight bars of four beats in 30 seconds with a two-second tail require 68.5714 BPM. Use `seconds` to set the final length. It does not stretch the notes.
+- Calculate the tempo before filling the bars. For variable tempo use the arranged clock. Eight bars of four beats in 30 seconds with a two-second tail require 68.5714 BPM. Use `seconds` to set the final length. It does not stretch the notes.
 - Treat synthesis as an approximation. For user-provided isolated notes, see calibration in the panel guide. Only describe measurements of physical units when supported by recordings.
 - Use `--dry-midi` to inspect transmission without contacting a device. Reserve `--port` for an explicitly requested destination.
 

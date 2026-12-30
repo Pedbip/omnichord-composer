@@ -95,9 +95,11 @@ The OM-108 has 38 physical buttons and 12 roots in fifths. Their panel order is 
 | Csus4 | C major + F seventh | 0, 5, 7 | C F G |
 | Cadd9 | C major + F minor | 0, 2, 7 | C D G |
 
-[Suzuki’s FAQ](https://www.suzuki-music.co.jp/support/faq/?child_category=&keyword=&parent_category=&question_id=55236) confirms that the diminished button plays a diminished seventh without its fifth. Cdim thus contains A, C, and E♭. For add9, the manual gives the button combination. [An independent tuner check](https://www.reddit.com/r/Omnichord/comments/1ent5wx/the_om108_only_has_96_chords/) suggests the third drops out. Version 2 uses C, D, G for Cadd9, with estimated contact order. Try `fifthFirst` for C, G, D or `no5` to recover the previous C, E, D layout.
+[Suzuki’s FAQ](https://www.suzuki-music.co.jp/support/faq/?child_category=&keyword=&parent_category=&question_id=55236) confirms that the diminished button plays a diminished seventh without its fifth. Cdim thus contains A, C, and E♭. For add9, the manual gives the button combination. [An independent tuner check](https://www.reddit.com/r/Omnichord/comments/1ent5wx/the_om108_only_has_96_chords/) suggests the third drops out. The default layout uses C, D, G for Cadd9, with estimated contact order. Try `fifthFirst` for C, G, D or `no5` to recover the previous C, E, D layout.
 
 ## 5. Modes and accompaniment
+
+This section describes OM-108 controls. See [the OM-84 guide](om84.md) for its ten reconstructed patterns, memory and stop behavior, and [timing and scene sync](timing.md) for beat units and variable tempo.
 
 | Hardware control | Musical effect |
 |---|---|

@@ -1,4 +1,4 @@
-# Omnichord Composer 3.4.0
+# Omnichord Composer 3.4.1
 
 **An AI agent skill for composing original soundtracks inspired by the Suzuki Omnichord.** Describe a scene to Codex, Claude Code, or another agent that reads project instructions. The agent writes the notes, chords, and strumplate gestures into an editable JSON score. A local Python synthesizer renders it to WAV, MP3, and MIDI.
 
@@ -25,6 +25,8 @@ python compose.py --score skills/omnichord-composer/assets/tide-clock.json --sto
 The first command works without the large download. To design a different sound, copy [the recipe](skills/omnichord-composer/assets/original-bank.json), adjust a control such as attack or tremolo depth and pass `--recipe path/to/recipe.json` when generating samples. Use a new directory for each bank.
 
 ## Hear the tempo change
+
+See [the agent instructions](skills/omnichord-composer/SKILL.md) for how to select a model, playing mode, chord layout and sound source. The [timing guide](skills/omnichord-composer/references/timing.md) shows how to calculate a scene length, place a change at an exact time and perform eight chord changes over four bars of 6/8.
 
 **[Play Tide Clock](https://raw.githubusercontent.com/Pedbip/omnichord-composer/main/previews/tide-clock.mp3)** · [MIDI](previews/tide-clock.mid) · [Editable score](skills/omnichord-composer/assets/tide-clock.json) · [OM-84 controls and measurements](skills/omnichord-composer/references/om84.md)
 

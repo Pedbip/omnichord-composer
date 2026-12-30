@@ -1,4 +1,4 @@
-# Panel controls, MIDI output, and calibration • version 3.3
+# Panel controls, MIDI output, and calibration
 
 Program the panel by bar and by event in the JSON score. The skill renders the performance and can transmit a prepared sequence. Live gesture input would require a separate interface. See the [score reference](score.md) for notes and intensity, and the [panel](../assets/panel.json) and [drum kit](../assets/drum-kits.json) examples for complete scores.
 
@@ -9,17 +9,23 @@ Program the panel by bar and by event in the JSON score. The skill renders the p
 | `mode` | Default `studio` layers strumplate and keyboard. `manual` sustains chords. `auto` generates bass and chord accents from the rhythm. `keyboard` assigns the panel to melody and drums |
 | `output` | Global `studio` adds stereo room sound. `line` produces dry mono, and `speaker` applies a small cabinet simulation in mono |
 | `hold` | Defaults to true. In manual and auto, omit the next chord to retain the current one. Use `"chord":"-"` to clear it. When false, `chordLength` gives the key hold time in beats and defaults to 1 |
-| `press` | Local beat of the new chord. Default zero. When delaying the chord, keep earlier beats clear of sweeps. Each bar accepts one chord change |
+| `press` | Local beat of the new chord. Default zero. When delaying the chord, keep earlier beats clear of sweeps. Use one explicit chord per bar or [memory and pedal cues](om84.md#memory-buttons-and-pedal) to change several times |
 | `sync` | False starts the beat immediately, even without a chord. True waits for a chord attack and carries the groove into the next bar. Disabled in keyboard mode |
 | `instantOff` | Local stop time. In sync mode this silences the performance and clears the held chord. OM-84 chord modes also stop with direct rhythm start. In keyboard mode it triggers claps. Use line output to avoid a room tail |
 | `sweeps` | Write gestures explicitly in manual and auto modes. An optional sixth value sets contact duration in beats. Try `[0,2,2,0,0.8,2]` |
-| `voice`, `key` | In keyboard mode, key defaults to voice. Omit sweeps. Hold one key while tapping another in Omni 1 to hear the previous note resume. Notes may cross bars |
+| `voice`, `key` | In keyboard mode, key defaults to voice except on the OM-84, which defaults to `omni1`. Omit sweeps. Hold one key while tapping another in Omni 1 to hear the previous note resume. Notes may cross bars |
 | `add9` | Global. `no3` uses degrees 1, 2, 5. `fifthFirst` uses 1, 5, 2. `no5` restores version 1’s 1, 3, 2. Contact order is estimated |
 | `kit` | `om108` or `om84`. Each has 14 drum sounds with distinct envelopes, filtering, and tuning |
 | `hits` | List of `[beat, MIDI drum number, intensity]`. An optional fourth value holds the contact for that many beats, repeating in eighth notes while the rhythm runs |
 | `fill` | True adds a fill on the last beat. `bassLevel` sets automatic bass gain. Write `bass` in auto mode to override it or `"bass":[]` to mute it |
 | `memory` | 51 slots on OM-84, otherwise up to 120. Use automatic bar advance or [pedal cues](om84.md#memory-buttons-and-pedal) |
 | `vibrato` | Global depth in cents, default zero. Try 8–18 cents at 5.1 Hz |
+
+Use [the timing guide](timing.md) for the relationship between tempo, beat positions, gates, rhythm cycles and real seconds. In manual and auto modes, layer `melody` over the OM-84 by using `memory`. For pedal playback keep `hold:true` and omit `press`, `chord` and `chordLength` throughout the score.
+
+For a drum-only introduction use `"mode":"manual","sync":false` with the desired `rhythm` and empty bars before the first chord. For harp alone use an active chord, `"pad":0,"rhythm":"off"` and explicit sweeps. To hear chord buttons alone omit the sweeps and bring `pad` back up. A blank chord releases the harmony and leaves a running beat intact.
+
+Manual `hits` use MIDI 36 kick, 37 rim, 38 snare, 39 clap, 41 floor tom, 42 closed hat, 45 low tom, 46 open hat, 48 high tom, 49 crash, 54 tambourine, 62 conga, 70 maracas and 75 claves. In the OM-84 panel bank, 37 serves as a click and 49 as the long cymbal. Another hat on 42 or 49 closes it. See [cymbal articulation](om84.md#cymbal-articulation).
 
 Start each event before the end of its bar. The last note can ring across the boundary. Keep all attacks in a sweep within the same bar. Use studio mode to overdub parts that the hardware cannot play simultaneously. Choose a rhythm for automatic accompaniment. Without one, the chord sustains.
 
@@ -34,6 +40,8 @@ Start each event before the end of its bar. The last note can ring across the bo
 | `om100`, `om200m` | Guitar | `guitar piano banjo jazzorgan flute organ chimes brass vibes synth` |
 | `om150`, `om250m`, `om300` | Single pulse | `om84 guitar harp banjo strings piano organ celeste marimba steeldrum` |
 | `om108` | Omni 1 with tremolo | Ten voices from the manual |
+
+The [ten modern selectors](score.md#where-controls-belong) and `om27 om84 strings marimba steeldrum flute brass jazzorgan chimes synth` form the 20 valid `voice` and `key` choices. Internal sample names like `pulse` and `steady` belong to [sample generation](samples.md). A profile name such as `om108` selects a model, not a voice.
 
 In addition to the ten modern rhythms, use `rock3 march blues jazz latin samba bluegrass foxtrot tango` in 4/4. These studio arrangements are available with `rhythmBank:"studio"`. OM-84 defaults to [reconstructed panel rhythms](om84.md#rhythm-bank) and enables sync by default in auto mode. Fills and kit changes work across profiles.
 

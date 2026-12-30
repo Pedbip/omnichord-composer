@@ -1,36 +1,53 @@
 ---
 name: omnichord-composer
-description: Compose, edit, and render original Suzuki Omnichord-inspired soundtracks in local Python. Use for variable BPM, OM-84 rhythms and chord memory, electronic chord harp and strumplate arrangements, Stylophone Composer duets, synth routing from Omnichord chords or sweeps, generating custom sample banks, isolated notes, chord buttons and drum loops, hybrid sample playback, timbre calibration, Omni 1 and 2, voice demos, OM-108 note and tuning questions, and JSON, WAV, MIDI, or MP3 exports.
+description: Compose, edit and render original Suzuki Omnichord music in Python, or explain how to play and program the instrument. Use for OM-84 and OM-108 controls, tempo changes and scene sync, rhythm and bass patterns, chord buttons and memory, pedal cues, strumplate gestures, keyboard, timbres, tuning, harmonics, sample creation and calibration, MIDI routing and Stylophone or synth duets. Supports editable JSON scores and WAV, MP3 and MIDI output.
 ---
 
-# Omnichord Composer • v3.4.0
+# Omnichord Composer • v3.4.1
 
-For custom samples, a self-contained instrument or a project without commercial libraries, read [the sample guide](references/samples.md). Use `--stock --bank builtin` for synthesis, `--make-bank full` for 24 pitched layers, buttons and drums, and `--make-bank loops` for the rhythm library. Start with a single sound such as `--make-bank pulse:A4`. Keep the [recipe](assets/original-bank.json) and manifest with the WAVs. Use `--bank path/to/bank` to play them. Describe them as original synthesis.
+For a playing question, identify the model and explain the relevant physical controls and their score equivalents. For a composition, choose the musical gestures and timing that serve the request. Preserve existing score choices when editing. The engine shares controls across models. Distinguish documented panel behavior, reconstructed sounds and software extensions.
 
-For an OM-84 cue, read the [System Two guide](references/om84.md) and [Tide Clock](assets/tide-clock.json). Choose `model:"om84"` with `mode:"auto"` for the ten reconstructed grooves, or `manual` for held buttons. Give the panel rhythms their full cycles. For tempo changes set `bpm` and `endBpm` on bars or `tempoMap` on the score. Time the result with `arrange`. For OM-84 Blues or Swing use `"meter":"6/8"` with three quarter-note units per bar. Use `"meter":3` for Waltz. Read [the rhythm audit](references/om84.md#drum-loop-comparison) for the 50 Omnidrums references. Leave `rhythmTiming` at `auto` for tape timing when available and grid otherwise. Use `grid` for exact sync or `tape` to require the archive. Never distribute the source recordings or personal profiles. Drum-only tests do not validate the walking bass or organ. Use `pedal` events for memory playback and request a named MIDI input only when the user wants physical capture. Explain which recordings loaded. See `scripts/harmonics.py` for checking a private calibration.
+## Choose a playing setup
 
-For joint music with Stylophone or its synths, read the [duet guide](references/duets.md) and [Signal Lights](assets/signal-lights.json). Use one timeline. Let a synth follow `chords`, `root`, `plate` or `bass`, or write independent tracks. For synth-only music with the harp, omit the stylus track. Run the usual render command and check the combined MIDI and the two stems. To exchange a plain partner score without rendering, add `--export-stylophone`. Use `--stylophone-score` to import the other agent’s JSON.
+| Intent | How to program it |
+|---|---|
+| Classic OM-84 | Set `"model":"om84","mode":"manual","output":"line"`. Write `sweeps` explicitly. Use `auto` with a [panel rhythm](references/om84.md#rhythm-bank) for bass movement and chord accents. |
+| OM-108 or older model | The default is `om108`. See [nine profiles, mode controls and kits](references/panel.md) and [voice pairs and button combinations](references/omnichord.md). Choose `model` for defaults, `voice` for the plate, `key` for the keyboard and `kit` for percussion. |
+| Held chord, chord changes or rests | In manual or auto mode use `hold`, `press` and `chordLength`. Use `"-"` for a blank chord. For several changes per bar use [memory and pedal](references/om84.md#memory-buttons-and-pedal). One `pedal` field switches the whole score to memory cues. |
+| Strum or tap | With an active chord, use `sweeps` with `[beat,first,last,spread,level,optionalGate]`. Contacts run 0–12. Reverse the indices to sweep back, repeat one index for a tap, add the sixth value to hold. Shape the release with `sustain` and balance `main` and `sub`. |
+| Melody with or without chords | Use `keyboard` for melody and percussion, `studio` for independent overdubs or OM-84 memory for melody over stored chords. OM-84 `key:0` through `key:19` map to C4–G5. Omni 1 resumes the previous held key. See [score fields](references/score.md). |
+| Rhythm, intro, break or ending | Pick `rhythmBank` for the pattern and `kit` for the sounds. Use `sync:false` to start drums before the chord, `sync:true` to wait. Use `bass` for a written line, `hits` for manual drums and `fill` for a variation. Check [Instant Off and its keyboard exception](references/panel.md#performance-controls). |
 
-Use v3 with automatic local calibration by default. If the user has the official Omni-84 DecentSampler ZIP in Downloads, setup or first render measures it once. For a custom location use `python scripts/local_profile.py "path/to/library.zip"` from the skill directory. Check whether the renderer reports the local profile or stock voices before describing the sound. Use `--stock` for a deliberate comparison. Keep third-party samples and the user's private measurements outside the distributed skill.
+For a classic cue, consider the 84 OM-84 chords, including the combined rows for sevenths, diminished and augmented chords. The OM-108 selection adds sus4 and add9 for 108 choices. Use [the 13-contact table](references/strumplate.csv) for pitches in playing order and [the tuning table](references/frequencies.csv) for Hz. `transpose` moves the harmony, plate and bass by −6 to +6 semitones. Transpose the written melody separately. `octave` shifts the keyboard. Integer `a4` from 434 to 446 Hz tunes audio.
 
-Start with the bundled v3 engine. Read the [sound and calibration guide](references/fidelity.md) when matching hardware, comparing engines or working with recordings. For a vintage two-layer cue, use `"model":"om84","mode":"manual","output":"line"` and explicit sweeps. Choose `speaker` for a small cabinet sound or `studio` for stereo. See [After the Last Train](assets/last-train.json) for a complete example. The 84 recorded chord buttons come from an unspecified model. Harp oscillators and cabinet filtering are approximations. Avoid claims of a verified hardware match.
+## Plan time before writing notes
 
-For panel modes, kits, vintage sounds, MIDI transmission, and isolated note measurements, see [Panel and calibration](references/panel.md). For a hardware-like sound, use line output and a panel mode. For authorized Omni-84 DecentSampler WAVs, use [the local importer](references/fidelity.md#model-specific-om-84-references). Physical calibration requires recorded notes.
+- Read [timing and scene sync](references/timing.md) for a specific length, tempo change, edit point, meter or synchronized duet. Set a starting `bpm` (20–300, default 90), a bar's `bpm` for a step, `endBpm` for a ramp over that bar and `tempoMap` for mid-bar steps. Count bars and quarter-note beats from zero.
+- Choose one meter per score. Use `4` for common time, `3` for Waltz and `"6/8"` for native OM-84 Blues and Swing. In 6/8, two dotted-quarter pulses land at 0 and 1.5. Convert a dotted-quarter BPM to engine BPM by multiplying by 1.5.
+- For the ten OM-84 rhythms, allow two bars per native cycle. Tempo changes preserve phase. Changing styles restarts the pattern. See [Tide Clock](assets/tide-clock.json) for ramps, pedal cues and style changes.
+- Leave `rhythmTiming` at `auto` for local Omnidrums tape offsets when available and grid otherwise. Choose `grid` for strict placement or `tape` to require the archive. Tape shifts panel drum attacks only. Read [the recording checks](references/om84.md#drum-loop-comparison) for the measured limits.
+- Use `omni.arrange(score)` to check the timing of actual events. Count the release in the requested duration. `seconds` sets the end of the file and can cut notes. It never stretches a performance.
 
-To create a cue, write a JSON score in the delivery folder and run `scripts/omni.py`. Read the [score reference](references/score.md) and see the [original example](assets/fireflies-on-the-porch.json) for gesture combinations. Compose new material unless revising an existing piece. The seed varies the performance. The score defines the composition.
+## Choose the sound and workflow
 
-- Establish the duration, mood, edit points, and space for dialogue. If details are missing, choose a musical arc and mention the choices when delivering the work.
-- For a classic sound, start with `omni1` and adjust `sub`. Alternate short sweeps, single taps, and rests. Save a broad sweep for a scene change. Use `omni2` to add strings.
-- For voices, hardware limits, and frequencies, read the [instrument guide](references/omnichord.md). Distinguish documented behavior from synthesis estimates.
-- Use Python 3.10+ with `scripts/requirements.txt`. Look for `.venv-omnichord` in the project first. If needed, create a local virtual environment and run `python -m pip install -r "<skill>/scripts/requirements.txt"` with that environment’s interpreter.
-- Substitute the skill directory for `<skill>` below. The renderer creates the output folder. Use a fresh filename to preserve earlier versions.
+- **Standard render.** Use v3 with automatic local calibration. Check the log for the loaded profile, one-shots and timing. The Dehli Musikk ZIP in Downloads can supply a private harmonic profile. See [local setup and comparisons](references/fidelity.md) and [harmonic checks](references/om84.md#local-sound-and-harmonic-checks). Use `--stock` to bypass automatic private sources. Keep private recordings and profiles local.
+- **Custom samples.** Follow [the sample guide](references/samples.md). Use `--stock --bank builtin` for independent synthesis. Use `--make-bank pulse:A4` for a note, `--make-bank full` for 24 pitched layers, buttons and drums, or `--make-bank loops` for the rhythms. Save the [recipe](assets/original-bank.json) and manifest. Play the folder with `--bank path/to/bank`. Layer names and panel selectors are separate lists.
+- **Timbre and space.** Choose `line` for dry mono, `speaker` for cabinet simulation or `studio` for stereo room sound. Performance `mode` and audio `output` are independent. See [recorded notes and profiles](references/panel.md#calibrate-from-your-own-recordings), [spectrum measurements](references/spectrum.csv) and [the signal path](references/fidelity.md#what-actually-plays).
+- **MIDI.** See [routing, clock and control changes](references/panel.md#midi). Preset 0 exports editable parts. Use `--dry-midi` for a transmission preview on a solo score. Open `--port` or `--pedal-in` only for a requested, named device. Pedal capture precedes rendering. MIDI carries note events and timing, with approximate GM sounds.
+- **Stylophone and synths.** Read [the duet guide](references/duets.md) and [Signal Lights](assets/signal-lights.json). Keep one tempo map. A synth can follow `chords`, `root`, `plate` or `bass` without a stylus track. Check the mix, two stems and combined MIDI. Use `--export-stylophone` for score exchange or `--stylophone-score` to import. Keep the tempo sidecar with variable-speed exports.
+
+## Render and check
+
+Write an original [JSON score](references/score.md) or revise a copy of the supplied piece. See [studio gestures](assets/fireflies-on-the-porch.json), [panel controls](assets/panel.json), [kit hits](assets/drum-kits.json) and [vintage voices](assets/vintage-voices.json). The seed varies performance detail. A different composition needs different notes and gestures.
+
+Use Python 3.10+ with `scripts/requirements.txt`. Prefer the project’s `.venv-omnichord` when present. Run from the skill directory or substitute absolute paths. In the repository, `python compose.py` wraps `scripts/omni.py`. Use fresh output names.
 
 ```sh
-python "<skill>/scripts/omni.py" --score scene.json --out audio/scene --mp3
-python "<skill>/scripts/omni.py" --demo --out audio/voices --mp3
-python "<skill>/scripts/omni.py" --tables --out tables
-python "<skill>/scripts/verify.py" audit
-python "<skill>/scripts/compare.py" --score scene.json --out audio/comparison
+python scripts/omni.py --score scene.json --out output/scene --mp3
+python scripts/omni.py --demo --out output/voices --mp3
+python scripts/omni.py --tables --out output/tables
+python scripts/compare.py --score scene.json --out output/comparison
+python scripts/verify.py output/audit
 ```
 
-Check duration, channels, peaks, and the final release. Listen to the densest passage and the ending when playback is available. Deliver audio, MIDI for editing, and the JSON score when useful. MIDI uses approximate GM programs and does not embed the synthesized audio.
+Check duration, edit points, MIDI tempo and meter, channels, peaks and final release. Listen to the densest passage and ending when playback is available. Deliver the requested audio, editable score and MIDI as appropriate. Mention relevant assumptions and distinguish measured results from synthesis estimates.

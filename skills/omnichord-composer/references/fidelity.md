@@ -1,4 +1,4 @@
-# Omnichord Composer 3.3 | Sound, sources and limits
+# Omnichord Composer | Sound, sources and limits
 
 ## Choose a reference
 
@@ -13,6 +13,8 @@ python scripts/compare.py --score assets/last-train.json --out output/train
 This historical comparison turns off automatic calibration. The comparison checks byte-for-byte MIDI equality, renders three mono files and matches their integrated loudness to a common target of −20 LUFS or lower for peak headroom. It estimates peaks by 4× upsampling. The short file has the first 11.5 seconds of v2, half a second of silence and the same passage in v3 from 12 seconds. The excerpt pair is matched separately. Specify `--seconds` to change the excerpt length. Use a fresh output directory. The comparison measures changes between software versions. A physical A/B test needs a recording of the same performance on a known unit.
 
 ## What actually plays
+
+The table describes the bundled v3 sources. In automatic mode [local calibration](#automatic-local-setup) can supply measured voices, button recordings and percussion. Available [Omnidrums hits and timing](om84.md#drum-loop-comparison) take priority for supported drum lanes and panel patterns. For a fully synthesized render use [Omni Original](samples.md) with `--stock --bank builtin`. Using `--stock` alone keeps the bundled recordings available.
 
 | Part | Default signal in v3 | How to change it |
 |---|---|---|
