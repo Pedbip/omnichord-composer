@@ -1,0 +1,122 @@
+{
+  "title": "Painel OM-108",
+  "mode": "auto",
+  "sync": true,
+  "hold": true,
+  "bpm": 100,
+  "voice": "omni1",
+  "sub": 0.44,
+  "drum": 0.43,
+  "output": "line",
+  "preset": 3,
+  "volumeCC": true,
+  "decayCC": true,
+  "bars": [
+    {
+      "chord": "Gm7",
+      "press": 0.5,
+      "rhythm": "rock1",
+      "sweeps": [
+        [
+          0.5,
+          0,
+          6,
+          0.5,
+          0.65
+        ],
+        [
+          2.5,
+          4,
+          2,
+          0.35,
+          0.57
+        ]
+      ]
+    },
+    {
+      "rhythm": "rock1",
+      "sweeps": [
+        [
+          0.5,
+          3,
+          6,
+          0.46,
+          0.63
+        ],
+        [
+          2,
+          2,
+          2,
+          0,
+          0.53,
+          1.4
+        ]
+      ],
+      "fill": true
+    },
+    {
+      "chord": "Cadd9",
+      "rhythm": "bossanova",
+      "kit": "om84",
+      "sweeps": [
+        [
+          0,
+          0,
+          5,
+          0.52,
+          0.66
+        ],
+        [
+          2.45,
+          4,
+          2,
+          0.27,
+          0.5
+        ]
+      ],
+      "instantOff": 3.2
+    },
+    {
+      "mode": "keyboard",
+      "voice": "omni1",
+      "melody": [
+        [
+          0,
+          "G4",
+          2.2,
+          0.62
+        ],
+        [
+          0.55,
+          "Bb4",
+          0.7,
+          0.74
+        ],
+        [
+          2.31,
+          "D5",
+          0.42,
+          0.61
+        ],
+        [
+          2.97,
+          "G4",
+          1,
+          0.49
+        ]
+      ],
+      "hits": [
+        [
+          0,
+          36,
+          0.55
+        ],
+        [
+          2,
+          37,
+          0.6
+        ]
+      ]
+    }
+  ]
+}

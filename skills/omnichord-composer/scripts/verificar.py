@@ -1,0 +1,240 @@
+"""Execute python scripts/verificar.py PASTA_DE_RESULTADOS."""
+
+import csv
+import json
+import math
+import sys
+import tempfile
+from collections import defaultdict
+from pathlib import Path
+
+import mido
+import numpy as np
+import omni as o
+import soundfile as sf
+from calibrar import measure
+
+sk = Path(__file__).resolve().parents[1]
+out = Path(sys.argv[1])
+out.mkdir(exist_ok=True, parents=True)
+roots = ["C", "Db", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"]
+# Conjuntos harmônicos, sem pressupor a ordem dos dedos. add9 é avaliado à parte.
+intervals = {
+    "": {0, 4, 7},
+    "m": {0, 3, 7},
+    "7": {0, 4, 10},
+    "maj7": {0, 4, 11},
+    "m7": {0, 3, 10},
+    "dim": {0, 3, 9},
+    "aug": {0, 4, 8},
+    "sus4": {0, 5, 7},
+    "add9": {0, 2, 7},
+}
+
+
+def table(name):
+    with (sk / "references" / name).open(encoding="utf-8-sig") as f:
+        return list(csv.DictReader(f, delimiter=";"))
+
+
+freqs = table("frequencias.csv")
+assert len(freqs) == 128
+for n, f in enumerate(freqs):
+    assert int(f["MIDI"]) == n and o.midi(f["nota"]) == n
+    for ref in range(434, 447):
+        expected = ref * math.pow(math.pow(2, 1 / 12), n - 69)
+        assert abs(float(f[f"A4_{ref}_Hz"]) - expected) < 0.0000051
+        assert math.isclose(expected, o.freq(n, ref))
+print("frequencias OK", len(freqs) * 13)
+rows = defaultdict(list)
+for item in table("placa.csv"):
+    n = int(item["MIDI"])
+    assert item["nota"] == o.label(n) and abs(float(item["Hz_A440"]) - o.freq(n)) < 0.0000051
+    assert int(item["posicao_0_12"]) == len(rows[item["cifra"]])
+    rows[item["cifra"]].append(n)
+assert len(rows) == 108
+assert o.plate("C") == [60, 64, 55, 72, 76, 67, 84, 88, 79, 96, 100, 91, 108]
+assert o.plate("G") == [55, 59, 62, 67, 71, 74, 79, 83, 86, 91, 95, 98, 103]
+assert sorted(o.plate("Cdim")[:3]) == [57, 60, 63]
+arr = []
+ranges = set()
+names = []
+different = []
+with (out / "acordes-verificados.csv").open("w", encoding="utf-8-sig", newline="") as f:
+    w = csv.writer(f, delimiter=";")
+    w.writerow(
+        [
+            "Cifra",
+            "Posições testadas",
+            "Resultado harmônico",
+            "Passada da skill em ordem",
+            "Notas MIDI",
+            "MIDI ida e volta",
+            "Transposições testadas",
+        ]
+    )
+    for pc, root in enumerate(roots):
+        for kind, expected in intervals.items():
+            name = root + kind
+            notes = o.plate(name)
+            assert len(notes) == 13 and notes == rows[name]
+            assert all(54 <= x <= 65 for x in notes[:3])
+            assert notes[0] % 12 == pc and all(b - a == 12 for a, b in zip(notes, notes[3:]))
+            observed = {(n - pc) % 12 for n in notes}
+            if observed != expected:
+                different.append(name)
+            assert observed == expected
+            ranges.update(notes)
+            names.append(name)
+            score = {
+                "bpm": 120,
+                "bars": [{"chord": name, "sweeps": [[0, 0, 12, 1.6, 0.8], [2, 12, 0, 1.6, 0.8]]}],
+            }
+            for tr in range(-6, 7):
+                events, dur = o.arrange(dict(score, transpose=tr))
+                expected_run = [n + tr for n in notes + notes[::-1]]
+                for part in ("main", "sub"):
+                    assert [e[2] for e in events if e[0] == part] == expected_run
+                assert [e[2] for e in events if e[0] == "chord"] == expected_run[:3]
+                if tr == 0:
+                    with tempfile.TemporaryDirectory() as d:
+                        path = Path(d) / "teste.mid"
+                        o.save_midi(path, events, score, dur)
+                        mf = mido.MidiFile(path)
+                    for ch in [0, 3]:
+                        assert [
+                            m.note
+                            for m in mf
+                            if m.type == "note_on" and m.velocity and m.channel == ch
+                        ] == expected_run
+            status = (
+                "Conjunto de notas compatível"
+                if kind != "add9"
+                else "no3 com ordem estimada. Confirmar em instrumento real"
+            )
+            w.writerow(
+                [
+                    name,
+                    13,
+                    status,
+                    " ".join(map(o.label, notes)),
+                    " ".join(map(str, notes)),
+                    "OK",
+                    13,
+                ]
+            )
+print(
+    "cifras",
+    len(names),
+    "posicoes",
+    sum(map(len, rows.values())),
+    "notas",
+    min(ranges),
+    max(ranges),
+    len(ranges),
+    "diferenças relatadas",
+    different,
+)
+assert ranges == set(range(54, 114))
+all_drums = set()
+for style in o.BEATS:
+    events, _ = o.arrange({"bars": [{"rhythm": style}], "meter": 3 if style == "waltz" else 4})
+    all_drums.update(e[2] for e in events if e[0] == "drums")
+print("ritmos", len(o.BEATS), "percussão dos padrões básicos", sorted(all_drums))
+for key in o.VOICES:
+    errors = []
+    for n in range(128):
+        try:
+            events, _ = o.arrange({"key": key, "bars": [{"melody": [[0, n, 0.7, 0.75]]}]})
+            assert n in [e[2] for e in events if e[0] == "key"]
+        except ValueError:
+            errors.append(n)
+    assert not errors, (key, errors)
+    print(key, "128 notas aceitas")
+for key in ["omni1", "omni2"]:
+    try:
+        o.arrange({"key": key, "keySub": 0, "bars": [{"melody": [[0, 116, 0.6, 0.7]]}]})
+    except ValueError as err:
+        raise AssertionError("auxiliar zerado") from err
+count = 0
+for pair in o.VOICES.values():
+    for layer in pair[:2]:
+        for n in sorted(ranges):
+            y = o.tone(layer, n, 0.08, 0.2, 440, 0)
+            assert np.all(np.isfinite(y)) and np.max(abs(y)) > 1e-6
+            count += 1
+print(
+    count,
+    "sinais finitos e não silenciosos no teste da placa. O teste não mede semelhança com o hardware.",
+)
+
+
+for n in [36, 37, 38, 39, 41, 42, 45, 46, 48, 49, 54, 62, 70, 75]:
+    samples = [o.drum(n, np.random.default_rng(1), kit) for kit in ("om84", "om108")]
+    assert not np.array_equal(*samples)
+    assert all(np.isfinite(y).all() and max(abs(y)) > 0.01 for y in samples)
+assert len(o.DRUMS) == 14
+for model in o.MODEL_DEFAULTS:
+    assert o.arrange({"model": model, "bars": [{"chord": "Dm"}]})[0]
+for name, (main, sub, pg) in o.LEGACY.items():
+    assert np.max(abs(o.tone(main, 69, 0.1, 0.3, 440, 0))) > 0.01
+assert o.plate("Cadd9")[:3] == [60, 62, 55]
+assert o.plate("Cadd9", add9="no5")[:3] == [60, 64, 62]
+assert o.plate("D♭maj7") == o.plate("C#maj7")
+panel = json.loads((sk / "assets/painel.json").read_text(encoding="utf-8-sig"))
+ev, dur = o.arrange(panel)
+assert min(x[1] for x in ev if x[0] == "drums") == 0.30
+assert any(x[0] == "chord" and 2.4 <= x[1] < 4.8 for x in ev)
+assert ev.stops == [0.6 * 11.2]
+assert not any(x[1] < ev.stops[0] and x[1] + x[3] > ev.stops[0] + 1e-6 for x in ev)
+assert [x[2] for x in ev if x[0] == "key"][:3] == [67, 70, 67]
+assert [x[2] for x in ev.raw][:2] == [67, 70]
+for preset, channels in [(1, {1, 2, 3}), (2, {1, 2, 3, 4}), (3, {1, 2, 3, 4, 10}), (4, {1})]:
+    conf = dict(panel, preset=preset)
+    stream = o.live_messages(ev, conf, dur)
+    assert {msg.channel + 1 for _, msg in stream if msg.type == "note_on"} == channels
+    assert {msg.control for _, msg in stream if msg.type == "control_change"} == {7, 72, 75}
+    assert sum(msg.type == "clock" for _, msg in stream) == (0 if preset == 4 else 480)
+    assert sum(msg.type == "start" for _, msg in stream) == (0 if preset == 4 else 1)
+    assert sum(msg.type == "stop" for _, msg in stream) == (0 if preset == 4 else 1)
+    with tempfile.TemporaryDirectory() as d:
+        path = Path(d) / "test.mid"
+        o.save_midi(path, ev, conf, dur)
+        mf = mido.MidiFile(path)
+        assert {m.channel + 1 for m in mf if m.type == "note_on"} == channels
+        assert not any(m.type == "program_change" for m in mf)
+        active = set()
+        for m in mf:
+            if m.type == "note_on":
+                active.add((m.channel, m.note))
+            if m.type == "note_off":
+                active.remove((m.channel, m.note))
+        assert not active
+with tempfile.TemporaryDirectory() as d:
+    path = Path(d) / "pulse_69.wav"
+    t = np.arange(o.SR * 2) / o.SR
+    x = (
+        (0.48 * np.sin(2 * np.pi * 440 * t) + 0.12 * np.sin(2 * np.pi * 880 * t))
+        * (1 - np.exp(-t / 0.009))
+        * np.exp(-t / 0.7)
+    )
+    sf.write(path, x, o.SR)
+    metrics = measure(path, 69, 440)
+    assert abs(metrics["measuredHz"] - 440) < 0.3 and abs(metrics["decay"] - 0.7) < 0.05
+    assert abs(metrics["weights"][1] - 0.25) < 0.01
+    z = o.tone("pulse", 69, 0.4, 1, 440, 0, {"pulse": [metrics]})
+    assert np.max(abs(z)) > 0.01 and np.isfinite(z).all()
+    print(
+        "Calibrador com sinal sintético:",
+        metrics["measuredHz"],
+        "Hz, razão H2/H1",
+        round(metrics["weights"][1], 4),
+    )
+for style in o.BEATS:
+    for variant in ("manual", "auto", "keyboard"):
+        bar = {"chord": "Gm7", "rhythm": style, "mode": variant, "fill": True}
+        e, _ = o.arrange({"bars": [bar], "meter": 3 if style == "waltz" else 4})
+        assert any(evt[0] == "drums" for evt in e)
+        assert any(evt[0] == "bass" for evt in e) == (variant == "auto")
+        assert any(evt[0] == "chord" for evt in e) == (variant != "keyboard")
+print("OK: 28 percussões, modos, perfis, 4 presets MIDI, CC, relógio e calibração sintética.")

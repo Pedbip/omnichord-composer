@@ -1,0 +1,4 @@
+interface:
+  display_name: "Omnichord Composer"
+  short_description: "Componha trilhas de Omnichord em Python e MIDI"
+  default_prompt: "Use $omnichord-composer para criar uma trilha original de 45 segundos com harpa eletrônica e exportar WAV e MIDI."
