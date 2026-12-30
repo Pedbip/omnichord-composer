@@ -2,11 +2,110 @@
 
 **An AI agent skill for composing original soundtracks inspired by the Suzuki Omnichord.** Describe a scene to Codex, Claude Code, or another agent that reads project instructions. The agent writes the notes, chords, and strumplate gestures into an editable JSON score. A local Python synthesizer renders it to WAV, MP3, and MIDI.
 
+**Install** · [Codex marketplace](#codex-marketplace) · [Claude Code marketplace](#claude-code-marketplace) · [Skills CLI](#skills-cli) · [ZIP](#manual-zip) · [Git and Python](#git-and-python)
+
 > Write 30 seconds of music for a reunion scene. Start with the harp alone, leave room for dialogue, and bring in the strings at 15 seconds. End with two widely spaced notes.
 
 The synthesizer runs on your CPU and works offline after installation. It needs no API key. Your AI agent may have its own connection or subscription requirements.
 
 **[Automatic OM-84 calibration](#automatic-om-84-calibration)** · [Compose with Stylophone and synths](#other-projects) · [Play the 21-second duet](https://raw.githubusercontent.com/Pedbip/omnichord-composer/main/previews/signal-lights.mp3) · [Calibrate from local Omni-84 WAVs](skills/omnichord-composer/references/fidelity.md#model-specific-om-84-references)
+
+## Get started with an AI agent
+
+Choose **one** installation method per agent. This GitHub repository hosts the `pedbip-omnichord` marketplace. It provides one plugin, `omnichord-composer`, with one skill. Add this source directly in your client. No public directory listing or sample library download is required.
+
+Run the commands below in a terminal unless a step says to use the chat. To render audio, use Python 3.10 or newer. The [Git and Python installer](#git-and-python) handles dependencies for you. For other methods, follow [First render](#first-render) after installation.
+
+### Codex marketplace
+
+Use a Codex CLI with `codex plugin` support. Run these from the project where you want to compose.
+
+```sh
+codex plugin marketplace add Pedbip/omnichord-composer
+codex plugin add omnichord-composer@pedbip-omnichord
+codex plugin list --marketplace pedbip-omnichord
+```
+
+Check for **installed, enabled** and start a new session. In the desktop app, restart after adding the source. If your client shows repository marketplaces, open the Plugins directory, select **Pedbip Omnichord** and choose **Omnichord Composer**. You can use that Install button in place of the second command. If your client lacks marketplace support, use the [Skills CLI](#skills-cli) or [ZIP](#manual-zip).
+
+### Claude Code marketplace
+
+In Claude Code chat, run these commands one at a time.
+
+```text
+/plugin marketplace add Pedbip/omnichord-composer
+/plugin install omnichord-composer@pedbip-omnichord
+/reload-plugins
+```
+
+Alternatively, use the terminal shortcut on Claude Code versions that support `--marketplace`.
+
+```sh
+claude plugin install omnichord-composer --marketplace Pedbip/omnichord-composer
+claude plugin list
+```
+
+Check that the plugin is enabled. Open a new session or run `/reload-plugins`. To invoke the plugin skill explicitly, type `/omnichord-composer:omnichord-composer` followed by your request.
+
+### Skills CLI
+
+With Node.js and `npx` available, install just the skill in the current project. Pick the command for your agent.
+
+```sh
+npx skills add Pedbip/omnichord-composer --skill omnichord-composer -a codex
+npx skills add Pedbip/omnichord-composer --skill omnichord-composer -a claude-code
+```
+
+Follow the prompts. Add `-g` for a personal installation across projects. Use `npx skills add Pedbip/omnichord-composer --list` to inspect the available skill first.
+
+### Manual ZIP
+
+Download the [standalone skill ZIP](https://github.com/Pedbip/omnichord-composer/releases/download/v3.4.1/omnichord-composer-v3.4.1.zip). Extract the `omnichord-composer` folder into one of these locations. Use your home folder for `~`.
+
+| Agent | Current project | All projects |
+|---|---|---|
+| Codex | `.agents/skills/` | `~/.codex/skills/` or `$CODEX_HOME/skills/` |
+| Claude Code | `.claude/skills/` | `~/.claude/skills/` |
+
+Check that `omnichord-composer/SKILL.md` is exactly one folder below the selected directory. Keep `scripts/`, `assets/` and `references/` alongside it. Start a new session.
+
+### First render
+
+After a marketplace, Skills CLI or ZIP install, open your music project and send this prompt to your agent.
+
+> Use Omnichord Composer. Locate the installed skill folder containing SKILL.md. Create or reuse a Python 3.10+ virtual environment in this project, install the skill’s scripts/requirements.txt there, and run scripts/omni.py with the bundled assets/tide-clock.json score, --stock --bank builtin --mp3 and a fresh output prefix under this project’s output folder. Check the WAV, MIDI and MP3 durations.
+
+Expect about **21.54 seconds** of music. The skill supplies the score and synthesis code. The agent can use the installed skill’s absolute paths while keeping the virtual environment and renders outside the plugin cache. If the skill appears twice, check for both a standalone copy and a plugin installation. If a Python module is missing, install the requirements using the same interpreter that renders the score.
+
+### Git and Python
+
+Use this option for the repository commands in the rest of the README. Install Git and Python 3.10 or newer. Use `py` on Windows or `python3` on macOS and Linux if your system uses those commands.
+
+```sh
+git clone https://github.com/Pedbip/omnichord-composer.git
+cd omnichord-composer
+python setup.py --agent both --test
+```
+
+The installer creates an isolated Python environment, installs dependencies, tests the engine, and registers the skill **in this project** for Codex and Claude Code. Listen to `output/test/panel.mp3`, then open the folder in your agent or start a new session there.
+
+- For one client, replace `both` with `codex` or `claude`.
+- To register the skill across your projects, run `python setup.py --agent both --user`. The installer upgrades recognized, unmodified earlier releases through v3.4.0 and leaves custom copies untouched.
+- To use the synthesizer alone, run `python setup.py`. [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md), and [SKILL.md](skills/omnichord-composer/SKILL.md) provide instructions for agents working in this repository.
+
+### Compose your first cue
+
+Try this prompt.
+
+> Use omnichord-composer to write a 20-second waltz in G minor with Omni 1 and the classic drum kit. Pause before the final sweep. Save the WAV, MP3, MIDI, and JSON score.
+
+For a revision, try “Keep the melody, remove the drums from the first two bars, and let the last note ring longer.” The agent edits the score so you can change one passage and keep the rest of the composition.
+
+### Updates
+
+For Codex, refresh the source with `codex plugin marketplace upgrade pedbip-omnichord` and check the installed version with `codex plugin list --marketplace pedbip-omnichord`. For Claude Code, run `claude plugin marketplace update pedbip-omnichord` followed by `claude plugin update omnichord-composer@pedbip-omnichord`. Start a new session. For a Git checkout, run `git pull --ff-only` and repeat the original setup command.
+
+See the [Codex marketplace guide](https://developers.openai.com/plugins/build/plugins), [Claude Code marketplace guide](https://code.claude.com/docs/en/discover-plugins) and [Skills CLI reference](https://github.com/vercel-labs/skills) for client-specific options.
 
 ## Generate an entire instrument
 
@@ -119,28 +218,6 @@ The OM-108 omits the fifth in seventh chords and treats diminished chords as dim
 For `add9`, the default omits the third based on [an independent tuner check](https://www.reddit.com/r/Omnichord/comments/1ent5wx/the_om108_only_has_96_chords/). The contact order is an estimate. Set `add9` to `no3`, `fifthFirst`, or `no5` to compare the three available layouts.
 
 [All 1,404 chord positions](skills/omnichord-composer/references/strumplate.csv) · [MIDI frequencies for A4 from 434 to 446 Hz](skills/omnichord-composer/references/frequencies.csv)
-
-## Get started with an AI agent
-
-Install Git and Python 3.10 or newer. Use `py` on Windows or `python3` on macOS and Linux if your system uses those commands.
-
-```sh
-git clone https://github.com/Pedbip/omnichord-composer.git
-cd omnichord-composer
-python setup.py --agent both --test
-```
-
-The installer creates an isolated Python environment, installs dependencies, tests the engine, and registers the skill **in this project** for Codex and Claude Code. Listen to `output/test/panel.mp3`, then open the folder in your agent or start a new session there.
-
-- For one client, replace `both` with `codex` or `claude`.
-- To register the skill across your projects, run `python setup.py --agent both --user`. The installer upgrades known unmodified v2, v3.0, v3.1, v3.2 and v3.3.0 copies and leaves custom copies untouched.
-- To use the synthesizer alone, run `python setup.py`. [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md), and [SKILL.md](skills/omnichord-composer/SKILL.md) provide instructions for agents working in this repository.
-
-Try this prompt.
-
-> Use omnichord-composer to write a 20-second waltz in G minor with Omni 1 and the classic drum kit. Pause before the final sweep. Save the WAV, MP3, MIDI, and JSON score.
-
-For a revision, try “Keep the melody, remove the drums from the first two bars, and let the last note ring longer.” The agent edits the score so you can change one passage and keep the rest of the composition.
 
 ## Render from the terminal
 

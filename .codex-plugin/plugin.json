@@ -1,0 +1,19 @@
+{
+  "name": "omnichord-composer",
+  "version": "3.4.1",
+  "description": "Compose Omnichord scores, generate sample banks and render WAV, MP3 and MIDI with local Python.",
+  "author": {
+    "name": "Pedbip"
+  },
+  "homepage": "https://github.com/Pedbip/omnichord-composer",
+  "repository": "https://github.com/Pedbip/omnichord-composer",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Omnichord Composer",
+    "shortDescription": "Compose Omnichord scores, generate sample banks and render WAV, MP3 and MIDI with local Python.",
+    "category": "Music",
+    "defaultPrompt": [
+      "Write an original 20-second Omnichord waltz and export WAV, MIDI and the editable score."
+    ]
+  }
+}

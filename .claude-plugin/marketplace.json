@@ -1,0 +1,16 @@
+{
+  "name": "pedbip-omnichord",
+  "owner": {
+    "name": "Pedbip"
+  },
+  "plugins": [
+    {
+      "name": "omnichord-composer",
+      "source": "./",
+      "description": "Compose Omnichord scores, generate sample banks and render WAV, MP3 and MIDI with local Python."
+    }
+  ],
+  "metadata": {
+    "description": "Install the Omnichord Composer skill for local music and sample generation."
+  }
+}
