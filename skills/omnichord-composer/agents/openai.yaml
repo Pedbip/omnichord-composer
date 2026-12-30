@@ -1,4 +1,4 @@
 interface:
   display_name: "Omnichord Composer"
-  short_description: "Compose OM-84 scores with tempo changes and MIDI"
+  short_description: "Compose OM-84 music and generate sample banks"
   default_prompt: "Use $omnichord-composer to write an original 45-second OM-84 cue with a gentle tempo change and export WAV and MIDI."

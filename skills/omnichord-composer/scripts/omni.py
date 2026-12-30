@@ -5,6 +5,7 @@ import csv
 import json
 import math
 import re
+import sys
 from itertools import pairwise
 from pathlib import Path
 
@@ -12,7 +13,9 @@ import analog
 import local_bank
 import numpy as np
 import om84
+import percussion as kit_sound
 import pyloudnorm as pyln
+import sample_bank
 import soundfile as sf
 from calibrate import interpolate, scan
 from local_profile import default_profile, discover
@@ -343,6 +346,8 @@ class Performance(list):
         self.harmony = []
         self.transport = []
         self.raw = []
+        self.drum_styles = {}
+        self.tape_used = False
         self.cc = []
 
 
@@ -359,20 +364,21 @@ def arrange(s):
         raise ValueError("MIDI preset must be between 0 and 4")
     ev = Performance()
     clock = ev.tempo = TempoMap(s)
-    timing = s.get("rhythmTiming", "grid")
-    if timing not in ("grid", "tape"):
-        raise ValueError("Choose grid or tape rhythmTiming")
+    timing = s.get("rhythmTiming", "auto")
+    if timing not in ("auto", "grid", "tape"):
+        raise ValueError("Choose auto, grid or tape rhythmTiming")
+    use_local = (
+        s.get("calibration") != "stock"
+        and s.get("localBank", True)
+        and s.get("omnidrums", True)
+    )
     tape = None
-    if timing == "tape":
-        from tape_timing import TapeTiming
+    if timing == "tape" and not use_local:
+        raise ValueError("Tape timing requires the local Omnidrums bank")
+    if timing == "tape" or (timing == "auto" and use_local):
+        from tape_timing import select_tape
 
-        if (
-            s.get("calibration") == "stock"
-            or not s.get("localBank", True)
-            or not s.get("omnidrums", True)
-        ):
-            raise ValueError("Tape timing requires the local Omnidrums bank")
-        tape = TapeTiming(local_bank.drum_archive())
+        tape = select_tape(local_bank.drum_archive(), required=timing == "tape")
 
     def add(part, at, n, gate, v, sound, pan=0, sus=1, raw=False):
         if not sound or v == 0:
@@ -515,6 +521,7 @@ def arrange(s):
             drum_level=drum_level,
             kit=kit,
             shift=0,
+            panel=None,
         ):
             if n not in DRUMS:
                 raise ValueError(f"Invalid MIDI drum note: {n}")
@@ -523,6 +530,8 @@ def arrange(s):
                     at = clock.beats(max(0, clock.at(at) + shift))
                     if at >= bar_limit:
                         return
+                if panel and kit == "om84":
+                    ev.drum_styles[clock.at(at), n] = panel
                 add(
                     "drums",
                     at,
@@ -549,14 +558,19 @@ def arrange(s):
                 )
                 for t, n, v in hits:
                     shift = 0
-                    if tape and bank == "om84" and not fill and start <= origin + t < bar_limit:
-                        if style in ("blues", "swing") and not compound:
-                            raise ValueError("Use 6/8 for Blues and Swing with tape timing")
+                    panel = None
+                    if bank == "om84" and not fill and start <= origin + t < bar_limit:
                         beat = origin + t
                         bpm = 60 / (24 * clock.gate(beat, 1 / 24))
-                        shift = tape.offset(style, cycle * meter + t, bpm)
-                        shift = max(shift, clock.at(launch) - clock.at(beat))
-                    percussion(origin + t, n, v, shift=shift)
+                        panel = (style, bpm)
+                        if tape:
+                            # Preserve a 4/4 score's cycle length while looking up its native cell.
+                            scale = 1 if compound else {"blues": 1.5, "swing": 0.75}.get(style, 1.0)
+                            delta = tape.offset(style, (cycle * meter + t) * scale, bpm * scale)
+                            if delta is not None:
+                                ev.tape_used = True
+                                shift = max(delta, clock.at(launch) - clock.at(beat))
+                    percussion(origin + t, n, v, shift=shift, panel=panel)
 
         contact_times = {}
         for onset, until, held in spans:
@@ -816,6 +830,15 @@ def room(x, rng, wet):
 
 def render(s, dest, mp3=False):
     ev, dur = arrange(s)
+    if ev.drum_styles:
+        print("OM-84 drum timing:", "tape" if ev.tape_used else "grid")
+    synth = s.get("_bank")
+    if s.get("sampleBank") not in (None, "builtin"):
+        raise ValueError("Use sampleBank builtin or select a generated directory with --bank")
+    if s.get("sampleBank") == "builtin" and synth is None:
+        synth = sample_bank.Bank(sys.modules[__name__], options=s.get("recipe"))
+    if synth:
+        print("Using original synthesized sample bank.")
     a4 = s.get("a4", 440)
     if a4 not in range(434, 447):
         raise ValueError("a4 must be an integer from 434 to 446")
@@ -830,7 +853,7 @@ def render(s, dest, mp3=False):
     mode = s.get("calibration", "auto")
     if mode not in ("auto", "stock"):
         raise ValueError("calibration must be auto or stock")
-    if modern and "profile" not in s and mode == "auto":
+    if not synth and modern and "profile" not in s and mode == "auto":
         profile = default_profile()
         print("Using local Omni-84 profile." if profile else "Using stock v3 voices.")
     drive = s.get("profileDriveDb", -6)
@@ -853,7 +876,7 @@ def render(s, dest, mp3=False):
         and not (profile.get("chord") or any(voice == "chord" for voice, _ in library))
     )
     local = {}
-    if modern and "profile" not in s and mode == "auto" and s.get("localBank", True):
+    if not synth and modern and "profile" not in s and mode == "auto" and s.get("localBank", True):
         notes = {n for part, _, n, _, _, name, *_ in ev if part == "drums" and name == "om84"}
         if s.get("omnidrums", True):
             local = local_bank.omnidrums(notes)
@@ -865,17 +888,28 @@ def render(s, dest, mp3=False):
                     notes - local.keys(),
                 )
             )
+    if synth and (profile or library or not modern):
+        raise ValueError("Use a generated bank with v3 and without a profile or --samples")
+    groups = {}
+    for part, at, n, _, _, name, *_ in ev:
+        if part == "drums" and name == "om84":
+            groups.setdefault(at, set()).add(n)
     round_robin = {}
     played = set()
     # Instant OFF and closed hi-hat choke must also silence long releases.
     hats = sorted(at for part, at, n, *_ in ev if part == "drums" and n == 42)
+    vintage_hats = sorted(at for at, notes in groups.items() if 42 in notes or 49 in notes)
     for part, at, n, gate, v, name, pan, sus in ev:
         idx = round(at * SR)
         vib = s.get("vibrato", 0) if part in ("main", "sub", "key", "keySub") else 0
         source = analog.zone(library, name, n, radius) if modern and library else None
         key = ev.buttons.get(at)
         if part == "drums":
-            if name == "om84" and n in local:
+            if synth:
+                ix = round_robin.get((name, n), 0)
+                y = synth.hit(name, n, 0 if n == 49 and (at, n) in ev.drum_styles else ix)
+                round_robin[name, n] = ix + 1
+            elif name == "om84" and n in local:
                 idx_hit = round_robin.get(n, 0)
                 y = local[n][idx_hit % len(local[n])]
                 round_robin[n] = idx_hit + 1
@@ -884,6 +918,18 @@ def render(s, dest, mp3=False):
                 y = analog.percussion(n).copy()
             else:
                 y = drum(n, rng, name)
+            if modern and name == "om84" and (at, n) in ev.drum_styles:
+                style, bpm = ev.drum_styles[at, n]
+                y = kit_sound.articulate(y, n, style, bpm, groups[at])
+        elif synth:
+            if part == "chord" and key and s.get("recordedChords", True):
+                if at in played:
+                    continue
+                played.add(at)
+                pan = 0
+                y = synth.button(key, gate, a4, s.get("add9", "no3"))
+            else:
+                y = synth.note(name, n, gate, sus, a4, at, vib)
         elif source is not None:
             y = analog.sampled(library[name, source], n - source, a4, gate, sus, vib, at)
         elif part == "chord" and buttons and key in analog.BUTTONS:
@@ -932,6 +978,8 @@ def render(s, dest, mp3=False):
             if modern and profile.get(name):
                 y = analog.measured_input(y)
         cuts = ev.stops
+        if part == "drums" and n == 49 and name == "om84" and modern:
+            cuts = cuts + vintage_hats
         if part == "drums" and n == 46:
             cuts = cuts + hats
         if part in ("key", "keySub") and name == "steady":
@@ -1012,6 +1060,13 @@ if __name__ == "__main__":
     group.add_argument("--score", type=Path)
     group.add_argument("--demo", action="store_true")
     group.add_argument("--tables", action="store_true")
+    group.add_argument(
+        "--make-bank",
+        metavar="SET",
+        help="Generate full, om84, buttons, drums, loops, a layer, or layer:note",
+    )
+    p.add_argument("--recipe", type=Path, help="JSON controls for --make-bank or --bank builtin")
+    p.add_argument("--bank", help="Use builtin original synthesis or a generated bank directory")
     p.add_argument("--out", required=True, type=Path)
     p.add_argument("--mp3", action="store_true")
     p.add_argument(
@@ -1046,7 +1101,12 @@ if __name__ == "__main__":
         help="Write a plain Stylophone JSON to OUT.stylophone.json without rendering",
     )
     a = p.parse_args()
-    if a.tables:
+    recipe = json.loads(a.recipe.read_text(encoding="utf-8-sig")) if a.recipe else None
+    if a.recipe and not (a.make_bank or a.bank == "builtin"):
+        p.error("Use --recipe with --make-bank or --bank builtin")
+    if a.make_bank:
+        sample_bank.export(sys.modules[__name__], a.make_bank, a.out, recipe)
+    elif a.tables:
         tables(a.out)
     else:
         score = audition() if a.demo else json.loads(a.score.read_text(encoding="utf-8-sig"))
@@ -1054,6 +1114,10 @@ if __name__ == "__main__":
             import pedal
 
             score = pedal.record(score, a.pedal_in, a.pedal_cc, Path(str(a.out) + ".pedal.json"))
+        if a.bank:
+            score["_bank"] = sample_bank.Bank(
+                sys.modules[__name__], None if a.bank == "builtin" else a.bank, recipe
+            )
         if a.engine:
             score["engine"] = a.engine
         if a.output:

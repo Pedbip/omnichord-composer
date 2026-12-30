@@ -28,7 +28,9 @@ def offsets(path, stamp, name, bpm, size):
 
 
 class TapeTiming:
-    def __init__(self, path):
+    def __init__(self, path, required=True):
+        self.required = required
+        self.unusable = set()
         if not path:
             raise ValueError("Tape timing needs Omnidrums.zip in Downloads or the private inbox")
         self.path = path
@@ -46,8 +48,30 @@ class TapeTiming:
 
     def offset(self, style, beat, bpm):
         if style not in self.index:
+            if not self.required:
+                return None
             raise ValueError(f"Missing {style} in Omnidrums.zip")
         choices = self.index[style]
         rate = min(choices, key=lambda n: abs(n - bpm))
-        values = offsets(self.path, self.stamp, choices[rate], rate, len(PATTERNS[style]["kick"]))
+        name = choices[rate]
+        if name in self.unusable:
+            return None
+        try:
+            values = offsets(self.path, self.stamp, name, rate, len(PATTERNS[style]["kick"]))
+        except (OSError, KeyError, ValueError, RuntimeError, zipfile.BadZipFile):
+            if self.required:
+                raise
+            self.unusable.add(name)
+            return None
         return float(values[round(beat * 4) % len(values)])
+
+
+def select_tape(path, required=False):
+    if not path and not required:
+        return None
+    try:
+        return TapeTiming(path, required)
+    except (OSError, ValueError, RuntimeError, zipfile.BadZipFile):
+        if required:
+            raise
+        return None

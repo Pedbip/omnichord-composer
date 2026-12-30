@@ -1,4 +1,4 @@
-# Omnichord Composer 3.3.1
+# Omnichord Composer 3.4.0
 
 **An AI agent skill for composing original soundtracks inspired by the Suzuki Omnichord.** Describe a scene to Codex, Claude Code, or another agent that reads project instructions. The agent writes the notes, chords, and strumplate gestures into an editable JSON score. A local Python synthesizer renders it to WAV, MP3, and MIDI.
 
@@ -7,6 +7,22 @@
 The synthesizer runs on your CPU and works offline after installation. It needs no API key. Your AI agent may have its own connection or subscription requirements.
 
 **[Automatic OM-84 calibration](#automatic-om-84-calibration)** · [Compose with Stylophone and synths](#other-projects) · [Play the 21-second duet](https://raw.githubusercontent.com/Pedbip/omnichord-composer/main/previews/signal-lights.mp3) · [Calibrate from local Omni-84 WAVs](skills/omnichord-composer/references/fidelity.md#model-specific-om-84-references)
+
+## Generate an entire instrument
+
+[Listen to Tide Clock with synthesized samples](https://raw.githubusercontent.com/Pedbip/omnichord-composer/main/previews/tide-clock-synth.mp3) · [Download Omni Original, 552 MB](https://github.com/Pedbip/omnichord-composer/releases/download/v3.4.0/omni-original-v3.4.0.zip) · [Sample guide and recipe](skills/omnichord-composer/references/samples.md)
+
+Ask your agent to make a single sound or a complete bank. The generator creates **1,596 samples** at 48 kHz and 24 bits, including 1,455 pitches across 24 layers, 108 voiced chords and 33 percussion sounds. The download adds 50 drum loops with matching MIDI files. The sounds are original approximations made with oscillators, envelopes and filtered noise. No commercial audio or private profiles are included.
+
+```sh
+python compose.py --score skills/omnichord-composer/assets/tide-clock.json --stock --bank builtin --out output/synth --mp3
+python compose.py --make-bank pulse:A4 --out output/one-note
+python compose.py --make-bank full --out output/Omni-Original
+python compose.py --make-bank loops --out output/Omni-Original/loops
+python compose.py --score skills/omnichord-composer/assets/tide-clock.json --stock --bank output/Omni-Original --out output/from-wav --mp3
+```
+
+The first command works without the large download. To design a different sound, copy [the recipe](skills/omnichord-composer/assets/original-bank.json), adjust a control such as attack or tremolo depth and pass `--recipe path/to/recipe.json` when generating samples. Use a new directory for each bank.
 
 ## Hear the tempo change
 
@@ -22,11 +38,11 @@ python compose.py --score skills/omnichord-composer/assets/tide-clock.json --out
 
 All ten patterns were checked against 50 drum-only recordings from [Jake Lipiec’s Omnidrums](https://jakelipiec.gumroad.com/l/omnidrums). The update changes Disco, Latin, March and Tango, adds native 6/8 for Blues and Swing, and balances the five drum lanes. See [the measurements and limits](skills/omnichord-composer/references/om84.md#drum-loop-comparison).
 
-The corrected grid works offline with the bundled bank. If you own the pack, keep `Omnidrums.zip` in Downloads or `~/.omnichord-composer/inbox`. The renderer picks individual hits from the local archive. Set `"rhythmTiming":"tape"` to follow the recorded drum timing, or leave it at `"grid"` for steady MIDI synchronization. The archive, extracted sounds and private timing data stay local.
+The corrected grid works offline with the bundled bank. If you own the pack, keep `Omnidrums.zip` in Downloads or `~/.omnichord-composer/inbox`. The renderer picks individual hits from the local archive. The default `"rhythmTiming":"auto"` follows local tape timing when available and falls back to the grid. Use `"grid"` for steady MIDI synchronization or `"tape"` to require the archive. Cymbal attacks, releases and the way open hats close now follow the programmed style and tempo. The archive, extracted sounds and private timing data stay local.
 
 ## Automatic OM-84 calibration
 
-Version 3.3 uses the local OM-84 measurements by default in v3 renders, including Stylophone duets. Once you have the [Dehli Musikk Omni-84 DecentSampler edition](https://benjamindehli.github.io/Omni-84/), calibration requires no file renaming, plugin installation or audio editing.
+The standard v3 engine uses local OM-84 measurements by default, including Stylophone duets. Once you have the [Dehli Musikk Omni-84 DecentSampler edition](https://benjamindehli.github.io/Omni-84/), calibration requires no file renaming, plugin installation or audio editing.
 
 1. Get the **DecentSampler ZIP** from the [official store](https://store.dehlimusikk.no/l/omni-84). Leave `Omni-84-DecentSampler-2.2.0.zip` in your Downloads folder. The publisher handles access to the library.
 2. Run `python setup.py --agent both --test` from the repository, or render normally with the standalone skill. Setup and the first v3 render look for the ZIP when no cached profile exists.

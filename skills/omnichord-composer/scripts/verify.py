@@ -548,6 +548,7 @@ def verify_om84():
         score = {
             "mode": "auto",
             "model": "om84",
+            "rhythmTiming": "grid",
             "rhythm": style,
             "meter": meter,
             "bars": [{"chord": "C", "bpm": 80 + i * 20} for i in range(bars)],
@@ -763,6 +764,16 @@ def verify_native_rhythms():
             z.writestr("Omnidrums/Loops/120bpm/Rock 1 (120bpm).wav", buf.getvalue())
         with patch.object(local_bank, "drum_archive", return_value=archive):
             tape, dur = o.arrange(dict(score, rhythmTiming="tape"))
+            automatic, _ = o.arrange(score)
+            assert automatic.tape_used and automatic == tape
+            for options in (
+                {"rhythmTiming": "grid"},
+                {"calibration": "stock"},
+                {"omnidrums": False},
+                {"localBank": False},
+            ):
+                dry, _ = o.arrange({**score, **options})
+                assert not dry.tape_used and dry[0][1] == 0
             assert 0.007 < tape[0][1] < 0.014
             assert dur == 4 and tape.tempo.at(4) == 2
             assert tape[0][1] == tape[1][1]
@@ -772,3 +783,73 @@ def verify_native_rhythms():
 
 
 verify_native_rhythms()
+
+
+def verify_original_samples():
+    from unittest.mock import patch
+
+    import local_bank
+    import percussion
+    import sample_bank
+
+    # Never call discovery or use recorded oscillators for a self-contained export.
+    with (
+        tempfile.TemporaryDirectory() as folder,
+        patch.object(o, "default_profile", side_effect=AssertionError("private profile read")),
+        patch.object(local_bank, "drum_archive", side_effect=AssertionError("private drum read")),
+        patch.object(o.analog, "recorded", side_effect=AssertionError("recorded chord read")),
+        patch.object(o.analog, "oscillator", side_effect=AssertionError("wavetable read")),
+        patch.object(o.analog, "percussion", side_effect=AssertionError("recorded kit read")),
+    ):
+        root = Path(folder)
+        bank = sample_bank.Bank(o)
+        for name in bank.voices:
+            y = bank.note(name, 63, 0.18)
+            assert np.isfinite(y).all() and np.max(abs(y)) > 0.05
+        for layer in ("pulse", "steady", "bass", "trem"):
+            y = bank.note(layer, 69, 0.6)
+            assert abs(np.argmax(abs(np.fft.rfft(y[:24000], 48000))) - 440) <= 1
+        for name in ("button:Dbmaj7", "pulse:A4", "om84:42", "om108:36"):
+            _, y = next(bank.entries(name))
+            assert len(y) > 256 and np.isfinite(y).all()
+        hats = bank.hit("om84", 49)
+        slow = percussion.articulate(hats, 49, "waltz", 100, {36, 49})
+        fast = percussion.articulate(hats, 49, "country", 100, {36, 49})
+        assert np.std(slow[:400]) < 0.05 * np.std(fast[:400])
+        assert np.std(slow[1600:2500]) > 0.001
+        a = bank.hit("om84", 42)
+        assert np.array_equal(a, bank.hit("om84", 42, 3))
+        assert not np.array_equal(a, bank.hit("om84", 42, 1))
+        exported = root / "export"
+        sample_bank.export(o, "pulse:A4", exported)
+        saved = sample_bank.Bank(o, exported)
+        np.testing.assert_allclose(
+            saved.note("pulse", 69, 0.5)[:12000], bank.note("pulse", 69, 0.5)[:12000], atol=1e-6
+        )
+        score = {
+            "model": "om84",
+            "calibration": "stock",
+            "bpm": 136,
+            "mode": "auto",
+            "rhythm": "latin",
+            "bars": [{"chord": "Am", "sweeps": [[0, 0, 4, 0.23, 0.6]]}],
+            "output": "line",
+            "tail": 0.3,
+        }
+        for label, options in [("synth", {"sampleBank": "builtin"}), ("disk", {"_bank": saved})]:
+            o.render({**score, **options}, root / label)
+            data, sr = sf.read(root / (label + ".wav"))
+            assert sr == 48000 and 0.01 < max(abs(data)) < 0.801 and abs(data[-1]) < 1e-4
+        assert (root / "synth.mid").read_bytes() == (root / "disk.mid").read_bytes()
+    with tempfile.TemporaryDirectory() as tmp:
+        bad = Path(tmp) / "broken.zip"
+        bad.write_bytes(b"invalid")
+        with patch.object(local_bank, "drum_archive", return_value=bad):
+            clean = {k: v for k, v in score.items() if k != "calibration"}
+            assert not o.arrange(clean)[0].tape_used
+    print(
+        "Verified original voices, on-disk playback, articulation, stock isolation and automatic fallback."
+    )
+
+
+verify_original_samples()

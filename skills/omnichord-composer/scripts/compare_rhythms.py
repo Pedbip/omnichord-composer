@@ -176,6 +176,47 @@ def lane_check(x, sr, style, cycles):
     return result
 
 
+def cymbal_levels(x, sr, cells):
+    """Measure windows from each detected edge, relative to the median strong kick."""
+    found, offset = attacks(x, sr, cells)
+    edges = np.rint(
+        np.arange(cells) * len(x) / cells + np.where(found, offset - 4, 0) * sr / 1000
+    ).astype(int)
+
+    def energy(lo, hi, windows):
+        y = signal.sosfilt(signal.butter(4, [lo, hi], fs=sr, btype="band", output="sos"), x)
+        total = np.cumsum(np.r_[0.0, y * y])
+        for a, b in windows:
+            left = np.clip(edges + round(sr * a / 1000), 0, len(x))
+            right = np.clip(edges + round(sr * b / 1000), 0, len(x))
+            yield np.sqrt(np.maximum(0, total[right] - total[left]) / np.maximum(1, right - left))
+
+    low = next(energy(45, 145, [(0, 50)]))
+    scale = max(1e-12, np.median(low[low > 0.65 * low.max()])) if low.max() > 0 else 1
+    values = list(energy(7000, 16500, [(0, 8), (8, 18), (18, 32), (32, 50), (50, 72)]))
+    for lo, hi in [(4000, 8000), (8500, 11500), (11500, 14000), (14000, 17000)]:
+        values.extend(energy(lo, hi, [(0, 40)]))
+    return 20 * np.log10(np.maximum(1e-7, np.stack(values, axis=1) / scale))
+
+
+def cymbal_error(ref, sr, rendered, rate, style, cycles):
+    grid = om84.PATTERNS[style]
+    select = np.tile([a == "x" or b == "x" for a, b in zip(grid["hat"], grid["ride"])], cycles)
+    a = cymbal_levels(ref, sr, len(select))[select]
+    b = cymbal_levels(rendered, rate, len(select))[select]
+    return np.column_stack(
+        (np.maximum(-60, a[:, :5]) - np.maximum(-60, b[:, :5]), a[:, 5:] - b[:, 5:])
+    )
+
+
+def cymbal_summary(rows):
+    return {
+        "positions": len(rows),
+        "medianBandErrorDb": round(float(np.median(abs(rows[:, 5:]))), 3),
+        "envelopeRmseDb": round(float(np.sqrt(np.mean(rows[:, :5] ** 2))), 3),
+    }
+
+
 def audit(path, out, stock=False, check_lanes=False, tape=False):
     import omni
 
@@ -184,6 +225,7 @@ def audit(path, out, stock=False, check_lanes=False, tape=False):
     if out.exists():
         raise FileExistsError(out)
     rows = []
+    errors = []
     with tempfile.TemporaryDirectory() as folder:
         for style, bpm, source in sources(path):
             if not 20 <= bpm <= 300:
@@ -199,11 +241,14 @@ def audit(path, out, stock=False, check_lanes=False, tape=False):
             effective = 60 * beats * cycles * sr / len(x)
             prefix = Path(folder) / "drums"
             score = drum_score(style, bpm, cycles, stock)
-            if tape:
-                score["rhythmTiming"] = "tape"
+            score["rhythmTiming"] = "tape" if tape else "grid"
             omni.render(score, prefix)
             y, rate = read_loop(prefix.with_suffix(".wav"))
             result = compare(x, sr, y, rate, style, cycles)
+            if check_lanes and sr > 34000:
+                differences = cymbal_error(x, sr, y, rate, style, cycles)
+                errors.append(differences)
+                result["cymbals"] = cymbal_summary(differences)
             if check_lanes:
                 result["referenceVsGrid"] = lane_check(x, sr, style, cycles)
             rows.append(
@@ -226,6 +271,7 @@ def audit(path, out, stock=False, check_lanes=False, tape=False):
                 "calibration": "stock" if stock else "auto",
                 "rhythmTiming": "tape" if tape else "grid",
                 "missingStyles": missing,
+                "cymbals": cymbal_summary(np.concatenate(errors)) if errors else None,
                 "loops": rows,
             },
             f,

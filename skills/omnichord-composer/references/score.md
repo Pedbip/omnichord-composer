@@ -1,5 +1,7 @@
 # Writing a score
 
+For a self-contained score use `"sampleBank":"builtin","calibration":"stock"` and optionally add a `recipe` object from the [sample guide](samples.md). For OM-84 panel drums `rhythmTiming` accepts `auto` (default), `grid` or `tape`. Stock mode uses the grid.
+
 For music with the Stylophone and synth engine, see the [duet guide](duets.md). This page covers studio mode. See the [panel guide](panel.md) for automatic accompaniment, mono output, sustained contacts, vintage profiles, drums, fills, and MIDI.
 
 All musical times are in quarter-note beats, counting from zero in each bar. Only `seconds`, `tail`, and `fade` use seconds. Tuning is in Hz. This example has six seconds of music and a two-second tail.

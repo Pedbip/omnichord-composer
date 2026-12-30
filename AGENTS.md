@@ -14,6 +14,10 @@ For sound, chord, or composition requests in this repository, read [the skill](s
 
 Read the [duet guide](skills/omnichord-composer/references/duets.md) and [example](skills/omnichord-composer/assets/signal-lights.json) for joint cues. Keep one tempo map, meter, tuning and ending. Use synth followers to avoid rewriting changed chords, and hand-write independent stylus phrases. Deliver the joint JSON, mix, two stems, combined MIDI and expanded partner score. Use a trusted installed companion or specify its checkout with `--stylophone-dir`. An absent companion still permits score export with `--export-stylophone`.
 
+## Original sample banks
+
+Read [the sample guide](skills/omnichord-composer/references/samples.md) for independent sound design. Use `--stock --bank builtin` to render without local archives. Generate a single layer or use `python compose.py --make-bank full --out output/Omni-Original` and `python compose.py --make-bank loops --out output/Omni-Original/loops` for a complete library. Deliver the recipe and manifest. For standard renders leave rhythm timing on auto and report the actual timing from the log.
+
 ## Local calibration
 
 Keep automatic calibration enabled for standard v3 cues. Check the render log before describing which profile was used. See [local setup](skills/omnichord-composer/references/fidelity.md#automatic-local-setup). Do not commit private profiles, downloaded library files or individual third-party samples.
