@@ -29,13 +29,15 @@ All musical times are in quarter-note beats, counting from zero in each bar. Onl
 | `imperfection` | 1 | 0–2 for modeled oscillator drift and register tolerances |
 | `sampleRange` | 3 | Maximum semitone distance to a user sample, 0–12. Zero requires an exact match |
 | `bars` | required | List of bars |
-| `bpm`, `meter` | 90, 4 | 20–300 BPM, 3 or 4 beats per bar |
+| `bpm`, `meter` | 90, 4 | 20–300 quarter notes per minute, meter 3, 4 or `"6/8"` for OM-84 Swing and Blues |
 | `tail` | 2.4 | Extra time after the score. At constant tempo, length = bars × meter × 60 / bpm + tail |
 | `seconds` | calculated | Total duration including fade. Overrides tail. Avoid cutting off releases. It does not stretch the piece |
 | `fade`, `room` | 0.67, 0.22 | Final fade length and stereo room gain. Use room 0 for a dry recording |
 | `a4` | 440 | Integer from 434 to 446. Affects the audio only |
 | `transpose`, `octave` | 0, 0 | −6 to +6 semitones for the plate, chords, and bass. Keyboard octave is −1, 0, or 1. To shift the entire piece, transpose the written melody as well |
 | `lufs`, `seed` | −16, 84 | Target integrated loudness with a sample peak ceiling of 0.80, and seed for timing, dynamics, and noise |
+
+For local Omnidrums samples and optional tape timing read [the rhythm audit](om84.md#drum-loop-comparison).
 
 See [variable tempo, memory cues and the ten OM-84 rhythms](om84.md). Use `bpm` in a bar for a speed change, `endBpm` for a ramp and `tempoMap` for mid-bar changes.
 

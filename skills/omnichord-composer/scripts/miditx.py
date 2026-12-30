@@ -118,7 +118,9 @@ def save_midi(path, ev, s, dur):
         tr.append(mido.MetaMessage("set_tempo", tempo=tempo, time=position - previous))
         if position == 0:
             tr.append(
-                mido.MetaMessage("time_signature", numerator=s.get("meter", 4), denominator=4)
+                mido.MetaMessage("time_signature", numerator=6, denominator=8, clocks_per_click=36)
+                if s.get("meter") == "6/8"
+                else mido.MetaMessage("time_signature", numerator=s.get("meter", 4), denominator=4)
             )
         previous = position
     tr.append(mido.MetaMessage("end_of_track", time=tick(dur) - previous))

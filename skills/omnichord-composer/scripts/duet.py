@@ -13,6 +13,7 @@ import mido
 import numpy as np
 import pyloudnorm as pyln
 import soundfile as sf
+from tempo import meter_beats
 
 SR = 48000
 PPQ = 960
@@ -86,7 +87,7 @@ def expand(score, events, duration):
     if not isinstance(block, dict):
         raise TypeError("stylophone must be an object")
     data = dict(block)
-    meter = score.get("meter", 4)
+    meter = meter_beats(score)
     bpm = score.get("bpm", 90)
     count = len(score["bars"])
     grid = {
@@ -212,7 +213,7 @@ def render_duet(score, dest, mp3, folder, arrange, render, export=None):
     if not 1 <= duration <= 600:
         raise ValueError("Use a duet length of 1 to 600 seconds")
     stylo = expand(score, events, duration)
-    variable = len(events.tempo.rates) > 1
+    variable = len(events.tempo.rates) > 1 or score.get("meter") == "6/8"
     if variable:
         # Keep an editable score on its natural beat grid plus a separate clock file.
         timing = {

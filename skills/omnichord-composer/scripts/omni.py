@@ -19,7 +19,7 @@ from local_profile import default_profile, discover
 from miditx import live_messages, save_midi, transmit
 from rhythm import BEATS, COMP, DRUMS, drum, drums
 from scipy import signal
-from tempo import TempoMap
+from tempo import TempoMap, meter_beats
 
 SR = 48000
 TAU = 2 * np.pi
@@ -350,7 +350,7 @@ def arrange(s):
     """Run the panel timeline in beats. Emit audio events and MIDI key/transport data."""
     rng = np.random.default_rng(s.get("seed", 84))
     tr = s.get("transpose", 0)
-    meter = s.get("meter", 4)
+    meter = meter_beats(s)
     if meter not in (3, 4) or type(tr) != int or not -6 <= tr <= 6:
         raise ValueError("Use 3/4 or 4/4, 20–300 BPM and an integer transposition from -6 to 6")
     if s.get("octave", 0) not in (-1, 0, 1):
@@ -359,6 +359,20 @@ def arrange(s):
         raise ValueError("MIDI preset must be between 0 and 4")
     ev = Performance()
     clock = ev.tempo = TempoMap(s)
+    timing = s.get("rhythmTiming", "grid")
+    if timing not in ("grid", "tape"):
+        raise ValueError("Choose grid or tape rhythmTiming")
+    tape = None
+    if timing == "tape":
+        from tape_timing import TapeTiming
+
+        if (
+            s.get("calibration") == "stock"
+            or not s.get("localBank", True)
+            or not s.get("omnidrums", True)
+        ):
+            raise ValueError("Tape timing requires the local Omnidrums bank")
+        tape = TapeTiming(local_bank.drum_archive())
 
     def add(part, at, n, gate, v, sound, pan=0, sus=1, raw=False):
         if not sound or v == 0:
@@ -415,8 +429,12 @@ def arrange(s):
             *(om84.PATTERNS if bank == "om84" else BEATS),
         ):
             raise ValueError((kit, style))
-        if style != "off" and (style == "waltz") != (meter == 3):
-            raise ValueError("Use 3/4 for waltz and 4/4 for the other rhythms")
+        compound = s.get("meter") == "6/8"
+        if style != "off":
+            if compound and (bank != "om84" or style not in ("blues", "swing")):
+                raise ValueError("6/8 accompaniment requires OM-84 Blues or Swing")
+            if not compound and (style == "waltz") != (meter == 3):
+                raise ValueError("Use 3/4 for Waltz, 6/8 for OM-84 Blues and Swing, or 4/4")
         accent = cfg.get("level", 1)
         if cfg.get("octave", 0) not in (-1, 0, 1):
             raise ValueError("octave must be -1, 0 or 1")
@@ -496,10 +514,15 @@ def arrange(s):
             accent=accent,
             drum_level=drum_level,
             kit=kit,
+            shift=0,
         ):
             if n not in DRUMS:
                 raise ValueError(f"Invalid MIDI drum note: {n}")
             if start <= at < bar_limit:
+                if shift:
+                    at = clock.beats(max(0, clock.at(at) + shift))
+                    if at >= bar_limit:
+                        return
                 add(
                     "drums",
                     at,
@@ -520,12 +543,20 @@ def arrange(s):
                 cycles.append((cycle, origin))
                 fill = b.get("fill", False)
                 hits = (
-                    om84.pattern(style, cycle, 0, "", fill)[0]
+                    om84.pattern(style, cycle, 0, "", fill, compound)[0]
                     if bank == "om84"
                     else drums(style, rng, cycle, fill)
                 )
                 for t, n, v in hits:
-                    percussion(origin + t, n, v)
+                    shift = 0
+                    if tape and bank == "om84" and not fill and start <= origin + t < bar_limit:
+                        if style in ("blues", "swing") and not compound:
+                            raise ValueError("Use 6/8 for Blues and Swing with tape timing")
+                        beat = origin + t
+                        bpm = 60 / (24 * clock.gate(beat, 1 / 24))
+                        shift = tape.offset(style, cycle * meter + t, bpm)
+                        shift = max(shift, clock.at(launch) - clock.at(beat))
+                    percussion(origin + t, n, v, shift=shift)
 
         contact_times = {}
         for onset, until, held in spans:
@@ -628,7 +659,9 @@ def arrange(s):
                     continue
                 if bank == "om84":
                     root, kind = pitch(held)
-                    _, chords, bass = om84.pattern(style, cycle, (root + tr) % 12, kind)
+                    _, chords, bass = om84.pattern(
+                        style, cycle, (root + tr) % 12, kind, compound=compound
+                    )
                     for t, gate in chords:
                         comp(origin + t, gate)
                     if "bass" not in b:
@@ -820,12 +853,18 @@ def render(s, dest, mp3=False):
         and not (profile.get("chord") or any(voice == "chord" for voice, _ in library))
     )
     local = {}
-    if modern and profile and "profile" not in s and mode == "auto" and s.get("localBank", True):
-        local = local_bank.load(
-            discover(),
-            {ev.buttons[t] for t in ev.vintage} if buttons else set(),
-            {n for part, _, n, _, _, name, *_ in ev if part == "drums" and name == "om84"},
-        )
+    if modern and "profile" not in s and mode == "auto" and s.get("localBank", True):
+        notes = {n for part, _, n, _, _, name, *_ in ev if part == "drums" and name == "om84"}
+        if s.get("omnidrums", True):
+            local = local_bank.omnidrums(notes)
+        if profile:
+            local.update(
+                local_bank.load(
+                    discover(),
+                    {ev.buttons[t] for t in ev.vintage} if buttons else set(),
+                    notes - local.keys(),
+                )
+            )
     round_robin = {}
     played = set()
     # Instant OFF and closed hi-hat choke must also silence long releases.

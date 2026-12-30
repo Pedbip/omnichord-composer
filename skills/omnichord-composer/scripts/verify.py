@@ -532,11 +532,11 @@ def verify_om84():
     totals = {
         "rock1": (28, 6, 8),
         "rock2": (26, 4, 8),
-        "disco": (44, 10, 11),
-        "latin": (34, 8, 7),
+        "disco": (45, 10, 11),
+        "latin": (35, 8, 7),
         "country": (29, 4, 4),
-        "march": (18, 5, 4),
-        "tango": (20, 10, 10),
+        "march": (20, 5, 4),
+        "tango": (28, 10, 10),
         "blues": (17, 12, 5),
         "swing": (22, 6, 4),
         "waltz": (14, 4, 3),
@@ -647,3 +647,128 @@ def verify_om84():
 
 
 verify_om84()
+
+
+def verify_drum_comparison():
+    import io
+    import zipfile
+
+    import compare_rhythms as cr
+    import local_bank
+    import om84
+
+    assert cr.identify("Rock 1 (127bpm).wav") == ("rock1", 127)
+    assert cr.identify("98 BPM/Country.wav") == ("country", 98)
+    assert cr.identify("country.wav") is None
+    assert "2A" not in local_bank.HITS[37][1].split()
+    sr = 48000
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        source = root / "Samples" / "Drums"
+        source.mkdir(parents=True)
+        for stem, hz in [("2G", 1900), ("2G#", 2100), ("2A", 87)]:
+            t = np.arange(2000) / sr
+            y = np.r_[np.zeros(96), np.cos(2 * np.pi * hz * t) * np.exp(-t * 120)]
+            sf.write(source / f"Clave_{stem}.wav", y, sr)
+        bundle = root / "bank.zip"
+        with zipfile.ZipFile(bundle, "w") as z:
+            for stem in ("2A", "2G#", "2G"):
+                f = source / f"Clave_{stem}.wav"
+                z.write(f, f.relative_to(root))
+        folder = local_bank.load(root, set(), {37})[37]
+        archive = local_bank.load(bundle, set(), {37})[37]
+        assert len(folder) == len(archive) == 2
+        for a, b in zip(folder, archive):
+            assert np.array_equal(a, b)
+            assert np.argmax(abs(a) > 0.05 * abs(a).max()) <= 16
+
+        # A simultaneous hat and kick should register one attack but differ in bass content.
+        a = np.zeros(sr * 4)
+        b = np.zeros_like(a)
+        cell = sr // 8
+        t = np.arange(1800) / sr
+        hat = np.sin(2 * np.pi * 6000 * t) * np.exp(-t * 150)
+        kick = np.sin(2 * np.pi * 87 * t) * np.exp(-t * 50)
+        for data, positions in [(a, [0, 4, 8, 12]), (b, [0, 4, 8, 14])]:
+            for k in positions:
+                j = k * cell
+                data[j : j + len(t)] += hat
+            data[: len(t)] += kick
+        a[4 * cell : 4 * cell + len(t)] += kick
+        result = cr.compare(a, sr, b, sr, "rock1", 1)
+        assert result["referenceOnly"] == [12] and result["renderOnly"] == [14]
+        assert result["referenceOnlyLow"] == [4]
+        buf = io.BytesIO()
+        sf.write(buf, a, sr, format="WAV")
+        with zipfile.ZipFile(root / "loops.zip", "w") as archive:
+            archive.writestr("Rock 1 (120bpm).wav", buf.getvalue())
+        cr.audit(root / "loops.zip", root / "check.json", stock=True)
+        report = json.loads((root / "check.json").read_text(encoding="utf8"))
+        assert len(report["missingStyles"]) == 9 and report["loops"][0]["style"] == "rock1"
+    for style in om84.PATTERNS:
+        ev, _ = o.arrange(cr.drum_score(style, 120, 1, True))
+        assert all(e[0] == "drums" for e in ev)
+    print(
+        "Verified archive order, sample lead-in, isolated drum cycles, extra hits and low-band detection."
+    )
+
+
+verify_drum_comparison()
+
+
+def verify_native_rhythms():
+    import io
+    import zipfile
+    from unittest.mock import patch
+
+    import compare_rhythms as cr
+    import local_bank
+    import om84
+    from tempo import TempoMap
+
+    def cells(style, lane):
+        return [k for k, x in enumerate(om84.PATTERNS[style][lane]) if x == "x"]
+
+    assert cells("disco", "kick")[-1] == 31
+    assert cells("latin", "snare") == [0, 6, 12, 20, 26]
+    assert cells("tango", "snare") == [0, 4, 8, 12, 14, 16, 20, 24, 28, 30]
+    assert cells("march", "snare") == [0, 4, 12, 20, 22, 24, 28, 29, 30, 31]
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        for style in ("blues", "swing"):
+            score = cr.drum_score(style, 120, 1, False)
+            ev, dur = o.arrange(score)
+            assert dur == 3 and score["meter"] == "6/8"
+            assert len(om84.PATTERNS[style]["kick"]) == 24
+            for lane, (note, _) in om84.DRUM_ROWS.items():
+                steps = [round(t * 8) for part, t, n, *_ in ev if part == "drums" and n == note]
+                assert steps == cells(style, lane)
+            path = root / f"{style}.mid"
+            o.save_midi(path, ev, score, dur)
+            mid = mido.MidiFile(path)
+            sig = next(m for m in mid if m.type == "time_signature")
+            assert (sig.numerator, sig.denominator, sig.clocks_per_click) == (6, 8, 36)
+            assert abs(mid.length - 3) < 0.0001
+            assert len([m for _, m in o.live_messages(ev, score, dur) if m.type == "clock"]) == 144
+        score = cr.drum_score("rock1", 120, 1, False)
+        t = np.arange(1200) / 48000
+        ref = np.zeros(48000 * 4)
+        for cell in cells("rock1", "hat"):
+            start = cell * 6000 + 480
+            ref[start : start + len(t)] = np.cos(2 * np.pi * 2000 * t) * np.exp(-t * 150)
+        buf = io.BytesIO()
+        sf.write(buf, ref, 48000, format="WAV")
+        archive = root / "Omnidrums.zip"
+        with zipfile.ZipFile(archive, "w") as z:
+            z.writestr("Omnidrums/Loops/120bpm/Rock 1 (120bpm).wav", buf.getvalue())
+        with patch.object(local_bank, "drum_archive", return_value=archive):
+            tape, dur = o.arrange(dict(score, rhythmTiming="tape"))
+            assert 0.007 < tape[0][1] < 0.014
+            assert dur == 4 and tape.tempo.at(4) == 2
+            assert tape[0][1] == tape[1][1]
+        tempo = TempoMap({"meter": "6/8", "bpm": 120, "bars": [{}, {"bpm": 60}]})
+        assert tempo.at(6) == 4.5
+    print("Verified corrected lanes, 6/8 clock, private timing and native MIDI signatures.")
+
+
+verify_native_rhythms()

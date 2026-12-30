@@ -6,6 +6,12 @@ from math import log1p
 PPQ = 960
 
 
+def meter_beats(score):
+    """The JSON and MIDI clock both count quarter notes, including in 6/8."""
+    value = score.get("meter", 4)
+    return 3 if value == "6/8" else value
+
+
 def bpm(value):
     if type(value) not in (int, float) or not 20 <= value <= 300:
         raise ValueError("Use a numeric BPM between 20 and 300")
@@ -16,9 +22,9 @@ class TempoMap:
     """Store changes on the MIDI grid. Linear-in-beats ramps use 24 slices per quarter."""
 
     def __init__(self, score):
-        meter = score.get("meter", 4)
+        meter = meter_beats(score)
         if type(meter) is not int or meter not in (3, 4):
-            raise ValueError("Use integer meter 3 or 4")
+            raise ValueError("Use meter 3, 4 or 6/8")
         bars = score["bars"]
         current = bpm(score.get("bpm", 90))
         steps = {}

@@ -48,7 +48,10 @@ def main(cli, prefix, conductor, timing):
     sf.write(prefix.with_suffix(".wav"), audio, stylo.SR, subtype="PCM_24")
     if any(p.voice in stylo.LOW for p in song.parts):
         lines = stylo.tabs(song).splitlines()
-        lines[0] = "Variable BPM |" + lines[0].split("|", 1)[1]
+        if len(clock.rates) > 1:
+            lines[0] = "Variable BPM |" + lines[0].split("|", 1)[1]
+        if score.get("meter") == "6/8":
+            lines[0] = lines[0].replace("3/4", "6/8")
         starts = iter(s.start for p in timed.parts if p.voice in stylo.LOW for s in p.strokes)
         for i, line in enumerate(lines):
             fields = line.split()

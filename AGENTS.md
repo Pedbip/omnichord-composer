@@ -20,7 +20,7 @@ Keep automatic calibration enabled for standard v3 cues. Check the render log be
 
 ## OM-84 and variable tempo
 
-Read [the OM-84 guide](skills/omnichord-composer/references/om84.md) and [Tide Clock](skills/omnichord-composer/assets/tide-clock.json). Prefer the ten reconstructed panel patterns on this model. Describe their emulator provenance. Use `bpm` for a step, `endBpm` for a ramp and `tempoMap` for mid-bar changes. Compare actual audio and MIDI length. Open a MIDI pedal input only at the player’s request.
+Read [the OM-84 guide](skills/omnichord-composer/references/om84.md) and [Tide Clock](skills/omnichord-composer/assets/tide-clock.json). Prefer the ten reconstructed panel patterns on this model. Describe the Chordian source and the Omnidrums recording checks. For OM-84 Blues and Swing choose `"meter":"6/8"`. Use `bpm` for a step, `endBpm` for a ramp and `tempoMap` for mid-bar changes. Compare actual audio and MIDI length. Open a MIDI pedal input only at the player’s request.
 
 ## Choosing the sound
 

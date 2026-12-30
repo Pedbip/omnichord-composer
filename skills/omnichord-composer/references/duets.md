@@ -16,7 +16,7 @@ The installed skill also works directly. Run `python scripts/omni.py --score ass
 
 ## Build a joint score
 
-Use quarter-note beats from zero, including in 3/4. Define `bpm`, `meter`, `a4`, `tail` and optional total `seconds` once. A field supplied by just one score is shared. Conflicting settings are rejected. The Omnichord bar count sets the grid. Use empty arrays for rests on the Stylophone side. Shorter tracks can stop early. Keep release time at the end and use the common range of 20–300 BPM, 3 or 4 quarter notes per bar and A4 from 434 to 446 Hz. Total audio length must be 1–600 seconds. Set `preset` to 0 or omit it for complete studio MIDI.
+Use quarter-note beats from zero in 4/4, 3/4 and 6/8. For `"meter":"6/8"` set the meter on the Omnichord score only. Its companion uses three quarter notes per bar. The adapter restores the 6/8 MIDI conductor and keeps a timing sidecar. Define `bpm`, `meter`, `a4`, `tail` and optional total `seconds` once. A field supplied by just one score is shared. Conflicting settings are rejected. The Omnichord bar count sets the grid. Use empty arrays for rests on the Stylophone side. Shorter tracks can stop early. Keep release time at the end and use the common range of 20–300 BPM, 3 or 4 quarter notes per bar and A4 from 434 to 446 Hz. Total audio length must be 1–600 seconds. Set `preset` to 0 or omit it for complete studio MIDI.
 
 ```json
 {

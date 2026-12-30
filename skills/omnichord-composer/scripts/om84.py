@@ -6,12 +6,14 @@ from pathlib import Path
 PATTERNS = json.loads(
     (Path(__file__).resolve().parents[1] / "assets/om84-patterns.json").read_text(encoding="utf8")
 )
+# Relative lane levels for the bundled energy-normalized hits. Local banks
+# use the same reference energy so the score balance carries across kits.
 DRUM_ROWS = {
     "kick": (36, 0.94),
-    "click": (37, 0.49),
-    "hat": (42, 0.42),
-    "ride": (49, 0.42),
-    "snare": (38, 0.70),
+    "click": (37, 1.70),
+    "hat": (42, 0.26),
+    "ride": (49, 0.72),
+    "snare": (38, 0.65),
 }
 BUTTONS = {"M": "", "m": "m", "7": "7", "M7": "maj7", "m7": "m7", "Mm": "dim", "Mm7": "aug"}
 
@@ -25,11 +27,11 @@ def chord_symbol(value):
     return value
 
 
-def pattern(style, cycle, root, quality, fill=False):
-    """Yield one bar of triggers. Blues groups 24 cells into four triplet beats."""
+def pattern(style, cycle, root, quality, fill=False, compound=False):
+    """Use four steps per quarter in native meters. Preserve legacy 4/4 cycle lengths."""
     grid = PATTERNS[style]
-    resolution = 6 if style == "blues" else 4
-    meter = 3 if style == "waltz" else 4
+    resolution = 4 if compound else {"blues": 6, "swing": 3}.get(style, 4)
+    meter = 3 if style == "waltz" or compound else 4
     count = meter * resolution
     offset = cycle * count % len(grid["pitch"])
     third = (

@@ -4,7 +4,7 @@ import json
 import time
 
 import mido
-from tempo import TempoMap
+from tempo import TempoMap, meter_beats
 
 
 def capture(score, messages, control=64):
@@ -13,7 +13,7 @@ def capture(score, messages, control=64):
     bars = [dict(bar, pedal=[]) for bar in score["bars"]]
     if any("chord" in bar or "press" in bar or "chordLength" in bar for bar in bars):
         raise ValueError("Use a memory score without explicit chord or press fields")
-    meter = score.get("meter", 4)
+    meter = meter_beats(score)
     clock = TempoMap(score)
     down = False
     first = None
@@ -40,7 +40,7 @@ def record(score, port, control, path):
         raise FileExistsError(path)
     if port not in mido.get_input_names():
         raise ValueError("Choose an exact MIDI input name")
-    end = TempoMap(score).at(len(score["bars"]) * score.get("meter", 4))
+    end = TempoMap(score).at(len(score["bars"]) * meter_beats(score))
 
     def messages():
         with mido.open_input(port) as device:
