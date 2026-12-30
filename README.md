@@ -8,7 +8,7 @@
 
 The synthesizer runs on your CPU and works offline after installation. It needs no API key. Your AI agent may have its own connection or subscription requirements.
 
-**[Hear all nine models](https://raw.githubusercontent.com/Pedbip/omnichord-composer/main/previews/nine-panels.mp3)** · [Model guide](#nine-models) · [Compose with Stylophone and synths](#other-projects) · [OM-84 measurements](skills/omnichord-composer/references/fidelity.md)
+**[Compare one song on all nine models](#one-song-on-nine-omnichords)** · [45-second preview](https://raw.githubusercontent.com/Pedbip/omnichord-composer/main/previews/pocket-lights/quick-listen.mp3) · [Model guide](#nine-models) · [Compose with Stylophone and synths](#other-projects) · [OM-84 measurements](skills/omnichord-composer/references/fidelity.md)
 
 Version 4 synthesizes the harp, chords, bass, keyboard and drums in Python. It works offline after dependency installation. Everyone gets the same instrument without downloading a sound library.
 
@@ -108,6 +108,34 @@ For a revision, try “Keep the melody, remove the drums from the first two bars
 For Codex, refresh the source with `codex plugin marketplace upgrade pedbip-omnichord` and check the installed version with `codex plugin list --marketplace pedbip-omnichord`. For Claude Code, run `claude plugin marketplace update pedbip-omnichord` followed by `claude plugin update omnichord-composer@pedbip-omnichord`. Start a new session. For a Git checkout, run `git pull --ff-only` and repeat the original setup command.
 
 See the [Codex marketplace guide](https://developers.openai.com/plugins/build/plugins), [Claude Code marketplace guide](https://code.claude.com/docs/en/discover-plugins) and [Skills CLI reference](https://github.com/vercel-labs/skills) for client-specific options.
+
+## One song on nine Omnichords
+
+[**Hear all nine in 45 seconds**](https://raw.githubusercontent.com/Pedbip/omnichord-composer/main/previews/pocket-lights/quick-listen.mp3) · [**Play the full OM-84 mix**](https://raw.githubusercontent.com/Pedbip/omnichord-composer/main/previews/pocket-lights/om84.mp3)
+
+*Luzes de Bolso* (Pocket Lights) is an original 24-bar piece in A minor at 108 BPM. In the quick comparison, each instrument plays the same 15 strumplate notes over C and G from bars 7–8. A new model starts every five seconds. The clips use dry mono output and matched loudness. Listen for the attack of the first sweep and the way the last notes fade.
+
+Each row below links to two complete 55-second recordings. **Full mix** keeps the same Stylophone melody and synth sequence throughout the comparison. **Omnichord only** lets you hear the harp, chords, bass and rhythm without the other instruments. The break at 0:27 is a good place to compare the harps.
+
+| Quick clip | Model | Voice | Listen | Edit |
+|---|---|---|---|---|
+| 0:00 | OM-27 | Divider harp | [Full mix](https://raw.githubusercontent.com/Pedbip/omnichord-composer/main/previews/pocket-lights/om27.mp3) · [Omnichord only](https://raw.githubusercontent.com/Pedbip/omnichord-composer/main/previews/pocket-lights/om27-solo.mp3) | [Score](previews/pocket-lights/om27.json) · [MIDI](previews/pocket-lights/om27.mid) |
+| 0:05 | OM-36 | Single harp | [Full mix](https://raw.githubusercontent.com/Pedbip/omnichord-composer/main/previews/pocket-lights/om36.mp3) · [Omnichord only](https://raw.githubusercontent.com/Pedbip/omnichord-composer/main/previews/pocket-lights/om36-solo.mp3) | [Score](previews/pocket-lights/om36.json) · [MIDI](previews/pocket-lights/om36.mid) |
+| 0:10 | OM-84 | Dual harp | [Full mix](https://raw.githubusercontent.com/Pedbip/omnichord-composer/main/previews/pocket-lights/om84.mp3) · [Omnichord only](https://raw.githubusercontent.com/Pedbip/omnichord-composer/main/previews/pocket-lights/om84-solo.mp3) | [Score](previews/pocket-lights/om84.json) · [MIDI](previews/pocket-lights/om84.mid) |
+| 0:15 | OM-100 | Guitar | [Full mix](https://raw.githubusercontent.com/Pedbip/omnichord-composer/main/previews/pocket-lights/om100.mp3) · [Omnichord only](https://raw.githubusercontent.com/Pedbip/omnichord-composer/main/previews/pocket-lights/om100-solo.mp3) | [Score](previews/pocket-lights/om100.json) · [MIDI](previews/pocket-lights/om100.mid) |
+| 0:20 | OM-200M | Jazz organ | [Full mix](https://raw.githubusercontent.com/Pedbip/omnichord-composer/main/previews/pocket-lights/om200m.mp3) · [Omnichord only](https://raw.githubusercontent.com/Pedbip/omnichord-composer/main/previews/pocket-lights/om200m-solo.mp3) | [Score](previews/pocket-lights/om200m.json) · [MIDI](previews/pocket-lights/om200m.mid) |
+| 0:25 | OM-150 | Marimba | [Full mix](https://raw.githubusercontent.com/Pedbip/omnichord-composer/main/previews/pocket-lights/om150.mp3) · [Omnichord only](https://raw.githubusercontent.com/Pedbip/omnichord-composer/main/previews/pocket-lights/om150-solo.mp3) | [Score](previews/pocket-lights/om150.json) · [MIDI](previews/pocket-lights/om150.mid) |
+| 0:30 | OM-250M | Harp | [Full mix](https://raw.githubusercontent.com/Pedbip/omnichord-composer/main/previews/pocket-lights/om250m.mp3) · [Omnichord only](https://raw.githubusercontent.com/Pedbip/omnichord-composer/main/previews/pocket-lights/om250m-solo.mp3) | [Score](previews/pocket-lights/om250m.json) · [MIDI](previews/pocket-lights/om250m.mid) |
+| 0:35 | OM-300 | Omnichord | [Full mix](https://raw.githubusercontent.com/Pedbip/omnichord-composer/main/previews/pocket-lights/om300.mp3) · [Omnichord only](https://raw.githubusercontent.com/Pedbip/omnichord-composer/main/previews/pocket-lights/om300-solo.mp3) | [Score](previews/pocket-lights/om300.json) · [MIDI](previews/pocket-lights/om300.mid) |
+| 0:40 | OM-108 | Omni 1 | [Full mix](https://raw.githubusercontent.com/Pedbip/omnichord-composer/main/previews/pocket-lights/om108.mp3) · [Omnichord only](https://raw.githubusercontent.com/Pedbip/omnichord-composer/main/previews/pocket-lights/om108-solo.mp3) | [Score](previews/pocket-lights/om108.json) · [MIDI](previews/pocket-lights/om108.mid) |
+
+All nine scores use `panelOnly: true`. The OM-27 plays Am, F, C and Dm in place of Am7, Fmaj7, Cmaj7 and Dm7. The other eight keep the original harmony. Each model uses its own Rock rhythm when the drums enter. The voice choices highlight different presets within shared sound families, including the OM-100 and OM-200M. These are software reconstructions. See [what was measured](skills/omnichord-composer/references/fidelity.md).
+
+To render a full mix, install [Stylophone Composer](#other-projects) alongside this project. Replace `om84` with any model filename in the table. To render only the Omnichord, copy the JSON and remove the top-level `stylophone` and `duetMix` fields.
+
+```sh
+python compose.py --score previews/pocket-lights/om84.json --stylophone-dir ../stylophone-composer --out output/pocket-lights-84 --mp3
+```
 
 ## Nine models
 
