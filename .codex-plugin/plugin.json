@@ -1,6 +1,6 @@
 {
   "name": "omnichord-composer",
-  "version": "4.0.0",
+  "version": "4.1.0",
   "description": "AI agents can compose for nine Suzuki Omnichord models and synthesize WAV, MP3 and MIDI locally.",
   "author": {
     "name": "Pedbip"

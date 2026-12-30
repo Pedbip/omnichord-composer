@@ -145,7 +145,9 @@ print(
 assert ranges == set(range(54, 114))
 all_drums = set()
 for style in o.BEATS:
-    events, _ = o.arrange({"bars": [{"rhythm": style}], "meter": 3 if style == "waltz" else 4})
+    events, _ = o.arrange(
+        {"panelOnly": False, "bars": [{"rhythm": style}], "meter": 3 if style == "waltz" else 4}
+    )
     all_drums.update(e[2] for e in events if e[0] == "drums")
 print("rhythms", len(o.BEATS), "drum notes in basic patterns", sorted(all_drums))
 for key in o.VOICES:
@@ -229,7 +231,7 @@ for preset, channels in [
 for style in o.BEATS:
     for variant in ("manual", "auto", "keyboard"):
         bar = {"chord": "Gm7", "rhythm": style, "mode": variant, "fill": True}
-        e, _ = o.arrange({"bars": [bar], "meter": 3 if style == "waltz" else 4})
+        e, _ = o.arrange({"panelOnly": False, "bars": [bar], "meter": 3 if style == "waltz" else 4})
         assert any(evt[0] == "drums" for evt in e)
         assert any(evt[0] == "bass" for evt in e) == (variant == "auto")
         assert any(evt[0] == "chord" for evt in e) == (variant != "keyboard")
@@ -759,3 +761,55 @@ def verify_families():
 
 
 verify_families()
+
+
+def verify_default_panel():
+    for model in models.PANELS:
+        simple = {"model": model, "bars": [{"chord": "G"}]}
+        assert o.arrange(simple) == o.arrange(dict(simple, panelOnly=True))
+    for cfg in [
+        {"model": "om27", "bars": [{"chord": "Cmaj7"}]},
+        {"model": "om27", "bars": [{"melody": [[0, "D4", 0.5, 0.7]]}]},
+        {"model": "om84", "bars": [{"rhythm": "funk"}]},
+        {"model": "om100", "voice": "fm", "bars": [{}]},
+        {"model": "om250m", "voice": "harp", "key": "organ", "bars": [{}]},
+        {"model": "om36", "memory": ["C"], "bars": [{}]},
+        {"model": "om27", "transpose": 1, "bars": [{}]},
+        {"model": "om27", "mode": "manual", "bars": [{"panelOnly": False, "chord": "Gmaj7"}, {}]},
+    ]:
+        for strict in (cfg, dict(cfg, panelOnly=True)):
+            try:
+                o.arrange(strict)
+            except models.PanelError as e:
+                assert "--creative" in str(e)
+            else:
+                raise AssertionError(strict)
+        assert o.arrange(dict(cfg, panelOnly=False))[0]
+    for invalid in (None, "false", 0, 1):
+        try:
+            o.arrange({"panelOnly": invalid, "bars": [{}]})
+        except TypeError as e:
+            assert "boolean" in str(e)
+        else:
+            raise AssertionError(invalid)
+    hybrid = {
+        "model": "om27",
+        "bars": [{"chord": "G"}, {"chord": "Cmaj7", "panelOnly": False}, {"chord": "D7"}],
+    }
+    assert o.arrange(hybrid)[0]
+    # The exception lasts one bar. The next bar inherits the score default again.
+    try:
+        o.arrange(dict(hybrid, bars=[*hybrid["bars"], {"chord": "Am7"}]))
+    except models.PanelError as exc:
+        assert "Bar 3 " in str(exc)
+    else:
+        raise AssertionError("Creative setting leaked into a subsequent bar")
+    assert "panelOnly" not in hybrid and "panelOnly" not in hybrid["bars"][0]
+    for path in (sk / "assets").glob("*.json"):
+        data = json.loads(path.read_text(encoding="utf-8-sig"))
+        if isinstance(data, dict) and "bars" in data:
+            assert o.arrange(data)[0], path
+    print("Verified panel defaults, creative overrides, held chords and bundled scores.")
+
+
+verify_default_panel()

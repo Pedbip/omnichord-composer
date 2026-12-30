@@ -27,7 +27,7 @@ For a drum-only introduction use `"mode":"manual","sync":false` with the desired
 
 Manual `hits` use MIDI 36 kick, 37 rim, 38 snare, 39 clap, 41 floor tom, 42 closed hat, 45 low tom, 46 open hat, 48 high tom, 49 crash, 54 tambourine, 62 conga, 70 maracas and 75 claves. In the OM-84 panel bank, 37 serves as a click and 49 as the long cymbal. Another hat on 42 or 49 closes it. See [cymbal articulation](om84.md#cymbal-articulation).
 
-Start each event before the end of its bar. The last note can ring across the boundary. Keep all attacks in a sweep within the same bar. Use studio mode to overdub parts that the hardware cannot play simultaneously. Choose a rhythm for automatic accompaniment. Without one, the chord sustains.
+Start each event before the end of its bar. The last note can ring across the boundary. Keep all attacks in a sweep within the same bar. Studio mode allows overdubs. To borrow controls from other models, also set `"panelOnly": false`. Choose a rhythm for automatic accompaniment. Without one, the chord sustains.
 
 ## Vintage profiles
 
@@ -43,7 +43,7 @@ See [the nine models](models.md) for the sound circuits, keyboard options and `p
 
 The [ten modern selectors](score.md#where-controls-belong) and `om27 om84 strings marimba steeldrum flute brass jazzorgan chimes synth` form the 20 plate choices. Independent `key` choices also include `trumpet harmonica electricbass humanvoice calliope`. Internal sample names like `pulse` and `steady` belong to [sample generation](samples.md). A profile name such as `om108` selects a model, not a voice.
 
-In addition to the ten modern rhythms, use `rock3 march blues jazz latin samba bluegrass foxtrot tango` in 4/4. These studio arrangements are available with `rhythmBank:"studio"`. OM-36 and OM-84 default to [reconstructed panel rhythms](om84.md#rhythm-bank) and enables sync by default in auto mode. Fills and kit changes work across profiles.
+In addition to the ten modern rhythms, use `rock3 march blues jazz latin samba bluegrass foxtrot tango` in 4/4. Use `rhythmBank:"studio"` for studio arrangements. For styles outside the selected panel, also use `"panelOnly": false`. OM-36 and OM-84 default to [reconstructed panel rhythms](om84.md#rhythm-bank) and enables sync by default in auto mode. Fills and kit changes work across profiles.
 
 ## MIDI
 

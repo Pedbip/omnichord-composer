@@ -25,7 +25,7 @@ Read [timing and scene sync](timing.md) for scene lengths, 6/8, ramps and mid-ba
 | `duetMix` | optional | Post-render balance of the Omnichord and partner buses |
 | `engine` | `v4` | Native synthesis. `v3` aliases the modern engine. `v2` selects legacy synthesis |
 | `model` | `om108` | The [panel and sound family](models.md), also selectable per bar |
-| `panelOnly` | false | Check primary panel choices against the selected model |
+| `panelOnly` | true | Check the selected model’s panel. Use `false` to combine features from different models |
 | `rhythmTiming` | `native` | Estimated offsets for the OM-84 bank. `grid` keeps strict drum placement |
 | `recipe` | optional | Sound parameters from [the export guide](samples.md) |
 | `output` | `studio` | Stereo studio, dry mono `line` or mono `speaker`. The CLI can override this |
@@ -59,6 +59,8 @@ To fit N bars at constant tempo into S seconds with a T-second tail, use `bpm = 
 Set `meter`, `tempoMap`, tuning, `transpose`, `add9`, `memory`, `memoryRepeat`, `skipTo`, `rhythmTiming`, `recipe`, MIDI routing, `output` and mix settings at the score root. Set `bpm` at the root or on a bar. Only tempo changes carry forward as a new tempo. `endBpm` belongs inside a bar.
 
 Write `chord`, `press`, `chordLength`, `pedal`, `instantOff`, `sweeps`, `melody`, `bass`, `hits` and `fill` inside bars. Use `hold` for chord retention between bars. A rhythmic rest, a blank chord and an instant stop have [different effects](panel.md#performance-controls).
+
+`panelOnly` accepts JSON booleans at the score root and per bar. A bar override lasts for that bar alone. Use `--creative` to force `false` or `--panel-only` to force `true` across the entire score for one render. The flags leave the source JSON intact. See [panel details](models.md#reading-the-panel).
 
 The settings below accept both global values and per-bar overrides, as do [`chordPlus` and the paired keyboard selectors](models.md), `vibrato` (cents or true for 12), `model`, `mode`, `hold`, `sync`, `kit`, `rhythmBank`, `bassLevel`, `level` and `octave`. Each bar inherits the root settings again. These defaults describe the OM-108 in studio mode.
 

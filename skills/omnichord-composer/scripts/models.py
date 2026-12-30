@@ -165,16 +165,25 @@ for name, spec in PANELS.items():
     spec["introEnding"] = name in ("om250m", "om300")
 
 
+class PanelError(ValueError):
+    """The requested combination is outside this instrument's panel."""
+
+
+def panel_only(cfg):
+    enabled = cfg.get("panelOnly", True)
+    if not isinstance(enabled, bool):
+        raise TypeError("panelOnly must be a JSON boolean (true or false)")
+    return enabled
+
+
 def selectors(model, cfg):
     pairs = PANELS[model].get("pairs", {})
     selected = cfg.get("key")
-    if selected in pairs and ("voice" not in cfg or cfg.get("panelOnly")):
+    if selected in pairs and ("voice" not in cfg or panel_only(cfg)):
         if cfg.get("voice", pairs[selected]) != pairs[selected]:
-            raise ValueError(f"{model} pairs {selected} with {pairs[selected]}")
+            raise PanelError(f"{model} pairs {selected} with {pairs[selected]}")
         cfg["voice"] = pairs[selected]
-    elif (
-        pairs and "key" not in cfg and (cfg.get("panelOnly") or cfg.get("voice") in pairs.values())
-    ):
+    elif pairs and "key" not in cfg and (panel_only(cfg) or cfg.get("voice") in pairs.values()):
         cfg["key"] = next((k for k, v in pairs.items() if v == cfg.get("voice")), next(iter(pairs)))
 
 
@@ -202,27 +211,27 @@ def validate(model, cfg, memory, chords, pitch):
         raise ValueError("Chord-Plus requires auto rhythm on OM-150, OM-250M or OM-300")
     if spec["memory"] and len(memory) > spec["memory"]:
         raise ValueError(f"{model} memory holds {spec['memory']} entries")
-    if not cfg.get("panelOnly"):
+    if not panel_only(cfg):
         return
     if memory and not spec["memory"]:
-        raise ValueError(f"{model} has no programmable chord memory")
+        raise PanelError(f"{model} has no programmable chord memory")
     if cfg.get("voice", spec["voices"][0]) not in spec["voices"]:
-        raise ValueError(f"{model} voice choices: {spec['voices']}")
+        raise PanelError(f"{model} voice choices: {spec['voices']}")
     if cfg.get("rhythm", "off") not in ("off", *spec["rhythms"]):
-        raise ValueError(f"{model} rhythm choices: {spec['rhythms']}")
+        raise PanelError(f"{model} rhythm choices: {spec['rhythms']}")
     if (cfg.get("mode") == "keyboard" or cfg.get("melody")) and not spec["keyboard"]:
-        raise ValueError(f"{model} has no melody keyboard")
+        raise PanelError(f"{model} has no melody keyboard")
     if "key" in cfg and cfg["key"] not in spec.get("keyboardVoices", ()):
-        raise ValueError(f"{model} keyboard choices: {spec.get('keyboardVoices', [])}")
+        raise PanelError(f"{model} keyboard choices: {spec.get('keyboardVoices', [])}")
     if cfg.get("transpose") and not spec["keyboard"]:
-        raise ValueError(f"{model} has no panel transposition")
+        raise PanelError(f"{model} has no panel transposition")
     for chord in chords:
         if not chord or chord == "-":
             continue
         root, suffix = pitch(chord)
         suffix = {"M7": "maj7", "maj": ""}.get(suffix, suffix)
         if ROOTS[root % 12] not in spec["roots"] or suffix not in spec["qualities"]:
-            raise ValueError(f"{chord} is outside the {model} chord panel")
+            raise PanelError(f"{chord} is outside the {model} chord panel")
 
 
 def color(x, model, part):

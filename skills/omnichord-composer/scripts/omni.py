@@ -359,6 +359,7 @@ class Performance(list):
 
 def arrange(s):
     """Run the panel timeline in beats. Emit audio events and MIDI key/transport data."""
+    models.panel_only(s)  # Reject an invalid root option even if all bars override it.
     rng = np.random.default_rng(s.get("seed", 84))
     tr = s.get("transpose", 0)
     meter = meter_beats(s)
@@ -428,11 +429,7 @@ def arrange(s):
         if model == "om27" and style == "rock":
             style = cfg["rhythm"] = "rock1"
 
-        models.selectors(model, cfg)
         ev.models.append(model)
-        models.validate(
-            model, cfg, memory, [*memory, om84.chord_symbol(b.get("chord", "C"))], pitch
-        )
         if playback.manual and (keyboard or not hold):
             raise ValueError("Pedal playback needs hold and a chord mode. Add melody directly.")
         sync = cfg.get("sync", mode == "auto" and model in ("om36", "om84")) and not keyboard
@@ -477,6 +474,15 @@ def arrange(s):
             if until <= hit:
                 raise ValueError("chordLength must be positive")
             spans = [(hit, until, held)]
+        # A chord held into a new bar must also fit its model and panel setting.
+        try:
+            models.selectors(model, cfg)
+            models.validate(model, cfg, memory, [*memory, *(name for _, _, name in spans)], pitch)
+        except models.PanelError as exc:
+            raise models.PanelError(
+                f"Bar {i} (zero-based) — {exc}. See --models for panel choices. "
+                'For a cross-model arrangement use "panelOnly": false or --creative.'
+            ) from None
         off = b.get("instantOff")
         if off is not None and not 0 <= off <= meter:
             raise ValueError("instantOff falls outside the bar")
@@ -1063,6 +1069,20 @@ if __name__ == "__main__":
         metavar="SET",
         help="Generate full, om84, buttons, drums, loops, a layer, or layer:note",
     )
+    panel = p.add_mutually_exclusive_group()
+    panel.add_argument(
+        "--creative",
+        dest="panel_only",
+        action="store_false",
+        help="Allow cross-model combinations for every bar of this render",
+    )
+    panel.add_argument(
+        "--panel-only",
+        dest="panel_only",
+        action="store_true",
+        help="Enforce each model's panel for every bar, overriding the score",
+    )
+    p.set_defaults(panel_only=None)
     p.add_argument("--recipe", type=Path, help="JSON controls for export or native rendering")
     p.add_argument("--bank", choices=["builtin"], help="Use the native synthesizer (default)")
     p.add_argument("--out", type=Path)
@@ -1094,6 +1114,8 @@ if __name__ == "__main__":
         help="Write a plain Stylophone JSON to OUT.stylophone.json without rendering",
     )
     a = p.parse_args()
+    if a.panel_only is not None and not (a.score or a.demo):
+        p.error("Use --creative or --panel-only with --score or --demo")
     if a.models:
         print(json.dumps(models.PANELS, indent=2))
         sys.exit()
@@ -1108,6 +1130,11 @@ if __name__ == "__main__":
         tables(a.out)
     else:
         score = audition() if a.demo else json.loads(a.score.read_text(encoding="utf-8-sig"))
+        if a.panel_only is not None:
+            # CLI overrides affect this invocation only. The source JSON stays unchanged.
+            score["panelOnly"] = a.panel_only
+            for bar in score["bars"]:
+                bar.pop("panelOnly", None)
         if a.pedal_in:
             import pedal
 
@@ -1143,17 +1170,20 @@ if __name__ == "__main__":
                     score.update({k: grid[k] for k in ("bpm", "seconds", "tempoMap")})
                     for bar, point in zip(score["bars"], grid["bars"]):
                         bar.update({k: point[k] for k in ("bpm", "endBpm") if k in point})
-        if "stylophone" in score:
-            from duet import render_duet
+        try:
+            if "stylophone" in score:
+                from duet import render_duet
 
-            if a.port or a.dry_midi:
-                p.error("Duets export MIDI files only. Use a solo score for live MIDI.")
-            export = Path(str(a.out) + ".stylophone.json") if a.export_stylophone else None
-            render_duet(score, a.out, a.mp3, a.stylophone_dir, arrange, render, export)
-        else:
-            if a.export_stylophone or a.stylophone_dir or "duetMix" in score:
-                p.error("A duet requires a stylophone block or --stylophone-score")
-            render(score, a.out, a.mp3)
+                if a.port or a.dry_midi:
+                    p.error("Duets export MIDI files only. Use a solo score for live MIDI.")
+                export = Path(str(a.out) + ".stylophone.json") if a.export_stylophone else None
+                render_duet(score, a.out, a.mp3, a.stylophone_dir, arrange, render, export)
+            else:
+                if a.export_stylophone or a.stylophone_dir or "duetMix" in score:
+                    p.error("A duet requires a stylophone block or --stylophone-score")
+                render(score, a.out, a.mp3)
+        except models.PanelError as exc:
+            p.error(str(exc))
         if a.dry_midi or a.port:
             ev, duration = arrange(score)
             stream = live_messages(ev, score, duration)

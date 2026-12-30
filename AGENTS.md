@@ -20,7 +20,7 @@ Read [the sample guide](skills/omnichord-composer/references/samples.md) for ind
 
 ## Choose an instrument
 
-Check `python compose.py --models` and [the model guide](skills/omnichord-composer/references/models.md) for panel constraints, sound families and references. Use `panelOnly:true` for hardware-oriented arrangements. Preserve the requested model. Keep third-party recordings outside the project.
+Check `python compose.py --models` and [the model guide](skills/omnichord-composer/references/models.md) for panel constraints, sound families and references. Keep the default `"panelOnly": true` and the requested model. Use `"panelOnly": false` for requested creative freedom or cross-model arrangements. Honor explicit score settings during revisions. Avoid automatic fallback when a panel check fails. Keep third-party recordings outside the project.
 
 ## OM-84 and variable tempo
 

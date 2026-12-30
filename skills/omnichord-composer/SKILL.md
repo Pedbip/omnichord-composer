@@ -3,13 +3,17 @@ name: omnichord-composer
 description: Compose, edit and render original Suzuki Omnichord music in Python, or explain how to play and program the instrument. Use for OM-27, OM-36, OM-84, OM-100, OM-200M, OM-150, OM-250M, OM-300 and OM-108 controls, tempo changes and scene sync, rhythm and bass patterns, chord buttons and memory, pedal cues, strumplate gestures, keyboard, timbres, tuning, harmonics, native synthesis and sample export, MIDI routing and Stylophone or synth duets. Supports editable JSON scores and WAV, MP3 and MIDI output.
 ---
 
-# Omnichord Composer • v4.0.0
+# Omnichord Composer • v4.1.0
 
 For a playing question, identify the model and explain the relevant physical controls and their score equivalents. For a composition, choose the musical gestures and timing that serve the request. Preserve existing score choices when editing. The engine shares controls across models. Distinguish documented panel behavior, reconstructed sounds and software extensions.
 
 ## Choose a playing setup
 
-Read [the nine models](references/models.md) and run `python scripts/omni.py --models` when matching an instrument. Use `panelOnly:true` for documented panel choices, preserve the model and give the player a playable alternative for unavailable controls. For a tour use [Nine Panels](assets/nine-panels.json). Explain when a family shares an engine. Only the OM-84 has recording-based error measurements.
+Read [the nine models](references/models.md) and run `python scripts/omni.py --models` when matching an instrument. **Default to the selected model’s panel.** Leave `panelOnly` unset or use `"panelOnly": true`. The default model is OM-108. Keep the requested model and choose supported chords, voices, rhythms and keyboard controls. If a passage cannot be played, explain the limitation and give a playable alternative.
+
+When the user wants creative freedom, cross-model sounds or an explicit hybrid, set `"panelOnly": false` in the saved score or just the affected bars. Preserve existing explicit choices when editing. Never silently disable panel checks to clear an error. For a one-off audition use `--creative` or `--panel-only`. Both flags override every bar without editing the input. Studio mode alone keeps panel checks enabled.
+
+For a tour use [Nine Panels](assets/nine-panels.json). Explain when a family shares an engine. Only the OM-84 has recording-based error measurements.
 
 | Intent | How to program it |
 |---|---|

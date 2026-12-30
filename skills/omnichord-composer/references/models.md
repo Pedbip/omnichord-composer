@@ -17,7 +17,9 @@ Run `python scripts/omni.py --models` for the exact selector names, rhythm choic
 
 ## Reading the panel
 
-Set `panelOnly` to true when the brief calls for the physical instrument. It checks chord families, voice and rhythm names, keyboard availability, memory and transposition. Studio mode allows overdubs. The shared 13-contact mapping, editing controls, MIDI export and tempo automation remain available to all profiles. The check does not enforce every switch interaction or the exact polyphony, pitch layout or transport of each hardware revision.
+`panelOnly` defaults to `true` from v4.1. It checks chord families, voice and rhythm names, keyboard availability, memory and transposition. Studio mode allows overdubs. The shared 13-contact mapping, editing controls, MIDI export and tempo automation remain available to all profiles. The check does not enforce every switch interaction or the exact polyphony, pitch layout or transport of each hardware revision.
+
+For creative combinations, use `"panelOnly": false` at the score root or on individual bars. For example, a studio score can use the OM-27 harp, FM keys and funk rhythm together. The next bar inherits the root setting again. A held chord must fit the next panel if checks resume. Use `--creative` or `--panel-only` to override every bar of one render. The engine always checks valid sound names, event timing and model-specific memory limits.
 
 | Model and source | Performance choices | Sound reconstruction |
 |---|---|---|

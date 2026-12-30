@@ -1,4 +1,4 @@
-# Omnichord Composer 4.0.0
+# Omnichord Composer 4.1.0
 
 **An AI agent skill for composing original soundtracks inspired by the Suzuki Omnichord.** Describe a scene to Codex, Claude Code, or another agent that reads project instructions. The agent writes the notes, chords, and strumplate gestures into an editable JSON score. A local Python synthesizer renders it to WAV, MP3, and MIDI.
 
@@ -8,7 +8,7 @@
 
 The synthesizer runs on your CPU and works offline after installation. It needs no API key. Your AI agent may have its own connection or subscription requirements.
 
-**[Compare one song on all nine models](#one-song-on-nine-omnichords)** · [45-second preview](https://raw.githubusercontent.com/Pedbip/omnichord-composer/main/previews/pocket-lights/quick-listen.mp3) · [Model guide](#nine-models) · [Compose with Stylophone and synths](#other-projects) · [OM-84 measurements](skills/omnichord-composer/references/fidelity.md)
+**[Compare one song on all nine models](#one-song-on-nine-omnichords)** · [45-second preview](https://raw.githubusercontent.com/Pedbip/omnichord-composer/main/previews/pocket-lights/quick-listen.mp3) · [Panel settings](#panel-settings) · [Model guide](#nine-models) · [Compose with Stylophone and synths](#other-projects) · [OM-84 measurements](skills/omnichord-composer/references/fidelity.md)
 
 Version 4 synthesizes the harp, chords, bass, keyboard and drums in Python. It works offline after dependency installation. Everyone gets the same instrument without downloading a sound library.
 
@@ -62,7 +62,7 @@ Follow the prompts. Add `-g` for a personal installation across projects. Use `n
 
 ### Manual ZIP
 
-Download the [standalone skill ZIP](https://github.com/Pedbip/omnichord-composer/releases/download/v4.0.0/omnichord-composer-v4.0.0.zip). Extract the `omnichord-composer` folder into one of these locations. Use your home folder for `~`.
+Download the [standalone skill ZIP](https://github.com/Pedbip/omnichord-composer/releases/download/v4.1.0/omnichord-composer-v4.1.0.zip). Extract the `omnichord-composer` folder into one of these locations. Use your home folder for `~`.
 
 | Agent | Current project | All projects |
 |---|---|---|
@@ -92,7 +92,7 @@ python setup.py --agent both --test
 The installer creates an isolated Python environment, installs dependencies, tests the engine, and registers the skill **in this project** for Codex and Claude Code. Listen to `output/test/panel.mp3`, then open the folder in your agent or start a new session there.
 
 - For one client, replace `both` with `codex` or `claude`.
-- To register the skill across your projects, run `python setup.py --agent both --user`. The installer upgrades recognized, unmodified earlier releases through v3.4.1 and leaves custom copies untouched.
+- To register the skill across your projects, run `python setup.py --agent both --user`. The installer upgrades recognized, unmodified earlier releases through v4.0.0 and leaves custom copies untouched.
 - To use the synthesizer alone, run `python setup.py`. [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md), and [SKILL.md](skills/omnichord-composer/SKILL.md) provide instructions for agents working in this repository.
 
 ### Compose your first cue
@@ -155,11 +155,37 @@ Listen for the same gesture on G every four seconds. The second bar adds a rhyth
 | 0:28 | OM-300 | 84 | Brighter digital sound and rhythm variations |
 | 0:32 | OM-108 | 108 | Ten voice pairs, playable drums and extended chords |
 
-Use `"model":"om27","panelOnly":true` to check a score against the original panel choices. The default is OM-108 with studio extensions enabled. See [the model guide](skills/omnichord-composer/references/models.md) for manuals, circuits, restrictions and shared sound families. Each sound is a reconstruction. The OM-84 has the strongest recording evidence.
+The default model is OM-108. See [the model guide](skills/omnichord-composer/references/models.md) for manuals, circuits, restrictions and shared sound families. Each sound is a reconstruction. The OM-84 has the strongest recording evidence.
 
 ```sh
 python compose.py --models
 python compose.py --score skills/omnichord-composer/assets/nine-panels.json --out output/nine --mp3
+```
+
+## Panel settings
+
+Starting with v4.1, **`panelOnly` defaults to `true`**. Choose a model and the engine checks its supported chords, voices, rhythms, keyboard, memory and transposition. Studio mode still allows overdubs. Panel checks are independent of audio quality.
+
+> Write a 20-second piece for the OM-27 using only the controls on its panel.
+
+For more creative freedom, ask the agent to combine models or set `"panelOnly": false` in the score. A bar can override the score setting for just that passage. The following example combines the OM-27 harp with an FM melody, extended chords and a funk rhythm.
+
+```json
+{
+  "model": "om27", "panelOnly": false, "mode": "studio",
+  "bpm": 120, "key": "fm", "rhythm": "funk",
+  "bars": [
+    {"chord": "Am7", "melody": [[1, "E5", 0.5, 0.7]]},
+    {"chord": "Dadd9", "melody": [[1, "A4", 1, 0.7]]}
+  ]
+}
+```
+
+**Older scores** that mixed panel features without specifying `panelOnly` may now fail a check. Use `--creative` to play them as before or save `"panelOnly": false` in the JSON. Use `--panel-only` to check every bar against its model. Both CLI flags override the score and all bar settings for one run. The input file stays unchanged.
+
+```sh
+python compose.py --score scene.json --creative --out output/free --mp3
+python compose.py --score scene.json --panel-only --out output/panel --mp3
 ```
 
 ## Export your own sounds
