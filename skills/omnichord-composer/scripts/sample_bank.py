@@ -1,15 +1,16 @@
-"""Render the whole instrument from original equations and play exported 48 kHz WAVs."""
+"""Render the whole instrument from original equations and export 48 kHz WAVs."""
 
 import json
 from pathlib import Path
 
+import models
+import native84
 import numpy as np
 import percussion
 import soundfile as sf
 from rhythm import DRUMS, SR
 from scipy import signal
 
-TAU = 2 * np.pi
 CORE = {
     "pulse": (54, 113),
     "trem": (54, 113),
@@ -22,8 +23,8 @@ DEFAULTS = {
     "brightness": 1.0,
     "decay": 1.0,
     "attack": 1.0,
-    "tremoloHz": 5.6,
-    "tremoloDepth": 0.38,
+    "tremoloHz": 5.1,
+    "tremoloDepth": 0.36,
     "gate": 1.6,
 }
 LIMITS = {
@@ -50,106 +51,33 @@ def settings(options=None):
     return cfg
 
 
-def electronic(name, n, gate, sus, a4, start, vib, cfg):
-    """Asymmetric divider with an adjustable harmonic rolloff and analog amplitude envelope."""
-    f = a4 * 2 ** ((n - 69) / 12)
-    attack, decay, release, even, cutoff = {
-        "pulse": (0.0036, 0.75, 0.17, 0.63, 1260),
-        "trem": (0.0043, 0.80, 0.17, 0.64, 1190),
-        "steady": (0.0025, 0, 0.05, 0.40, 870),
-        "bass": (0.007, 0.185, 0.073, 0.16, 150),
-        "chord": (0.009, 0, 0.082, 0.34, 980),
-    }[name]
-    attack *= cfg["attack"]
-    release *= sus
-    decay *= sus * cfg["decay"]
-    cutoff *= cfg["brightness"]
-    t = np.arange(round(SR * (gate + min(4.0, release * 7.5)))) / SR
-    phase = TAU * f * t
-    if vib:
-        phase += f * (2 ** (vib / 1200) - 1) / 5.1 * np.sin(TAU * 5.1 * (t + start))
-    y = np.zeros_like(t)
-    for h in range(1, min(33, 1 + int(0.45 * SR / f))):
-        # Odd harmonics carry the body, asymmetric switching adds even harmonics.
-        gain = (1.0 if h % 2 else even) / h
-        gain *= np.sqrt((1 + (f / cutoff) ** 2) / (1 + (h * f / cutoff) ** 2))
-        gain /= np.sqrt((1 + (h * f / 4400) ** 4) / (1 + (f / 4400) ** 4))
-        y += gain * np.sin(phase * h - 0.45 * np.arctan(h * f / cutoff))
-    env = -np.expm1(-t / attack) * np.exp(-np.maximum(0, t - gate) / release)
-    if decay:
-        env *= np.exp(-t / decay)
-    if name == "trem":
-        depth = cfg["tremoloDepth"]
-        env *= 1 - depth + depth * np.sin(TAU * cfg["tremoloHz"] * (start + t))
-    return y * env * min(1.0, (740 / f) ** 0.47)
-
-
 class Bank:
-    """A small recipe is a playable bank. Optional WAVs override individual entries."""
+    """One procedural source for both live rendering and optional exports."""
 
-    def __init__(self, engine, folder=None, options=None):
+    def __init__(self, engine, options=None):
         self.engine = engine
-        self.folder = Path(folder) if folder else None
-        self.levels = {}
-        if self.folder:
-            data = json.loads((self.folder / "bank.json").read_text(encoding="utf8"))
-            if data.get("format") != "omnichord-synth-1":
-                raise ValueError("Expected a generated bank.json")
-            options = data["recipe"]
-            self.levels = data["levels"]
         self.cfg = settings(options)
         self.voices = sorted(set(engine.BANK) | set(CORE) | {"fm"})
         self.cache = {}
 
-    def read(self, key):
-        if key not in self.levels:
-            return None
-        path = self.folder / (key + ".wav")
-        if path.is_symlink() or not path.resolve().is_relative_to(self.folder.resolve()):
-            raise ValueError("Sample path must stay inside its bank")
-        with sf.SoundFile(path) as wav:
-            if wav.channels != 1 or wav.samplerate != SR or not 64 <= len(wav) <= 12 * SR:
-                raise ValueError(f"Unexpected WAV for {key}")
-            x = wav.read()
-        level = self.levels[key]
-        if not np.isfinite(x).all() or not 0 < level <= 32:
-            raise ValueError(f"Invalid audio or level for {key}")
-        return x * level
-
-    def clip(self, key, gate, release):
-        if gate > self.cfg["gate"]:
-            return None
-        x = self.read(key)
-        if x is None:
-            return None
-        t = np.arange(len(x)) / SR
-        x *= np.exp(-np.maximum(t - gate, 0) / release)
-        return x
-
-    def note(self, name, n, gate, sus=1.0, a4=440, start=0, vib=0):
+    def note(self, name, n, gate, sus=1.0, a4=440, start=0, vib=0, contact=0, drift=1):
         if name not in self.voices or not 0 <= n <= 127:
             raise ValueError(f"Unsupported layer or MIDI note {name} {n}")
-        if self.folder and a4 == 440 and not vib:
-            x = self.clip(
-                f"{name}_{n}",
+        if name in native84.VOICES:
+            return native84.electronic(name, n, gate, sus, a4, start, vib, self.cfg, drift)
+        if name == "chord":
+            return native84.chord([n], gate, a4, self.cfg, False)
+        if name == "harp27":
+            return models.divider(
+                self.engine.freq(n, a4),
                 gate,
-                {"bass": 0.073, "steady": 0.05, "chord": 0.082}.get(name, 0.17) * sus,
+                sus * self.cfg["decay"],
+                start,
+                contact,
+                vib,
+                self.cfg["brightness"],
             )
-            if x is not None:
-                t = np.arange(len(x)) / SR
-                if name in ("pulse", "trem", "bass") and sus != 1:
-                    tau = {"pulse": 0.75, "trem": 0.8, "bass": 0.185}[name] * self.cfg["decay"]
-                    x *= np.exp(np.clip(t * (1 - 1 / sus) / tau, -20, 2))
-                if name == "trem" and start:
-                    phase = TAU * self.cfg["tremoloHz"]
-                    depth = self.cfg["tremoloDepth"]
-                    x *= (1 - depth + depth * np.sin(phase * (t + start))) / (
-                        1 - depth + depth * np.sin(phase * t)
-                    )
-                return x
-        if name in CORE:
-            return electronic(name, n, gate, sus, a4, start, vib, self.cfg)
-        y = self.engine.tone(name, n, gate, sus * self.cfg["decay"], a4, start, None, vib, True)
+        y = self.engine.tone(name, n, gate, sus * self.cfg["decay"], a4, start, vib)
         if self.cfg["brightness"] != 1:
             y = signal.sosfilt(
                 signal.butter(2, 8000 * self.cfg["brightness"], fs=SR, output="sos"), y
@@ -161,24 +89,18 @@ class Bank:
         pc = int(root)
         if not 0 <= pc < 12 or quality not in self.engine.SHAPES:
             raise ValueError("Invalid button")
-        if self.folder and a4 == 440 and (quality != "add9" or add9 == "no3"):
-            x = self.clip(f"button_{pc:02}_{quality or 'major'}", gate, 0.082)
-            if x is not None:
-                return x
         row = self.engine.plate(self.engine.NAMES[pc] + quality, 0, add9)[:3]
-        y = sum(self.note("chord", n, gate, a4=a4) for n in row)
-        y += 0.80 * self.note("chord", row[0] - 12, gate, a4=a4)
-        return y * 0.78
+        return native84.chord(row, gate, a4, self.cfg)
 
     def hit(self, kit, n, index=0):
         i = index % (percussion.VARIANTS.get(n, 1) if kit == "om84" else 1)
-        key = f"{kit}_{n}_{i}"
+        key = (kit, n, i)
         if key not in self.cache:
-            x = self.read(key)
-            if x is None:
-                x = percussion.make_hit(
-                    n, kit, i, self.cfg["seed"], self.cfg["brightness"], self.cfg["decay"]
-                )
+            x = percussion.make_hit(
+                n, kit, i, self.cfg["seed"], self.cfg["brightness"], self.cfg["decay"]
+            )
+            if kit == "om84":
+                x = native84.color_hit(n, x)
             self.cache[key] = x
         return self.cache[key].copy()
 
@@ -213,7 +135,10 @@ class Bank:
                 for kind in self.engine.SHAPES:
                     if selection == "om84" and kind in ("sus4", "add9"):
                         continue
-                    yield f"button_{pc:02}_{kind or 'major'}", self.button(f"{pc}:{kind}", gate)
+                    yield (
+                        f"button_{pc:02}_{kind or 'major'}",
+                        self.button(f"{pc}:{kind}", gate),
+                    )
         if selection in ("om84", "full", "drums"):
             for kit in ("om84",) if selection == "om84" else ("om84", "om108"):
                 for n in DRUMS:
@@ -234,7 +159,7 @@ def export(engine, selection, dest, options=None):
         for style in PATTERNS:
             for bpm in (75, 98, 127, 142, 186):
                 score = drum_score(style, bpm, 1, True)
-                score["_bank"] = bank
+                score["recipe"] = bank.cfg
                 score["rhythmTiming"] = "grid"
                 engine.render(score, dest / f"{style}-{bpm}bpm")
         return
@@ -249,6 +174,6 @@ def export(engine, selection, dest, options=None):
         y = y / levels[key]
         y[-96:] *= np.linspace(1, 0, 96)
         sf.write(dest / (key + ".wav"), y, SR, subtype="PCM_24")
-    manifest = {"format": "omnichord-synth-1", "recipe": bank.cfg, "levels": levels}
+    manifest = {"format": "omnichord-synth-2", "recipe": bank.cfg, "levels": levels}
     (dest / "bank.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf8")
     print("Created", len(levels), "synthesized WAV samples in", dest)

@@ -80,7 +80,7 @@ def drum_score(style, bpm, cycles, stock):
         "output": "line",
         "tail": 0,
         "fade": 0.005,
-        "calibration": "stock" if stock else "auto",
+        "rhythmTiming": "grid" if stock else "native",
     }
 
 
@@ -163,7 +163,11 @@ def lane_check(x, sr, style, cycles):
         power = (energy[ends] - energy[edges]) / (ends - edges)
         return np.median(np.sqrt(np.maximum(0, power)).reshape(cycles, size), axis=0)
 
-    levels = {"kick": rms(45, 145, 47), "snare": rms(208, 355, 46), "click": rms(1730, 2300, 23)}
+    levels = {
+        "kick": rms(45, 145, 47),
+        "snare": rms(208, 355, 46),
+        "click": rms(1730, 2300, 23),
+    }
     peak = levels["kick"].max()
     result = {}
     for lane, threshold in (("kick", -12), ("snare", -19), ("click", -20)):
@@ -217,11 +221,9 @@ def cymbal_summary(rows):
     }
 
 
-def audit(path, out, stock=False, check_lanes=False, tape=False):
+def audit(path, out, stock=False, check_lanes=False):
     import omni
 
-    if tape and stock:
-        raise ValueError("Choose either local tape timing or stock playback")
     if out.exists():
         raise FileExistsError(out)
     rows = []
@@ -241,7 +243,7 @@ def audit(path, out, stock=False, check_lanes=False, tape=False):
             effective = 60 * beats * cycles * sr / len(x)
             prefix = Path(folder) / "drums"
             score = drum_score(style, bpm, cycles, stock)
-            score["rhythmTiming"] = "tape" if tape else "grid"
+            score["rhythmTiming"] = "grid" if stock else "native"
             omni.render(score, prefix)
             y, rate = read_loop(prefix.with_suffix(".wav"))
             result = compare(x, sr, y, rate, style, cycles)
@@ -268,8 +270,8 @@ def audit(path, out, stock=False, check_lanes=False, tape=False):
     with out.open("x", encoding="utf8") as f:
         json.dump(
             {
-                "calibration": "stock" if stock else "auto",
-                "rhythmTiming": "tape" if tape else "grid",
+                "synthesis": "native",
+                "rhythmTiming": "grid" if stock else "native",
                 "missingStyles": missing,
                 "cymbals": cymbal_summary(np.concatenate(errors)) if errors else None,
                 "loops": rows,
@@ -293,10 +295,5 @@ if __name__ == "__main__":
         action="store_true",
         help="Check the low, snare and clave bands against the grid for the Omnidrums pack",
     )
-    parser.add_argument(
-        "--tape",
-        action="store_true",
-        help="Render with the timing of the locally installed Omnidrums archive",
-    )
     args = parser.parse_args()
-    audit(args.source, args.out, args.stock, args.omnidrums, args.tape)
+    audit(args.source, args.out, args.stock, args.omnidrums)

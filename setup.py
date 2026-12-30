@@ -21,6 +21,7 @@ V2_DIGEST = "4a66a1be19d797c5b41bcb1136159b883c83de93f59a356426ff354d8f5f8f76"
 V3_DIGEST = "4eeed5f4182ebd8f00f4d26a8d026144e329a3fa34754ca146d04871f2173af1"
 
 
+V341_DIGEST = "aa59a72a9031851fe7c2f65f661fb92e055af32b4db3facef21b7d5fd5966666"
 V340_DIGEST = "0a6d03aa394b0d16daea34ae109949d6188efe5d6def0708e2a40c39bee21ec2"
 V331_DIGEST = "7d1313e29baf7ffee3f02306a4194ee0db0972c00e2a11118c8262049e619b3c"
 V33_DIGEST = "c9daaac022e2a7bd7d0cecd1e69bcc87e8f11a42b79ab00554362c9f3ae95c6c"
@@ -43,6 +44,7 @@ def stock_release(path, files):
         V33_DIGEST,
         V331_DIGEST,
         V340_DIGEST,
+        V341_DIGEST,
     }
 
 
@@ -67,12 +69,16 @@ def register(agent, user):
         if stock_release(dest, files(dest)) and not any(
             p.is_symlink() for p in [dest, *dest.rglob("*")]
         ):
+            obsolete = files(dest) - expected
             shutil.copytree(
                 SOURCE,
                 dest,
                 dirs_exist_ok=True,
                 ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
             )
+            # The complete pre-upgrade tree matched a known, unmodified release.
+            for relative in obsolete:
+                (dest / relative).unlink()
             print("Updated stock installation at", dest)
             return
         if files(dest) != expected or not all(
@@ -106,11 +112,6 @@ def main():
         action="store_true",
         help="Run the skill checks and render the panel demo",
     )
-    parser.add_argument(
-        "--omni84",
-        type=Path,
-        help="Build the default local calibration from a DecentSampler ZIP or folder",
-    )
     args = parser.parse_args()
     if args.user and not args.agent:
         parser.error("--user requires --agent")
@@ -122,10 +123,6 @@ def main():
     if args.midi:
         deps.append("python-rtmidi>=1.5")
     subprocess.run([str(PYTHON), "-m", "pip", "install", *deps], check=True)
-    command = [str(PYTHON), "-B", str(SOURCE / "scripts" / "local_profile.py")]
-    if args.omni84:
-        command.append(str(args.omni84.resolve()))
-    subprocess.run(command, check=True)
     if args.test:
         base = ROOT / "output" / "test"
         subprocess.run(

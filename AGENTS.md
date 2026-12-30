@@ -4,7 +4,7 @@ For sound, chord, or composition requests in this repository, read [the skill](s
 
 ## From a brief to a recording
 
-1. Identify the duration, mood, scene changes, and space needed for dialogue. Choose sensible defaults for unspecified details and explain those choices in the delivery. Keep project documentation, examples, and user-facing messages in English.
+1. Identify the duration, mood, scene changes, and space needed for dialogue. Choose sensible defaults for unspecified details and explain those choices in the delivery. Keep project documentation and examples in English.
 2. If `.venv-omnichord` is missing, run `python setup.py` in the repository root. The first installation downloads dependencies. Project use does not require a user-wide installation.
 3. Write an original JSON score using the [score reference](skills/omnichord-composer/references/score.md) and [panel guide](skills/omnichord-composer/references/panel.md). Write a new phrase for each original cue. Preserve the source score when revising an existing piece. Choose an unused filename under `output/`.
 4. Render with `python compose.py --score output/scene.json --out output/scene --mp3`. The score stores the events. The seed controls subtle performance variations. Changing it alone leaves the composition intact.
@@ -16,11 +16,11 @@ Read the [duet guide](skills/omnichord-composer/references/duets.md) and [exampl
 
 ## Original sample banks
 
-Read [the sample guide](skills/omnichord-composer/references/samples.md) for independent sound design. Use `--stock --bank builtin` to render without local archives. Generate a single layer or use `python compose.py --make-bank full --out output/Omni-Original` and `python compose.py --make-bank loops --out output/Omni-Original/loops` for a complete library. Deliver the recipe and manifest. For standard renders leave rhythm timing on auto and report the actual timing from the log.
+Read [the sample guide](skills/omnichord-composer/references/samples.md) for independent sound design. Generate a single layer or use `python compose.py --make-bank full --out output/Omni-Original` and `python compose.py --make-bank loops --out output/Omni-Original/loops` for a complete library. Deliver the recipe and manifest. The instrument uses native synthesis. Generated WAVs are for export.
 
-## Local calibration
+## Choose an instrument
 
-Keep automatic calibration enabled for standard v3 cues. Check the render log before describing which profile was used. See [local setup](skills/omnichord-composer/references/fidelity.md#automatic-local-setup). Do not commit private profiles, downloaded library files or individual third-party samples.
+Check `python compose.py --models` and [the model guide](skills/omnichord-composer/references/models.md) for panel constraints, sound families and references. Use `panelOnly:true` for hardware-oriented arrangements. Preserve the requested model. Keep third-party recordings outside the project.
 
 ## OM-84 and variable tempo
 
@@ -28,10 +28,10 @@ Read [timing and scene sync](skills/omnichord-composer/references/timing.md) for
 
 ## Choosing the sound
 
-- Read the [v3 sound guide](skills/omnichord-composer/references/fidelity.md) for reference matching and sample provenance. For a classic sound, try `omni1` with `sub` at 0.30, a short sweep, two taps, and a rest. Set `output` to `line` for dry mono. Write explicit `sweeps` in manual and auto modes.
+- Read the [v4 sound guide](skills/omnichord-composer/references/fidelity.md) for reference matching and measurement limits. For a classic sound, try `omni1` with `sub` at 0.30, a short sweep, two taps, and a rest. Set `output` to `line` for dry mono. Write explicit `sweeps` in manual and auto modes.
 - For nostalgia, try `omni2` with soft strings. For suspense, start sparsely and save a reverse sweep for the dramatic turn.
 - Calculate the tempo before filling the bars. For variable tempo use the arranged clock. Eight bars of four beats in 30 seconds with a two-second tail require 68.5714 BPM. Use `seconds` to set the final length. It does not stretch the notes.
-- Treat synthesis as an approximation. For user-provided isolated notes, see calibration in the panel guide. Only describe measurements of physical units when supported by recordings.
+- Treat synthesis as an approximation. Only describe measurements of physical units when supported by recordings.
 - Use `--dry-midi` to inspect transmission without contacting a device. Reserve `--port` for an explicitly requested destination.
 
 For level-matched comparisons, run the project interpreter on `skills/omnichord-composer/scripts/compare.py --score output/scene.json --out output/comparison`. Use a new destination. Keep the generated MIDI check enabled.

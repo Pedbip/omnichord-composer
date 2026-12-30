@@ -1,7 +1,7 @@
 {
   "name": "omnichord-composer",
-  "version": "3.4.1",
-  "description": "Compose Omnichord scores, generate sample banks and render WAV, MP3 and MIDI with local Python.",
+  "version": "4.0.0",
+  "description": "AI agents can compose for nine Suzuki Omnichord models and synthesize WAV, MP3 and MIDI locally.",
   "author": {
     "name": "Pedbip"
   },
@@ -10,7 +10,7 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "Omnichord Composer",
-    "shortDescription": "Compose Omnichord scores, generate sample banks and render WAV, MP3 and MIDI with local Python.",
+    "shortDescription": "AI agents can compose for nine Suzuki Omnichord models and synthesize WAV, MP3 and MIDI locally.",
     "category": "Music",
     "defaultPrompt": [
       "Write an original 20-second Omnichord waltz and export WAV, MIDI and the editable score."

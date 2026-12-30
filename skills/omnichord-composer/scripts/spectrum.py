@@ -5,7 +5,9 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from omni import SR, VOICES, analog, tone
+import omni
+from omni import SR, VOICES
+from sample_bank import Bank
 from scipy.signal import find_peaks
 
 
@@ -14,14 +16,19 @@ def analyze(dest):
     with (dest / "spectrum.csv").open("w", encoding="utf-8-sig", newline="") as f:
         w = csv.writer(f, delimiter=";")
         w.writerow(
-            ["preset", "layer", "synthesis", "window_ms", "centroid_Hz", "peak_Hz", "relative_dB"]
+            [
+                "preset",
+                "layer",
+                "synthesis",
+                "window_ms",
+                "centroid_Hz",
+                "peak_Hz",
+                "relative_dB",
+            ]
         )
         for preset, pair in VOICES.items():
             for layer, name in zip(("main", "sub"), pair):
-                if name in analog.VOICES:
-                    y = analog.oscillator(name, 440, 1, 1.15, 0, 3, 1, 0)
-                else:
-                    y = tone(name, 69, 1, 1.15, 440, 0)
+                y = Bank(omni).note(name, 69, 1, 1.15, 440, 0)
                 for lo, hi in [(0, 160), (180, 940)]:
                     z = y[lo * 48 : hi * 48]
                     spec = np.abs(np.fft.rfft(z * np.hanning(len(z)), n=SR * 4))

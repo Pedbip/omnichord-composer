@@ -10,10 +10,11 @@ from collections import defaultdict
 from pathlib import Path
 
 import mido
+import models
 import numpy as np
 import omni as o
 import soundfile as sf
-from calibrate import measure
+from sample_bank import Bank
 
 sk = Path(__file__).resolve().parents[1]
 out = Path(sys.argv[1])
@@ -166,7 +167,7 @@ count = 0
 for pair in o.VOICES.values():
     for layer in pair[:2]:
         for n in sorted(ranges):
-            y = o.tone(layer, n, 0.08, 0.2, 440, 0)
+            y = Bank(o).note(layer, n, 0.08, 0.2, 440, 0)
             assert np.all(np.isfinite(y)) and np.max(abs(y)) > 1e-6
             count += 1
 print(
@@ -225,26 +226,6 @@ for preset, channels in [
             if m.type == "note_off":
                 active.remove((m.channel, m.note))
         assert not active
-with tempfile.TemporaryDirectory() as d:
-    path = Path(d) / "pulse_69.wav"
-    t = np.arange(o.SR * 2) / o.SR
-    x = (
-        (0.48 * np.sin(2 * np.pi * 440 * t) + 0.12 * np.sin(2 * np.pi * 880 * t))
-        * (1 - np.exp(-t / 0.009))
-        * np.exp(-t / 0.7)
-    )
-    sf.write(path, x, o.SR)
-    metrics = measure(path, 69, 440)
-    assert abs(metrics["measuredHz"] - 440) < 0.3 and abs(metrics["decay"] - 0.7) < 0.05
-    assert abs(metrics["weights"][1] - 0.25) < 0.01
-    z = o.tone("pulse", 69, 0.4, 1, 440, 0, {"pulse": [metrics]})
-    assert np.max(abs(z)) > 0.01 and np.isfinite(z).all()
-    print(
-        "Calibration using a synthetic test signal",
-        metrics["measuredHz"],
-        "Hz, H2/H1 ratio",
-        round(metrics["weights"][1], 4),
-    )
 for style in o.BEATS:
     for variant in ("manual", "auto", "keyboard"):
         bar = {"chord": "Gm7", "rhythm": style, "mode": variant, "fill": True}
@@ -253,49 +234,24 @@ for style in o.BEATS:
         assert any(evt[0] == "bass" for evt in e) == (variant == "auto")
         assert any(evt[0] == "chord" for evt in e) == (variant != "keyboard")
 print(
-    "Passed checks for 28 drum sounds, modes, profiles, 4 MIDI presets, CC, clock and synthetic calibration."
+    "Passed checks for 28 drum sounds, modes, profiles, 4 MIDI presets, CC, clock and native voices."
 )
 
 
-# The shipped button bank is verified offline, independently of the source slicer.
-def verify_hybrid():
+def verify_native():
     import pyloudnorm as pyln
-    from calibrate import interpolate, scan
     from omni import analog as a
 
-    assert set(a.BUTTONS) == {f"{n}:{q}" for n in range(12) for q in list(o.SHAPES)[:7]}
-    for key in a.BUTTONS:
-        root, kind = key.split(":")
-        clip = a.button(key)
-        assert len(clip) == 96000 and 0.118 < np.std(clip) < 0.122
-        spectrum = abs(np.fft.rfft(clip * np.hanning(len(clip))))
-        for note in o.plate(o.NAMES[int(root)] + kind)[:3]:
-            k = round(4 * o.freq(note))
-            assert spectrum[k - 9 : k + 10].max() > spectrum.max() * 0.025, (key, note)
-        k = round(4 * o.freq(42 + (int(root) - 6) % 12))
-        assert abs(np.argmax(spectrum[k - 5 : k + 6]) - 5) <= 1
-    for note in a.KIT:
-        assert np.isfinite(a.percussion(note)).all() and np.std(a.percussion(note)) > 0.001
-    assert np.std(a.recorded("0:", 8, 434)[o.SR * 7 : o.SR * 8]) > 0.1
-    for name in a.VOICES:
-        y = a.oscillator(name, 440, 0.55, 1, 0, 3, 1, 0)
-        assert np.isfinite(y).all() and 0.05 < np.std(y) < 1.5
-    assert a.zone({("pulse", 69): None}, "pulse", 72, 3) == 69
-    assert a.zone({("pulse", 69): None}, "pulse", 73, 3) is None
-    assert a.zone({("pulse", 69): None}, "trem", 69, 3) is None
+    bank = Bank(o)
+    for root in range(12):
+        for kind in o.SHAPES:
+            clip = bank.button(f"{root}:{kind}", 0.35)
+            spec = abs(np.fft.rfft(clip[:14400] * np.hanning(14400), 48000))
+            for n in o.plate(o.NAMES[root] + kind)[:3]:
+                k = round(o.freq(n))
+                assert spec[k - 3 : k + 4].max() > spec.max() * 0.02, (root, kind, n)
     with tempfile.TemporaryDirectory() as d:
         folder = Path(d)
-        for n in (57, 69):
-            t = np.arange(o.SR) / o.SR
-            z = 0.5 * np.cos(2 * np.pi * o.freq(n) * t) + 0.1 * np.cos(
-                4 * np.pi * o.freq(n) * t + 0.5
-            )
-            sf.write(folder / f"pulse_{n}.wav", z, o.SR)
-        row = interpolate(scan(folder, 440)["pulse"], 63)
-        assert abs(row["weights"][1] - 0.2) < 0.01 and abs(row["phases"][1] - 0.5) < 0.01
-        assert abs(row["attackWeights"][1] - 0.2) < 0.01
-        shifted = a.sampled(z, 3, 440, 0.6, 1, 0, 0)
-        assert abs(np.argmax(abs(np.fft.rfft(shifted[:24000], o.SR))) - o.freq(72)) < 1
         sf.write(folder / "ir.wav", [0.7, 0.0, 0.15], o.SR)
         ir = a.read_ir(folder / "ir.wav")
         assert np.isclose(np.linalg.norm(ir), 1)
@@ -334,15 +290,14 @@ def verify_hybrid():
         assert all(np.std(a - b) > 0.002 for a, b in itertools.pairwise(audio[1:]))
         assert len(set(midi)) == 1
     print(
-        "Verified 84 recorded buttons, fallback synthesis, sample zones, profiles, mono levels, cabinet IR and MIDI parity."
+        "Verified 108 native buttons, additive synthesis, impulse response, profiles, mono levels, cabinet IR and MIDI parity."
     )
 
 
-verify_hybrid()
+verify_native()
 
 
 def verify_exchange():
-    from calibrate import scan_omni84
     from duet import expand, locate, render_duet
 
     test = {
@@ -368,7 +323,10 @@ def verify_exchange():
         ],
         "stylophone": {
             "tracks": [
-                {"voice": "classic", "bars": [[[1, "C4", 0.4]], [], [[0.5, "G4", 0.8]]]},
+                {
+                    "voice": "classic",
+                    "bars": [[[1, "C4", 0.4]], [], [[0.5, "G4", 0.8]]],
+                },
                 {"voice": "pad", "follow": "chords"},
                 {"voice": "arp", "follow": "root", "shift": 12},
                 {"voice": "pluck", "follow": "plate"},
@@ -398,30 +356,17 @@ def verify_exchange():
             raise AssertionError("Invalid score accepted")
     with tempfile.TemporaryDirectory() as tmp:
         dest = Path(tmp)
-        samples = dest / "Samples" / "SonicStrings"
-        samples.mkdir(parents=True)
-        t = np.arange(48000) / 48000
-        for stem, n in [
-            ("SonicStrings1_3A", 69),
-            ("SonicStrings2_3A", 69),
-            ("Keyboard_3C", 60),
-            ("Bass_1C", 36),
-        ]:
-            y = 0.55 * np.sin(2 * np.pi * o.freq(n) * t) * np.exp(-t / 0.65)
-            if stem.startswith("Bass_"):
-                y = y[: round(48000 * 0.559)]
-            sf.write(samples / (stem + ".wav"), y, 48000)
-        profile = scan_omni84(dest)
-        assert {k: v[0]["note"] for k, v in profile.items()} == {
-            "pulse": 69,
-            "trem": 69,
-            "steady": 60,
-            "bass": 36,
-        }
-        assert abs(profile["pulse"][0]["measuredHz"] - 440) < 0.3
-        render_duet(test, dest / "exchange", False, None, o.arrange, o.render, dest / "score.json")
+        render_duet(
+            test,
+            dest / "exchange",
+            False,
+            None,
+            o.arrange,
+            o.render,
+            dest / "score.json",
+        )
         assert json.loads((dest / "score.json").read_text()) == output
-        print("Verified synth routing and Omni-84 filename mapping with synthetic test tones.")
+        print("Verified synth routing and partner score export.")
         try:
             partner = locate(None)
         except FileNotFoundError:
@@ -444,83 +389,6 @@ def verify_exchange():
 
 
 verify_exchange()
-
-
-def verify_local_defaults():
-    """Exercise the private cache without depending on any downloaded library."""
-    import zipfile
-    from unittest.mock import patch
-
-    import local_profile as lp
-
-    with tempfile.TemporaryDirectory() as d:
-        root = Path(d)
-        data = {
-            name: [
-                {
-                    "note": n,
-                    "triggerNote": n - 12,
-                    "measuredHz": o.freq(n),
-                    "attack": 0.005,
-                    "decay": 0.8,
-                    "weights": [1, 0.25],
-                    "attackWeights": [1, 0.35],
-                    "phases": [0, 0],
-                }
-                for n in range(lo, hi + 1)
-            ]
-            for name, (lo, hi) in lp.RANGES.items()
-        }
-        assert sum(map(len, data.values())) == 171
-        with (
-            patch.object(lp, "home", return_value=root),
-            patch.object(Path, "home", return_value=root),
-        ):
-            assert not lp.default_profile()
-            path = root / "Downloads" / "Omni-84-DecentSampler-test.zip"
-            path.parent.mkdir()
-            with zipfile.ZipFile(path, "w") as z:
-                z.writestr("Samples/README.txt", "No audio")
-            assert lp.discover() == path
-            with patch.object(lp, "from_zip", return_value=data) as importer:
-                assert lp.default_profile() == data
-                assert lp.default_profile() == data
-                importer.assert_called_once_with(path)
-            try:
-                lp.install(path)
-            except ValueError:
-                pass
-            else:
-                raise AssertionError("Incomplete ZIP accepted")
-            assert lp.default_profile() == data
-            score = {
-                "model": "om84",
-                "output": "line",
-                "seconds": 1.7,
-                "pad": 0,
-                "bars": [{"chord": "Am7", "bass": [], "sweeps": [[0, 0, 5, 0.29, 0.9]]}],
-            }
-            for label, extra in (
-                ("automatic", {}),
-                ("manual", {"profile": data}),
-                ("previous", {"profileDriveDb": 0}),
-                ("stock", {"calibration": "stock"}),
-            ):
-                o.render({**score, **extra}, root / label)
-
-            def audio(name):
-                return (root / f"{name}.wav").read_bytes()
-
-            assert audio("automatic") == audio("manual")
-            assert audio("automatic") != audio("stock")
-            assert audio("automatic") != audio("previous")
-            assert len({p.read_bytes() for p in root.glob("*.mid")}) == 1
-    print(
-        "Verified profile discovery, failed import recovery, automatic calibration, headroom and stock override."
-    )
-
-
-verify_local_defaults()
 
 
 def verify_om84():
@@ -655,34 +523,14 @@ def verify_drum_comparison():
     import zipfile
 
     import compare_rhythms as cr
-    import local_bank
     import om84
 
     assert cr.identify("Rock 1 (127bpm).wav") == ("rock1", 127)
     assert cr.identify("98 BPM/Country.wav") == ("country", 98)
     assert cr.identify("country.wav") is None
-    assert "2A" not in local_bank.HITS[37][1].split()
     sr = 48000
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
-        source = root / "Samples" / "Drums"
-        source.mkdir(parents=True)
-        for stem, hz in [("2G", 1900), ("2G#", 2100), ("2A", 87)]:
-            t = np.arange(2000) / sr
-            y = np.r_[np.zeros(96), np.cos(2 * np.pi * hz * t) * np.exp(-t * 120)]
-            sf.write(source / f"Clave_{stem}.wav", y, sr)
-        bundle = root / "bank.zip"
-        with zipfile.ZipFile(bundle, "w") as z:
-            for stem in ("2A", "2G#", "2G"):
-                f = source / f"Clave_{stem}.wav"
-                z.write(f, f.relative_to(root))
-        folder = local_bank.load(root, set(), {37})[37]
-        archive = local_bank.load(bundle, set(), {37})[37]
-        assert len(folder) == len(archive) == 2
-        for a, b in zip(folder, archive):
-            assert np.array_equal(a, b)
-            assert np.argmax(abs(a) > 0.05 * abs(a).max()) <= 16
-
         # A simultaneous hat and kick should register one attack but differ in bass content.
         a = np.zeros(sr * 4)
         b = np.zeros_like(a)
@@ -718,12 +566,8 @@ verify_drum_comparison()
 
 
 def verify_native_rhythms():
-    import io
-    import zipfile
-    from unittest.mock import patch
 
     import compare_rhythms as cr
-    import local_bank
     import om84
     from tempo import TempoMap
 
@@ -752,34 +596,16 @@ def verify_native_rhythms():
             assert abs(mid.length - 3) < 0.0001
             assert len([m for _, m in o.live_messages(ev, score, dur) if m.type == "clock"]) == 144
         score = cr.drum_score("rock1", 120, 1, False)
-        t = np.arange(1200) / 48000
-        ref = np.zeros(48000 * 4)
-        for cell in cells("rock1", "hat"):
-            start = cell * 6000 + 480
-            ref[start : start + len(t)] = np.cos(2 * np.pi * 2000 * t) * np.exp(-t * 150)
-        buf = io.BytesIO()
-        sf.write(buf, ref, 48000, format="WAV")
-        archive = root / "Omnidrums.zip"
-        with zipfile.ZipFile(archive, "w") as z:
-            z.writestr("Omnidrums/Loops/120bpm/Rock 1 (120bpm).wav", buf.getvalue())
-        with patch.object(local_bank, "drum_archive", return_value=archive):
-            tape, dur = o.arrange(dict(score, rhythmTiming="tape"))
-            automatic, _ = o.arrange(score)
-            assert automatic.tape_used and automatic == tape
-            for options in (
-                {"rhythmTiming": "grid"},
-                {"calibration": "stock"},
-                {"omnidrums": False},
-                {"localBank": False},
-            ):
-                dry, _ = o.arrange({**score, **options})
-                assert not dry.tape_used and dry[0][1] == 0
-            assert 0.007 < tape[0][1] < 0.014
-            assert dur == 4 and tape.tempo.at(4) == 2
-            assert tape[0][1] == tape[1][1]
+        native, dur = o.arrange(score)
+        grid, _ = o.arrange(dict(score, rhythmTiming="grid"))
+        assert native.native_timing and dur == 4 and len(native) == len(grid)
+        assert native[0][1] == grid[0][1] == 0
+        assert any(a[1] > b[1] for a, b in zip(native, grid))
+        assert all(0 <= a[1] - b[1] <= 0.012001 for a, b in zip(native, grid))
+        assert o.arrange(dict(score, rhythmTiming="tape"))[0] == native
         tempo = TempoMap({"meter": "6/8", "bpm": 120, "bars": [{}, {"bpm": 60}]})
         assert tempo.at(6) == 4.5
-    print("Verified corrected lanes, 6/8 clock, private timing and native MIDI signatures.")
+    print("Verified corrected lanes, 6/8 clock, modeled timing and native MIDI signatures.")
 
 
 verify_native_rhythms()
@@ -788,18 +614,14 @@ verify_native_rhythms()
 def verify_original_samples():
     from unittest.mock import patch
 
-    import local_bank
     import percussion
     import sample_bank
 
-    # Never call discovery or use recorded oscillators for a self-contained export.
     with (
         tempfile.TemporaryDirectory() as folder,
-        patch.object(o, "default_profile", side_effect=AssertionError("private profile read")),
-        patch.object(local_bank, "drum_archive", side_effect=AssertionError("private drum read")),
-        patch.object(o.analog, "recorded", side_effect=AssertionError("recorded chord read")),
-        patch.object(o.analog, "oscillator", side_effect=AssertionError("wavetable read")),
-        patch.object(o.analog, "percussion", side_effect=AssertionError("recorded kit read")),
+        patch.object(sf, "read", side_effect=AssertionError("sample read")),
+        patch.object(np, "fromfile", side_effect=AssertionError("wavetable read")),
+        patch.object(Path, "home", side_effect=AssertionError("home discovery")),
     ):
         root = Path(folder)
         bank = sample_bank.Bank(o)
@@ -822,34 +644,118 @@ def verify_original_samples():
         assert not np.array_equal(a, bank.hit("om84", 42, 1))
         exported = root / "export"
         sample_bank.export(o, "pulse:A4", exported)
-        saved = sample_bank.Bank(o, exported)
-        np.testing.assert_allclose(
-            saved.note("pulse", 69, 0.5)[:12000], bank.note("pulse", 69, 0.5)[:12000], atol=1e-6
-        )
-        score = {
-            "model": "om84",
-            "calibration": "stock",
-            "bpm": 136,
-            "mode": "auto",
-            "rhythm": "latin",
-            "bars": [{"chord": "Am", "sweeps": [[0, 0, 4, 0.23, 0.6]]}],
-            "output": "line",
-            "tail": 0.3,
-        }
-        for label, options in [("synth", {"sampleBank": "builtin"}), ("disk", {"_bank": saved})]:
-            o.render({**score, **options}, root / label)
-            data, sr = sf.read(root / (label + ".wav"))
-            assert sr == 48000 and 0.01 < max(abs(data)) < 0.801 and abs(data[-1]) < 1e-4
-        assert (root / "synth.mid").read_bytes() == (root / "disk.mid").read_bytes()
-    with tempfile.TemporaryDirectory() as tmp:
-        bad = Path(tmp) / "broken.zip"
-        bad.write_bytes(b"invalid")
-        with patch.object(local_bank, "drum_archive", return_value=bad):
-            clean = {k: v for k, v in score.items() if k != "calibration"}
-            assert not o.arrange(clean)[0].tape_used
-    print(
-        "Verified original voices, on-disk playback, articulation, stock isolation and automatic fallback."
-    )
+        assert sf.info(exported / "pulse_69.wav").samplerate == 48000
+        for model, panel in models.PANELS.items():
+            score = {
+                "model": model,
+                "mode": "auto",
+                "bpm": 136,
+                "panelOnly": True,
+                "rhythm": "rock1",
+                "bars": [{"chord": "Am", "sweeps": [[0, 0, 4, 0.23, 0.6]]}],
+                "output": "line",
+                "tail": 0.3,
+            }
+            o.render(score, root / model)
+            for voice in panel.get("keyboardVoices", []):
+                keys, _ = o.arrange(
+                    {
+                        "model": model,
+                        "panelOnly": True,
+                        "key": voice,
+                        "mode": "keyboard",
+                        "bars": [{"melody": [[0, "key:7", 0.5, 0.65]]}],
+                    }
+                )
+                assert keys[0][2] == 67
+            for name in panel["voices"]:
+                for style in panel["rhythms"]:
+                    meter = (
+                        3
+                        if style == "waltz"
+                        else "6/8"
+                        if model in ("om36", "om84") and style in ("blues", "swing")
+                        else 4
+                    )
+                    events, _ = o.arrange(dict(score, voice=name, rhythm=style, meter=meter))
+                    assert any(e[0] == "main" for e in events)
+                    assert any(e[0] == "drums" for e in events)
+            for root_name in panel["roots"]:
+                for quality in panel["qualities"]:
+                    o.arrange(dict(score, bars=[{"chord": root_name + quality}]))
+        for model, options in [
+            ("om27", {"bars": [{"chord": "F#"}]}),
+            ("om36", {"memory": ["D"]}),
+            ("om200m", {"memory": ["D"] * 81}),
+            ("om300", {"rhythm": "funk"}),
+            ("om100", {"voice": "fm"}),
+        ]:
+            try:
+                o.arrange(dict(score, model=model, **options))
+            except ValueError:
+                pass
+            else:
+                raise AssertionError((model, options))
+    print("Verified all panel choices, native rendering without sample discovery and WAV export.")
 
 
 verify_original_samples()
+
+
+def verify_families():
+    tour = json.loads(
+        (Path(__file__).resolve().parents[1] / "assets" / "nine-panels.json").read_text(
+            encoding="utf-8-sig"
+        )
+    )
+    assert set(o.arrange(tour)[0].models) == set(models.PANELS)
+    for model, spec in models.PANELS.items():
+        symbols = [r + q for r in spec["roots"] for q in spec["qualities"]]
+        assert len(set(symbols)) == spec["chords"]
+        ev, _ = o.arrange(
+            {
+                "model": model,
+                "panelOnly": True,
+                "mode": "manual",
+                "bars": [{"chord": symbol} for symbol in symbols],
+            }
+        )
+        assert len(ev.buttons) == spec["chords"]
+
+    combo = {
+        "model": "OM-27",
+        "panelOnly": True,
+        "mode": "auto",
+        "rhythm": ["rock", "latin"],
+        "bars": [{"chord": "Eb7"}],
+    }
+    events, _ = o.arrange(combo)
+    hits = [(t, n) for part, t, n, *_ in events if part == "drums"]
+    assert hits and len(hits) == len(set(hits))
+    for model in ("om250m", "om300"):
+        events, _ = o.arrange(
+            dict(
+                combo,
+                model=model,
+                rhythm="rock3",
+                bars=[{"section": "intro", "chord": "C"}, {"section": "ending", "chord": "G"}],
+            )
+        )
+        assert {e[2] for e in events if e[0] == "drums"} >= {36, 38, 45, 49}
+    for model in ("om36", "om84", "om108"):
+        events, _ = o.arrange({"model": model, "bars": [{"chord": "G"}]})
+        assert any(e[0] == "sub" for e in events) == (model != "om36")
+    for model in ("om150", "om250m", "om300"):
+        normal = dict(combo, model=model, rhythm="rock1")
+        plain, _ = o.arrange(normal)
+        enhanced, _ = o.arrange(dict(normal, chordPlus=True))
+        assert [e for e in plain if e[0] == "drums"] == [e for e in enhanced if e[0] == "drums"]
+        assert len(enhanced) > len(plain)
+    for model in ("om200m", "om250m", "om300"):
+        for key, voice in models.PANELS[model]["pairs"].items():
+            seq, _ = o.arrange(dict(combo, model=model, rhythm="off", key=key))
+            assert seq.voices == [voice]
+    print("Verified paired panels, OM-27 rhythm combinations and later intro and ending controls.")
+
+
+verify_families()

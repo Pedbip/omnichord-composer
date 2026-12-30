@@ -4,7 +4,15 @@ import time
 
 import mido
 
-CHANNELS = {"main": 0, "chord": 1, "bass": 2, "sub": 3, "drums": 9, "key": 4, "keySub": 5}
+CHANNELS = {
+    "main": 0,
+    "chord": 1,
+    "bass": 2,
+    "sub": 3,
+    "drums": 9,
+    "key": 4,
+    "keySub": 5,
+}
 PRESETS = {1: [0, 1, 2], 2: [0, 1, 2, 3], 3: [0, 1, 2, 3, 9], 4: [0]}
 PROGRAMS = {
     "pulse": 80,
@@ -31,6 +39,11 @@ PROGRAMS = {
     "jazzorgan": 17,
     "chimes": 14,
     "synth": 81,
+    "trumpet": 56,
+    "harmonica": 22,
+    "electricbass": 33,
+    "humanvoice": 53,
+    "calliope": 82,
 }
 
 
@@ -85,7 +98,11 @@ def events(ev, s, dur, preset):
             for t, n, d, v, name in data:
                 if last != name:
                     output.append(
-                        (t, 2, mido.Message("program_change", channel=ch, program=PROGRAMS[name]))
+                        (
+                            t,
+                            2,
+                            mido.Message("program_change", channel=ch, program=PROGRAMS[name]),
+                        )
                     )
                     last = name
         sent = {}
@@ -99,7 +116,11 @@ def events(ev, s, dur, preset):
                 value = max(0, min(127, round(amt * 127)))
                 if sent.get(cc) != value and t < dur:
                     output.append(
-                        (t, 1, mido.Message("control_change", channel=ch, control=cc, value=value))
+                        (
+                            t,
+                            1,
+                            mido.Message("control_change", channel=ch, control=cc, value=value),
+                        )
                     )
                     sent[cc] = value
     return sorted(output, key=lambda e: e[:2])

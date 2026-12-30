@@ -1,4 +1,4 @@
-# Omnichord Composer 3.4.1
+# Omnichord Composer 4.0.0
 
 **An AI agent skill for composing original soundtracks inspired by the Suzuki Omnichord.** Describe a scene to Codex, Claude Code, or another agent that reads project instructions. The agent writes the notes, chords, and strumplate gestures into an editable JSON score. A local Python synthesizer renders it to WAV, MP3, and MIDI.
 
@@ -8,7 +8,9 @@
 
 The synthesizer runs on your CPU and works offline after installation. It needs no API key. Your AI agent may have its own connection or subscription requirements.
 
-**[Automatic OM-84 calibration](#automatic-om-84-calibration)** · [Compose with Stylophone and synths](#other-projects) · [Play the 21-second duet](https://raw.githubusercontent.com/Pedbip/omnichord-composer/main/previews/signal-lights.mp3) · [Calibrate from local Omni-84 WAVs](skills/omnichord-composer/references/fidelity.md#model-specific-om-84-references)
+**[Hear all nine models](https://raw.githubusercontent.com/Pedbip/omnichord-composer/main/previews/nine-panels.mp3)** · [Model guide](#nine-models) · [Compose with Stylophone and synths](#other-projects) · [OM-84 measurements](skills/omnichord-composer/references/fidelity.md)
+
+Version 4 synthesizes the harp, chords, bass, keyboard and drums in Python. It works offline after dependency installation. Everyone gets the same instrument without downloading a sound library.
 
 ## Get started with an AI agent
 
@@ -60,7 +62,7 @@ Follow the prompts. Add `-g` for a personal installation across projects. Use `n
 
 ### Manual ZIP
 
-Download the [standalone skill ZIP](https://github.com/Pedbip/omnichord-composer/releases/download/v3.4.1/omnichord-composer-v3.4.1.zip). Extract the `omnichord-composer` folder into one of these locations. Use your home folder for `~`.
+Download the [standalone skill ZIP](https://github.com/Pedbip/omnichord-composer/releases/download/v4.0.0/omnichord-composer-v4.0.0.zip). Extract the `omnichord-composer` folder into one of these locations. Use your home folder for `~`.
 
 | Agent | Current project | All projects |
 |---|---|---|
@@ -73,7 +75,7 @@ Check that `omnichord-composer/SKILL.md` is exactly one folder below the selecte
 
 After a marketplace, Skills CLI or ZIP install, open your music project and send this prompt to your agent.
 
-> Use Omnichord Composer. Locate the installed skill folder containing SKILL.md. Create or reuse a Python 3.10+ virtual environment in this project, install the skill’s scripts/requirements.txt there, and run scripts/omni.py with the bundled assets/tide-clock.json score, --stock --bank builtin --mp3 and a fresh output prefix under this project’s output folder. Check the WAV, MIDI and MP3 durations.
+> Use Omnichord Composer. Locate the installed skill folder containing SKILL.md. Create or reuse a Python 3.10+ virtual environment in this project, install the skill’s scripts/requirements.txt there, and run scripts/omni.py with the bundled assets/tide-clock.json score, --mp3 and a fresh output prefix under this project’s output folder. Check the WAV, MIDI and MP3 durations.
 
 Expect about **21.54 seconds** of music. The skill supplies the score and synthesis code. The agent can use the installed skill’s absolute paths while keeping the virtual environment and renders outside the plugin cache. If the skill appears twice, check for both a standalone copy and a plugin installation. If a Python module is missing, install the requirements using the same interpreter that renders the score.
 
@@ -90,7 +92,7 @@ python setup.py --agent both --test
 The installer creates an isolated Python environment, installs dependencies, tests the engine, and registers the skill **in this project** for Codex and Claude Code. Listen to `output/test/panel.mp3`, then open the folder in your agent or start a new session there.
 
 - For one client, replace `both` with `codex` or `claude`.
-- To register the skill across your projects, run `python setup.py --agent both --user`. The installer upgrades recognized, unmodified earlier releases through v3.4.0 and leaves custom copies untouched.
+- To register the skill across your projects, run `python setup.py --agent both --user`. The installer upgrades recognized, unmodified earlier releases through v3.4.1 and leaves custom copies untouched.
 - To use the synthesizer alone, run `python setup.py`. [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md), and [SKILL.md](skills/omnichord-composer/SKILL.md) provide instructions for agents working in this repository.
 
 ### Compose your first cue
@@ -107,21 +109,40 @@ For Codex, refresh the source with `codex plugin marketplace upgrade pedbip-omni
 
 See the [Codex marketplace guide](https://developers.openai.com/plugins/build/plugins), [Claude Code marketplace guide](https://code.claude.com/docs/en/discover-plugins) and [Skills CLI reference](https://github.com/vercel-labs/skills) for client-specific options.
 
-## Generate an entire instrument
+## Nine models
 
-[Listen to Tide Clock with synthesized samples](https://raw.githubusercontent.com/Pedbip/omnichord-composer/main/previews/tide-clock-synth.mp3) · [Download Omni Original, 552 MB](https://github.com/Pedbip/omnichord-composer/releases/download/v3.4.0/omni-original-v3.4.0.zip) · [Sample guide and recipe](skills/omnichord-composer/references/samples.md)
+[**Play Nine Panels**](https://raw.githubusercontent.com/Pedbip/omnichord-composer/main/previews/nine-panels.mp3) · [Score](skills/omnichord-composer/assets/nine-panels.json) · [MIDI](previews/nine-panels.mid)
 
-Ask your agent to make a single sound or a complete bank. The generator creates **1,596 samples** at 48 kHz and 24 bits, including 1,455 pitches across 24 layers, 108 voiced chords and 33 percussion sounds. The download adds 50 drum loops with matching MIDI files. The sounds are original approximations made with oscillators, envelopes and filtered noise. No commercial audio or private profiles are included.
+Listen for the same gesture on G every four seconds. The second bar adds a rhythm. The selection changes between instruments so you can audition different parts of their palettes.
+
+| Start | Model | Chords | What to try |
+|---|---|---:|---|
+| 0:00 | OM-27 | 27 | Divider harp and combined rhythms |
+| 0:04 | OM-36 | 84 | Single harp, System One |
+| 0:08 | OM-84 | 84 | Two layers, 51 memory slots and ten reconstructed patterns |
+| 0:12 | OM-100 | 84 | First digital voice set |
+| 0:16 | OM-200M | 84 | Same family with keyboard, 80 memory slots and MIDI |
+| 0:20 | OM-150 | 84 | Revised sounds and the sustained Omnichord chord |
+| 0:24 | OM-250M | 84 | Independent melody sounds, 120 slots, intro and ending |
+| 0:28 | OM-300 | 84 | Brighter digital sound and rhythm variations |
+| 0:32 | OM-108 | 108 | Ten voice pairs, playable drums and extended chords |
+
+Use `"model":"om27","panelOnly":true` to check a score against the original panel choices. The default is OM-108 with studio extensions enabled. See [the model guide](skills/omnichord-composer/references/models.md) for manuals, circuits, restrictions and shared sound families. Each sound is a reconstruction. The OM-84 has the strongest recording evidence.
 
 ```sh
-python compose.py --score skills/omnichord-composer/assets/tide-clock.json --stock --bank builtin --out output/synth --mp3
+python compose.py --models
+python compose.py --score skills/omnichord-composer/assets/nine-panels.json --out output/nine --mp3
+```
+
+## Export your own sounds
+
+Generate one note, a chord button, an entire instrument or a loop set for your DAW. The full export contains 1,926 WAVs across 29 pitched layers, 108 voiced buttons and 33 drum hits. The loop export adds 50 two-bar WAVs and matching MIDI files. See [recipes and ranges](skills/omnichord-composer/references/samples.md).
+
+```sh
 python compose.py --make-bank pulse:A4 --out output/one-note
 python compose.py --make-bank full --out output/Omni-Original
 python compose.py --make-bank loops --out output/Omni-Original/loops
-python compose.py --score skills/omnichord-composer/assets/tide-clock.json --stock --bank output/Omni-Original --out output/from-wav --mp3
 ```
-
-The first command works without the large download. To design a different sound, copy [the recipe](skills/omnichord-composer/assets/original-bank.json), adjust a control such as attack or tremolo depth and pass `--recipe path/to/recipe.json` when generating samples. Use a new directory for each bank.
 
 ## Hear the tempo change
 
@@ -129,37 +150,17 @@ See [the agent instructions](skills/omnichord-composer/SKILL.md) for how to sele
 
 **[Play Tide Clock](https://raw.githubusercontent.com/Pedbip/omnichord-composer/main/previews/tide-clock.mp3)** · [MIDI](previews/tide-clock.mid) · [Editable score](skills/omnichord-composer/assets/tide-clock.json) · [OM-84 controls and measurements](skills/omnichord-composer/references/om84.md)
 
-The first two bars sit at 80 BPM. At 6 seconds, Rock 1 accelerates to 120 BPM over two bars. Disco enters at about 10.87 seconds. Latin takes over, the tempo drops to 96 mid-bar, and the harp slows to 72 on the last chord. This public preview uses the stock bank. Run the following command for a locally calibrated performance.
+The first two bars sit at 80 BPM. At 6 seconds, Rock 1 accelerates to 120 BPM over two bars. Disco enters at about 10.87 seconds. Latin takes over, the tempo drops to 96 mid-bar, and the harp slows to 72 on the last chord. The preview uses the native OM-84 sound and timing.
 
 ```sh
-python compose.py --score skills/omnichord-composer/assets/tide-clock.json --out output/tide-clock --mp3
+python compose.py --score skills/omnichord-composer/assets/tide-clock.json --out output/tide --mp3
 ```
 
-## OM-84 drum recordings
+## Upgrading from v3
 
-All ten patterns were checked against 50 drum-only recordings from [Jake Lipiec’s Omnidrums](https://jakelipiec.gumroad.com/l/omnidrums). The update changes Disco, Latin, March and Tango, adds native 6/8 for Blues and Swing, and balances the five drum lanes. See [the measurements and limits](skills/omnichord-composer/references/om84.md#drum-loop-comparison).
+Remove external sample and profile paths from old scores and commands. The renderer no longer scans Downloads or imports banks. Use `"rhythmTiming":"grid"` for exact drum placement. See [how the native sound was checked](skills/omnichord-composer/references/fidelity.md).
 
-The corrected grid works offline with the bundled bank. If you own the pack, keep `Omnidrums.zip` in Downloads or `~/.omnichord-composer/inbox`. The renderer picks individual hits from the local archive. The default `"rhythmTiming":"auto"` follows local tape timing when available and falls back to the grid. Use `"grid"` for steady MIDI synchronization or `"tape"` to require the archive. Cymbal attacks, releases and the way open hats close now follow the programmed style and tempo. The archive, extracted sounds and private timing data stay local.
-
-## Automatic OM-84 calibration
-
-The standard v3 engine uses local OM-84 measurements by default, including Stylophone duets. Once you have the [Dehli Musikk Omni-84 DecentSampler edition](https://benjamindehli.github.io/Omni-84/), calibration requires no file renaming, plugin installation or audio editing.
-
-1. Get the **DecentSampler ZIP** from the [official store](https://store.dehlimusikk.no/l/omni-84). Leave `Omni-84-DecentSampler-2.2.0.zip` in your Downloads folder. The publisher handles access to the library.
-2. Run `python setup.py --agent both --test` from the repository, or render normally with the standalone skill. Setup and the first v3 render look for the ZIP when no cached profile exists.
-3. Look for `Installed 171 measured notes` during import and `Using local Omni-84 profile` when rendering. The 120 harp notes, 32 keyboard notes and 19 bass notes are analyzed locally. No Dehli Musikk samples or derived profile are distributed here.
-
-Keep the archive in Downloads or `~/.omnichord-composer/inbox` for optional direct playback of the 84 chord buttons and 21 individual percussion hits. The new harmonic profile separates attack and body and corrects the line-output resonance. [See the 171-note check](skills/omnichord-composer/references/om84.md#local-sound-and-harmonic-checks).
-
-For a different location or a fresh calibration use `python setup.py --omni84 "path/to/Omni-84-DecentSampler-2.2.0.zip"`. An extracted folder also works. Without the library the built-in engine remains available. Pass `--stock` to bypass the profile for one render.
-
-```sh
-python compose.py --score skills/omnichord-composer/assets/blue-hour-ferry.json --out output/ferry --mp3
-```
-
-[Blue Hour Ferry](skills/omnichord-composer/assets/blue-hour-ferry.json) begins with six seconds of exposed harp. The calibrated mix now enters the emulated amplifier 6 dB lower to reduce distortion during sweeps. The final loudness target stays the same. [Reproduce the listening test and review the measurements](skills/omnichord-composer/references/fidelity.md#calibrated-output-check).
-
-## Hear the difference
+## Historical listening tests
 
 [**Play v2 followed by v3**](https://raw.githubusercontent.com/Pedbip/omnichord-composer/main/previews/last-train/v2-then-v3.mp3) · 23.5 seconds. The same passage starts again at **0:12**. Listen for the upper notes of the first sweep and the sustained chord that enters in the second bar.
 
@@ -170,8 +171,6 @@ The following previews use the stock v3.0 sound. **After the Last Train** is a 3
 | [v3 line out](https://raw.githubusercontent.com/Pedbip/omnichord-composer/main/previews/last-train/v3-line.mp3) | Dry mono with the new harp, recorded chords and classic drums |
 | [v3 speaker](https://raw.githubusercontent.com/Pedbip/omnichord-composer/main/previews/last-train/v3-speaker.mp3) | The same performance through the estimated cabinet response |
 | [v2 line out](https://raw.githubusercontent.com/Pedbip/omnichord-composer/main/previews/last-train/v2-line.mp3) | The previous synthesizer at the same listening level |
-
-The new engine includes **84 recorded chord buttons** covering seven qualities in all 12 keys. It synthesizes sus4 and add9 to complete the 108-button palette. The harp uses a shared clock, separate waveform tables for the two layers and a filter that changes as each note fades. The recordings identify the instrument family only. The OM-84 schematic guides parts of the signal path. See the [research, source credits, CC0 links and limits](skills/omnichord-composer/references/fidelity.md).
 
 ### Earlier listening examples
 
@@ -271,7 +270,7 @@ The [OM-84 guide](skills/omnichord-composer/references/om84.md) covers all 84 bu
 
 The skill includes the ten OM-108 voice pairs, vintage sounds, 19 studio styles plus ten OM-84 patterns, two 14-sound drum kits, four MIDI transmission presets, and a studio mode for editing. Score events control manual, automatic, and keyboard modes.
 
-The repository includes the agent instructions and musical defaults. **Matching a physical unit requires recordings of that instrument.** Measure your own notes with `--calibrate notes`, apply a saved profile with `--profile`, play isolated WAV notes with `--samples` or use a measured cabinet response with `--output speaker --ir cabinet.wav`. See the [panel guide](skills/omnichord-composer/references/panel.md) for calibration and optional MIDI output.
+The [signal path and measurements](skills/omnichord-composer/references/fidelity.md) describe the instrument models, the offline OM-84 comparisons and the remaining differences. For MIDI routing see the [panel guide](skills/omnichord-composer/references/panel.md).
 
 ## Other projects
 
@@ -295,7 +294,7 @@ If both skills are installed together, omit `--stylophone-dir`. The command expo
 ## Further reading
 
 - [Writing and editing scores](skills/omnichord-composer/references/score.md)
-- [Modes, kits, vintage profiles, MIDI, and calibration](skills/omnichord-composer/references/panel.md)
+- [Modes, kits, vintage profiles and MIDI](skills/omnichord-composer/references/panel.md)
 - [Instrument research and measurements of the synthesis](skills/omnichord-composer/references/omnichord.md)
 - [Reproducible tests](skills/omnichord-composer/scripts/verify.py) with `python setup.py --test`
 

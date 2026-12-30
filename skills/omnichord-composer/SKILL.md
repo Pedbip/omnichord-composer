@@ -1,13 +1,15 @@
 ---
 name: omnichord-composer
-description: Compose, edit and render original Suzuki Omnichord music in Python, or explain how to play and program the instrument. Use for OM-84 and OM-108 controls, tempo changes and scene sync, rhythm and bass patterns, chord buttons and memory, pedal cues, strumplate gestures, keyboard, timbres, tuning, harmonics, sample creation and calibration, MIDI routing and Stylophone or synth duets. Supports editable JSON scores and WAV, MP3 and MIDI output.
+description: Compose, edit and render original Suzuki Omnichord music in Python, or explain how to play and program the instrument. Use for OM-27, OM-36, OM-84, OM-100, OM-200M, OM-150, OM-250M, OM-300 and OM-108 controls, tempo changes and scene sync, rhythm and bass patterns, chord buttons and memory, pedal cues, strumplate gestures, keyboard, timbres, tuning, harmonics, native synthesis and sample export, MIDI routing and Stylophone or synth duets. Supports editable JSON scores and WAV, MP3 and MIDI output.
 ---
 
-# Omnichord Composer • v3.4.1
+# Omnichord Composer • v4.0.0
 
 For a playing question, identify the model and explain the relevant physical controls and their score equivalents. For a composition, choose the musical gestures and timing that serve the request. Preserve existing score choices when editing. The engine shares controls across models. Distinguish documented panel behavior, reconstructed sounds and software extensions.
 
 ## Choose a playing setup
+
+Read [the nine models](references/models.md) and run `python scripts/omni.py --models` when matching an instrument. Use `panelOnly:true` for documented panel choices, preserve the model and give the player a playable alternative for unavailable controls. For a tour use [Nine Panels](assets/nine-panels.json). Explain when a family shares an engine. Only the OM-84 has recording-based error measurements.
 
 | Intent | How to program it |
 |---|---|
@@ -25,14 +27,14 @@ For a classic cue, consider the 84 OM-84 chords, including the combined rows for
 - Read [timing and scene sync](references/timing.md) for a specific length, tempo change, edit point, meter or synchronized duet. Set a starting `bpm` (20–300, default 90), a bar's `bpm` for a step, `endBpm` for a ramp over that bar and `tempoMap` for mid-bar steps. Count bars and quarter-note beats from zero.
 - Choose one meter per score. Use `4` for common time, `3` for Waltz and `"6/8"` for native OM-84 Blues and Swing. In 6/8, two dotted-quarter pulses land at 0 and 1.5. Convert a dotted-quarter BPM to engine BPM by multiplying by 1.5.
 - For the ten OM-84 rhythms, allow two bars per native cycle. Tempo changes preserve phase. Changing styles restarts the pattern. See [Tide Clock](assets/tide-clock.json) for ramps, pedal cues and style changes.
-- Leave `rhythmTiming` at `auto` for local Omnidrums tape offsets when available and grid otherwise. Choose `grid` for strict placement or `tape` to require the archive. Tape shifts panel drum attacks only. Read [the recording checks](references/om84.md#drum-loop-comparison) for the measured limits.
+- Keep `rhythmTiming` at `native` for slight panel drum offsets. Choose `grid` for strict placement. Check [the recording comparisons](references/om84.md#drum-loop-comparison).
 - Use `omni.arrange(score)` to check the timing of actual events. Count the release in the requested duration. `seconds` sets the end of the file and can cut notes. It never stretches a performance.
 
 ## Choose the sound and workflow
 
-- **Standard render.** Use v3 with automatic local calibration. Check the log for the loaded profile, one-shots and timing. The Dehli Musikk ZIP in Downloads can supply a private harmonic profile. See [local setup and comparisons](references/fidelity.md) and [harmonic checks](references/om84.md#local-sound-and-harmonic-checks). Use `--stock` to bypass automatic private sources. Keep private recordings and profiles local.
-- **Custom samples.** Follow [the sample guide](references/samples.md). Use `--stock --bank builtin` for independent synthesis. Use `--make-bank pulse:A4` for a note, `--make-bank full` for 24 pitched layers, buttons and drums, or `--make-bank loops` for the rhythms. Save the [recipe](assets/original-bank.json) and manifest. Play the folder with `--bank path/to/bank`. Layer names and panel selectors are separate lists.
-- **Timbre and space.** Choose `line` for dry mono, `speaker` for cabinet simulation or `studio` for stereo room sound. Performance `mode` and audio `output` are independent. See [recorded notes and profiles](references/panel.md#calibrate-from-your-own-recordings), [spectrum measurements](references/spectrum.csv) and [the signal path](references/fidelity.md#what-actually-plays).
+- **Standard render.** Use native v4. Every voice, button and hit is synthesized. No sample library or automatic discovery is needed. See [the measurements and limits](references/fidelity.md).
+- **Custom sounds.** Follow [the export guide](references/samples.md). Use `--make-bank pulse:A4` for a note, `--make-bank full` for 29 pitched layers, buttons and drums, or `--make-bank loops` for rhythms. Save the [recipe](assets/original-bank.json) and manifest. To use that sound in a score, pass `--recipe`. Layer names and panel selectors are separate lists.
+- **Timbre and space.** Choose `line` for dry mono, `speaker` for cabinet simulation or `studio` for stereo room sound. Performance `mode` and audio `output` are independent. See [spectrum measurements](references/spectrum.csv) and [the signal path](references/fidelity.md#what-actually-plays).
 - **MIDI.** See [routing, clock and control changes](references/panel.md#midi). Preset 0 exports editable parts. Use `--dry-midi` for a transmission preview on a solo score. Open `--port` or `--pedal-in` only for a requested, named device. Pedal capture precedes rendering. MIDI carries note events and timing, with approximate GM sounds.
 - **Stylophone and synths.** Read [the duet guide](references/duets.md) and [Signal Lights](assets/signal-lights.json). Keep one tempo map. A synth can follow `chords`, `root`, `plate` or `bass` without a stylus track. Check the mix, two stems and combined MIDI. Use `--export-stylophone` for score exchange or `--stylophone-score` to import. Keep the tempo sidecar with variable-speed exports.
 

@@ -1,6 +1,6 @@
 # Writing a score
 
-For a self-contained score use `"sampleBank":"builtin","calibration":"stock"` and optionally add a `recipe` object from the [sample guide](samples.md). For OM-84 panel drums `rhythmTiming` accepts `auto` (default), `grid` or `tape`. Stock mode uses the grid.
+All sounds are synthesized locally. Use [model selection](models.md) for a hardware-oriented score. Add an optional `recipe` object for [sound design](samples.md).
 
 For music with the Stylophone and synth engine, see the [duet guide](duets.md). This page covers studio mode. See the [panel guide](panel.md) for automatic accompaniment, mono output, sustained contacts, vintage profiles, drums, fills, and MIDI.
 
@@ -23,13 +23,14 @@ Read [timing and scene sync](timing.md) for scene lengths, 6/8, ramps and mid-ba
 |---|---|---|
 | `stylophone` | absent | Optional partner score containing written tracks or synth followers |
 | `duetMix` | optional | Post-render balance of the Omnichord and partner buses |
-| `calibration` | `auto` | Use the local Omni-84 profile when available. `stock` skips automatic loading. `--stock` bypasses embedded profiles as well |
-| `profileDriveDb` | −6 | Input gain of the output stage on v3 mixes using measured voices, −18 to 0 dB. Zero reproduces the previous drive |
-| `engine` | `v3` | Hybrid rendering. Use `v2` for legacy synthesis |
+| `engine` | `v4` | Native synthesis. `v3` aliases the modern engine. `v2` selects legacy synthesis |
+| `model` | `om108` | The [panel and sound family](models.md), also selectable per bar |
+| `panelOnly` | false | Check primary panel choices against the selected model |
+| `rhythmTiming` | `native` | Estimated offsets for the OM-84 bank. `grid` keeps strict drum placement |
+| `recipe` | optional | Sound parameters from [the export guide](samples.md) |
 | `output` | `studio` | Stereo studio, dry mono `line` or mono `speaker`. The CLI can override this |
-| `recordedChords` | true | Use the bundled 84 buttons. False selects separate synthesized notes |
+| `buttonVoicing` | true | Combine the chord with its lower root. False plays component tones separately |
 | `imperfection` | 1 | 0–2 for modeled oscillator drift and register tolerances |
-| `sampleRange` | 3 | Maximum semitone distance to a user sample, 0–12. Zero requires an exact match |
 | `bars` | required | List of bars |
 | `bpm`, `meter` | 90, 4 | 20–300 quarter notes per minute, meter 3, 4 or `"6/8"` for OM-84 Swing and Blues |
 | `tail` | 2.4 | Extra time after the score. At constant tempo, length = bars × quarters per bar × 60 / bpm + tail |
@@ -39,7 +40,7 @@ Read [timing and scene sync](timing.md) for scene lengths, 6/8, ramps and mid-ba
 | `transpose`, `octave` | 0, 0 | −6 to +6 semitones for the plate, chords, and bass. Keyboard octave is −1, 0, or 1. To shift the entire piece, transpose the written melody as well |
 | `lufs`, `seed` | −16, 84 | Target integrated loudness with a sample peak ceiling of 0.80, and seed for timing, dynamics, and noise |
 
-For local Omnidrums samples and automatic tape timing read [the rhythm audit](om84.md#drum-loop-comparison).
+For the source of the panel drum offsets read [the rhythm audit](om84.md#drum-loop-comparison).
 
 See [variable tempo, memory cues and the ten OM-84 rhythms](om84.md). Use `bpm` in a bar for a speed change, `endBpm` for a ramp and `tempoMap` for mid-bar changes.
 
@@ -55,11 +56,11 @@ To fit N bars at constant tempo into S seconds with a T-second tail, use `bpm = 
 
 ## Where controls belong
 
-Set `meter`, `tempoMap`, tuning, `transpose`, `add9`, `memory`, `memoryRepeat`, `skipTo`, `rhythmTiming`, calibration, sample source, `vibrato`, MIDI routing, `output` and mix settings at the score root. Set `bpm` at the root or on a bar. Only tempo changes carry forward as a new tempo. `endBpm` belongs inside a bar.
+Set `meter`, `tempoMap`, tuning, `transpose`, `add9`, `memory`, `memoryRepeat`, `skipTo`, `rhythmTiming`, `recipe`, MIDI routing, `output` and mix settings at the score root. Set `bpm` at the root or on a bar. Only tempo changes carry forward as a new tempo. `endBpm` belongs inside a bar.
 
 Write `chord`, `press`, `chordLength`, `pedal`, `instantOff`, `sweeps`, `melody`, `bass`, `hits` and `fill` inside bars. Use `hold` for chord retention between bars. A rhythmic rest, a blank chord and an instant stop have [different effects](panel.md#performance-controls).
 
-The settings below accept both global values and per-bar overrides, as do `model`, `mode`, `hold`, `sync`, `kit`, `rhythmBank`, `bassLevel`, `level` and `octave`. Each bar inherits the root settings again. These defaults describe the OM-108 in studio mode.
+The settings below accept both global values and per-bar overrides, as do [`chordPlus` and the paired keyboard selectors](models.md), `vibrato` (cents or true for 12), `model`, `mode`, `hold`, `sync`, `kit`, `rhythmBank`, `bassLevel`, `level` and `octave`. Each bar inherits the root settings again. These defaults describe the OM-108 in studio mode.
 
 | Field | Default | Choices |
 |---|---|---|
