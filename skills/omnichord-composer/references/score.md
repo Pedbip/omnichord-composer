@@ -19,6 +19,11 @@ All musical times are in quarter-note beats, counting from zero in each bar. Onl
 
 | Field | Default | Purpose |
 |---|---|---|
+| `engine` | `v3` | Hybrid rendering. Use `v2` for legacy synthesis |
+| `output` | `studio` | Stereo studio, dry mono `line` or mono `speaker`. The CLI can override this |
+| `recordedChords` | true | Use the bundled 84 buttons. False selects separate synthesized notes |
+| `imperfection` | 1 | 0–2 for modeled oscillator drift and register tolerances |
+| `sampleRange` | 3 | Maximum semitone distance to a user sample, 0–12. Zero requires an exact match |
 | `bars` | required | List of bars |
 | `bpm`, `meter` | 90, 4 | 20–300 BPM, 3 or 4 beats per bar |
 | `tail` | 2.4 | Extra time after the score. Length = bars × meter × 60 / bpm + tail |

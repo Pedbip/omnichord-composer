@@ -12,10 +12,12 @@ For sound, chord, or composition requests in this repository, read [the skill](s
 
 ## Choosing the sound
 
-- For a classic sound, try `omni1` with `sub` at 0.30, a short sweep, two taps, and a rest. Set `output` to `line` for dry mono. Write explicit `sweeps` in manual and auto modes.
+- Read the [v3 sound guide](skills/omnichord-composer/references/fidelity.md) for reference matching and sample provenance. For a classic sound, try `omni1` with `sub` at 0.30, a short sweep, two taps, and a rest. Set `output` to `line` for dry mono. Write explicit `sweeps` in manual and auto modes.
 - For nostalgia, try `omni2` with soft strings. For suspense, start sparsely and save a reverse sweep for the dramatic turn.
 - Calculate the tempo before filling the bars. Eight bars of four beats in 30 seconds with a two-second tail require 68.5714 BPM. Use `seconds` to set the final length. It does not stretch the notes.
 - Treat synthesis as an approximation. For user-provided isolated notes, see calibration in the panel guide. Only describe measurements of physical units when supported by recordings.
 - Use `--dry-midi` to inspect transmission without contacting a device. Reserve `--port` for an explicitly requested destination.
+
+For level-matched comparisons, run the project interpreter on `skills/omnichord-composer/scripts/compare.py --score output/scene.json --out output/comparison`. Use a new destination. Keep the generated MIDI check enabled.
 
 Run `python setup.py --test` after engine changes. It checks the chords, strumplate, tuning, drums, modes, and MIDI routing and generates a short cue in `output/test/`.

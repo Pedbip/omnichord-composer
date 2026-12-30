@@ -1,4 +1,4 @@
-"""Original electronic chord harp for offline scoring. All sounds are procedural."""
+"""Original electronic chord harp for offline scoring. Hybrid v3 and legacy v2 engines."""
 
 import argparse
 import csv
@@ -8,9 +8,11 @@ import re
 from itertools import pairwise
 from pathlib import Path
 
+import analog
 import numpy as np
 import pyloudnorm as pyln
 import soundfile as sf
+from calibrate import interpolate, scan
 from miditx import live_messages, save_midi, transmit
 from rhythm import BEATS, COMP, DRUMS, drum, drums
 from scipy import signal
@@ -45,19 +47,38 @@ VOICES = {
 }
 # Additive approximations. attack s, decay time constant s, partials (ratio, weight).
 BANK = {
-    "harp": (0.004, 0.67, [(1, 1), (2, 0.46), (3, 0.27), (4, 0.09), (5, 0.11), (6, 0.04)]),
-    "celeste": (0.003, 0.84, [(1, 1), (2.003, 0.14), (3.99, 0.29), (5.46, 0.17), (9.1, 0.07)]),
+    "harp": (
+        0.004,
+        0.67,
+        [(1, 1), (2, 0.46), (3, 0.27), (4, 0.09), (5, 0.11), (6, 0.04)],
+    ),
+    "celeste": (
+        0.003,
+        0.84,
+        [(1, 1), (2.003, 0.14), (3.99, 0.29), (5.46, 0.17), (9.1, 0.07)],
+    ),
     "piano": (
         0.005,
         0.76,
-        [(1, 1), (2.001, 0.65), (3.004, 0.27), (4.01, 0.23), (5.02, 0.14), (7.05, 0.06)],
+        [
+            (1, 1),
+            (2.001, 0.65),
+            (3.004, 0.27),
+            (4.01, 0.23),
+            (5.02, 0.14),
+            (7.05, 0.06),
+        ],
     ),
     "guitar": (
         0.003,
         0.47,
         [(1, 1), (2, 0.58), (3, 0.16), (4, 0.28), (5, 0.15), (6, 0.13), (8, 0.05)],
     ),
-    "organ": (0.012, 0, [(1, 0.96), (1.5, 0.31), (2, 0.71), (3, 0.26), (4, 0.22), (6, 0.09)]),
+    "organ": (
+        0.012,
+        0,
+        [(1, 0.96), (1.5, 0.31), (2, 0.71), (3, 0.26), (4, 0.22), (6, 0.09)],
+    ),
     "vibes": (0.004, 1.06, [(1, 1), (3.997, 0.27), (10.02, 0.11)]),
     "banjo": (
         0.002,
@@ -66,7 +87,11 @@ BANK = {
     ),
     "chord": (0.053, 0, [(1, 0.9), (2, 0.24), (3, 0.20), (4, 0.06), (5, 0.055)]),
     "bass": (0.009, 0.66, [(1, 1), (2, 0.49), (3, 0.24), (4, 0.08), (5, 0.09)]),
-    "strings": (0.085, 0, [(1, 1), (2, 0.55), (3, 0.30), (4, 0.21), (5, 0.14), (6, 0.07)]),
+    "strings": (
+        0.085,
+        0,
+        [(1, 1), (2, 0.55), (3, 0.30), (4, 0.21), (5, 0.14), (6, 0.07)],
+    ),
     "octaves": (0.075, 0, [(1, 1), (2, 0.85), (3, 0.25), (4, 0.38), (6, 0.13)]),
     "pad": (0.12, 0, [(1, 1), (2, 0.19), (3, 0.12), (5, 0.04)]),
 }
@@ -88,7 +113,15 @@ BANK.update(
         "harp27": (
             0.003,
             0.54,
-            [(1, 1), (2, 0.42), (3, 0.21), (4, 0.12), (5, 0.069), (7, 0.061), (9, 0.03)],
+            [
+                (1, 1),
+                (2, 0.42),
+                (3, 0.21),
+                (4, 0.12),
+                (5, 0.069),
+                (7, 0.061),
+                (9, 0.03),
+            ],
         ),
         "marimba": (0.002, 0.37, [(1, 1), (4, 0.29), (9.93, 0.17), (17.5, 0.075)]),
         "steeldrum": (
@@ -101,12 +134,27 @@ BANK.update(
         "jazzorgan": (
             0.006,
             0,
-            [(0.5, 0.38), (1, 0.89), (1.5, 0.59), (2, 0.81), (3, 0.32), (4, 0.21), (6, 0.19)],
+            [
+                (0.5, 0.38),
+                (1, 0.89),
+                (1.5, 0.59),
+                (2, 0.81),
+                (3, 0.32),
+                (4, 0.21),
+                (6, 0.19),
+            ],
         ),
         "chimes": (
             0.002,
             1.1,
-            [(1, 0.8), (1.49, 0.39), (2.017, 0.64), (2.68, 0.35), (4.08, 0.21), (5.44, 0.25)],
+            [
+                (1, 0.8),
+                (1.49, 0.39),
+                (2.017, 0.64),
+                (2.68, 0.35),
+                (4.08, 0.21),
+                (5.44, 0.25),
+            ],
         ),
         "synth": (0.014, 0, [(k, (-1) ** (k - 1) / k) for k in range(1, 15)]),
     }
@@ -189,10 +237,12 @@ def tables(dest):
                     )
 
 
-def tone(name, n, gate, sus, a4, offset, profile=None, vibrato=0):
+def tone(name, n, gate, sus, a4, offset, profile=None, vibrato=0, modern=False):
     """Band-limited additive voices, a shared tremolo phase and separate key releases."""
     choices = (profile or {}).get(name, [])
     measured = min(choices, key=lambda q: abs(q["note"] - n)) if choices else {}
+    if modern and choices:
+        measured = interpolate(choices, n)
     f = freq(n, a4)
     release = {"bass": 0.073, "chord": 0.12, "organ": 0.063, "steady": 0.05}.get(name, 0.17 * sus)
     length = gate + min(4.5, release * 7.5)
@@ -230,11 +280,24 @@ def tone(name, n, gate, sus, a4, offset, profile=None, vibrato=0):
     for ratio, level in partials:
         if f * ratio > SR * 0.45:
             continue
-        partial = np.sin(x * ratio)
+        if modern and measured and "phases" in measured:
+            partial = np.cos(x * ratio + measured["phases"][ratio - 1])
+            level = level + (measured["attackWeights"][ratio - 1] - level) * np.exp(-t / 0.095)
+        else:
+            partial = np.sin(x * ratio)
         if (
             not measured
             and name
-            in ("organ", "chord", "strings", "octaves", "pad", "piano", "synth", "jazzorgan")
+            in (
+                "organ",
+                "chord",
+                "strings",
+                "octaves",
+                "pad",
+                "piano",
+                "synth",
+                "jazzorgan",
+            )
             and ratio <= 3
         ):
             partial = (
@@ -248,7 +311,7 @@ def tone(name, n, gate, sus, a4, offset, profile=None, vibrato=0):
     env = (1 - np.exp(-t / attack)) * np.exp(-np.maximum(t - gate, 0) / release)
     if decay:
         env *= np.exp(-t / decay)
-    if name in ("trem", "vibes"):
+    if name in ("trem", "vibes") or (modern and measured.get("depth")):
         depth = measured.get("depth", 0.43 if name == "trem" else 0.19)
         env *= (
             1
@@ -264,6 +327,8 @@ class Performance(list):
     def __init__(self):
         super().__init__()
         self.stops = []
+        self.positions = {}
+        self.buttons = {}
         self.transport = []
         self.raw = []
         self.cc = []
@@ -438,17 +503,41 @@ def arrange(s):
                     length = (
                         gesture[5] if len(gesture) == 6 else min(0.95, max(0.29, end - when + 0.05))
                     )
-                    add("main", when, row[k], length, vel * cfg.get("main", 1), main, pan, sus)
+                    ev.positions[when * beat, row[k]] = k
+                    add(
+                        "main",
+                        when,
+                        row[k],
+                        length,
+                        vel * cfg.get("main", 1),
+                        main,
+                        pan,
+                        sus,
+                    )
                     add("sub", when, row[k], length, vel * amount, sub, -pan + 0.10, sus)
             base = 33 + (row[0] - 33) % 12
 
-            def comp(t, d, onset=onset, until=until, row=row, pad=pad, accent=accent):
+            def comp(t, d, onset=onset, until=until, row=row, pad=pad, accent=accent, held=held):
                 if onset <= t < until:
+                    root, suffix = pitch(held)
+                    quality = {"M7": "maj7", "maj": ""}.get(suffix, suffix)
+                    ev.buttons[t * beat] = f"{(root + tr) % 12}:{quality}"
                     for j, n in enumerate(row[:3]):
-                        add("chord", t, n, min(d, until - t), pad * accent, "chord", (j - 1) * 0.30)
+                        add(
+                            "chord",
+                            t,
+                            n,
+                            min(d, until - t),
+                            pad * accent,
+                            "chord",
+                            (j - 1) * 0.30,
+                        )
 
             if mode != "auto" or launch is None:
-                comp(onset, until - onset if mode != "studio" else max(0.01, until - onset - 0.12))
+                comp(
+                    onset,
+                    until - onset if mode != "studio" else max(0.01, until - onset - 0.12),
+                )
             for at, n, dur, v in b.get("bass", [[0, 0, 1.7, 0.67]] if mode == "studio" else []):
                 if onset <= start + at < until:
                     add(
@@ -521,7 +610,16 @@ def arrange(s):
             add("key", t, note, finish - t, v, primary, 0.11, sus)
             n2 = note + 12 * (key in ("omni1", "omni2"))
             if n2 <= 127:
-                add("keySub", t, n2, finish - t, v * cfg.get("keySub", 0.13), extra, -0.13, sus)
+                add(
+                    "keySub",
+                    t,
+                    n2,
+                    finish - t,
+                    v * cfg.get("keySub", 0.13),
+                    extra,
+                    -0.13,
+                    sus,
+                )
     total = len(s["bars"]) * meter * beat
     duration = s.get("seconds", total + s.get("tail", 2.4))
     if launch is not None:
@@ -596,15 +694,57 @@ def render(s, dest, mp3=False):
     profile = s.get("profile", {})
     library = s.get("samples", {})
     x = np.zeros((round(dur * SR), 2))
-    if s.get("output", "studio") not in ("line", "studio"):
-        raise ValueError("output must be line or studio")
-    direct = s.get("output", "studio") == "line"
+    engine = s.get("engine", "v3")
+    if engine not in ("v2", "v3"):
+        raise ValueError("engine must be v2 or v3")
+    modern = engine == "v3"
+    output = s.get("output", "studio")
+    if output not in ("line", "studio", "speaker") or (not modern and output == "speaker"):
+        raise ValueError("Use line, studio or (v3 only) speaker")
+    direct = output != "studio"
+    if s.get("ir") is not None and output != "speaker":
+        raise ValueError("--ir requires speaker output")
+    amount = s.get("imperfection", 1)
+    radius = s.get("sampleRange", 3)
+    if not 0 <= amount <= 2 or type(radius) != int or not 0 <= radius <= 12:
+        raise ValueError("Use imperfection 0..2 and integer sampleRange 0..12")
+    buttons = (
+        modern
+        and s.get("recordedChords", True)
+        and not (profile.get("chord") or any(voice == "chord" for voice, _ in library))
+    )
+    played = set()
     # Instant OFF and closed hi-hat choke must also silence long releases.
     hats = sorted(at for part, at, n, *_ in ev if part == "drums" and n == 42)
     for part, at, n, gate, v, name, pan, sus in ev:
         idx = round(at * SR)
+        vib = s.get("vibrato", 0) if part in ("main", "sub", "key", "keySub") else 0
+        source = analog.zone(library, name, n, radius) if modern and library else None
+        key = ev.buttons.get(at)
         if part == "drums":
-            y = drum(n, rng, name)
+            if modern and name == "om84" and n in analog.KIT:
+                y = analog.percussion(n).copy()
+            else:
+                y = drum(n, rng, name)
+        elif source is not None:
+            y = analog.sampled(library[name, source], n - source, a4, gate, sus, vib, at)
+        elif part == "chord" and buttons and key in analog.BUTTONS:
+            if at in played:
+                continue
+            played.add(at)
+            pan = 0
+            y = analog.recorded(key, gate, a4)
+        elif modern and name in analog.VOICES and not profile.get(name):
+            y = analog.oscillator(
+                name,
+                freq(n, a4),
+                gate,
+                sus,
+                at,
+                ev.positions.get((at, n), 0),
+                amount,
+                vib,
+            )
         elif (name, n) in library:
             data = library[(name, n)]
             # Exact-pitch, single-note samples only. Preserve transients and the natural decay.
@@ -624,7 +764,8 @@ def render(s, dest, mp3=False):
                 a4,
                 at,
                 profile,
-                s.get("vibrato", 0) if part in ("main", "key", "sub", "keySub") else 0,
+                vib,
+                modern,
             )
         cuts = ev.stops
         if part == "drums" and n == 46:
@@ -643,9 +784,14 @@ def render(s, dest, mp3=False):
     if not direct:
         x = room(x, rng, s.get("room", 0.22))
     x = signal.sosfilt(signal.butter(2, 27, "highpass", fs=SR, output="sos"), x, axis=0)
+    if modern:
+        if direct:
+            x = x[:, :1]
+        x = analog.output_stage(x, output == "speaker", s.get("ir"))
     end = min(len(x) // 2, max(240, round(SR * s.get("fade", 0.67))))
     x[-end:] *= np.cos(np.linspace(0, np.pi / 2, end))[:, None] ** 2
-    x = np.tanh(1.42 * x)
+    if not modern:
+        x = np.tanh(1.42 * x)
     meter = pyln.Meter(SR)
     lu = meter.integrated_loudness(x)
     if not np.isfinite(lu):
@@ -655,6 +801,9 @@ def render(s, dest, mp3=False):
     dest.parent.mkdir(parents=True, exist_ok=True)
     if direct:
         x = x[:, 0]
+    if direct and not modern:
+        # Preserve the legacy waveform, report the loudness of the actual mono file.
+        lu -= 10 * math.log10(2)
     save_midi(str(dest) + ".mid", ev, s, dur)
     sf.write(str(dest) + ".wav", x, SR, subtype="PCM_24")
     if mp3:
@@ -678,7 +827,11 @@ def audition():
                 "chord": "G",
                 "voice": v,
                 "bass": [],
-                "sweeps": [[0, 0, 5, 0.74, 0.84], [1.52, 6, 4, 0.32, 0.72], [2.25, 3, 3, 0, 0.8]],
+                "sweeps": [
+                    [0, 0, 5, 0.74, 0.84],
+                    [1.52, 6, 4, 0.32, 0.72],
+                    [2.25, 3, 3, 0, 0.8],
+                ],
             }
             for v in VOICES
         ],
@@ -694,7 +847,16 @@ if __name__ == "__main__":
     p.add_argument("--out", required=True, type=Path)
     p.add_argument("--mp3", action="store_true")
     p.add_argument("--port", help="Transmit only to this exact MIDI output name")
-    p.add_argument("--profile", type=Path)
+    p.add_argument("--engine", choices=["v2", "v3"])
+    p.add_argument("--output", choices=["line", "studio", "speaker"])
+    p.add_argument("--ir", type=Path, help="Mono cabinet impulse response for speaker output")
+    profiles = p.add_mutually_exclusive_group()
+    profiles.add_argument("--profile", type=Path)
+    profiles.add_argument(
+        "--calibrate",
+        type=Path,
+        help="Measure a directory of isolated notes for this render",
+    )
     p.add_argument("--samples", type=Path, help="Folder of isolated WAV notes, e.g. pulse_69.wav")
     p.add_argument("--dry-midi", action="store_true")
     a = p.parse_args()
@@ -702,6 +864,14 @@ if __name__ == "__main__":
         tables(a.out)
     else:
         score = audition() if a.demo else json.loads(a.score.read_text(encoding="utf-8-sig"))
+        if a.engine:
+            score["engine"] = a.engine
+        if a.output:
+            score["output"] = a.output
+        if a.ir:
+            score["ir"] = analog.read_ir(a.ir)
+        if a.calibrate:
+            score["profile"] = scan(a.calibrate, score.get("a4", 440))
         if a.profile:
             score["profile"] = json.loads(a.profile.read_text(encoding="utf-8-sig"))
         if a.samples:

@@ -1,4 +1,4 @@
-# Panel controls, MIDI output, and calibration • version 2
+# Panel controls, MIDI output, and calibration • version 3.0
 
 Program the panel by bar and by event in the JSON score. The skill renders the performance and can transmit a prepared sequence. Live gesture input would require a separate interface. See the [score reference](score.md) for notes and intensity, and the [panel](../assets/panel.json) and [drum kit](../assets/drum-kits.json) examples for complete scores.
 
@@ -7,7 +7,7 @@ Program the panel by bar and by event in the JSON score. The skill renders the p
 | Field | Behavior |
 |---|---|
 | `mode` | Default `studio` layers strumplate and keyboard. `manual` sustains chords. `auto` generates bass and chord accents from the rhythm. `keyboard` assigns the panel to melody and drums |
-| `output` | Global `studio` adds stereo room sound. `line` produces dry mono, closer to the instrument’s line output |
+| `output` | Global `studio` adds stereo room sound. `line` produces dry mono, and `speaker` applies a small cabinet simulation in mono |
 | `hold` | Defaults to true. In manual and auto, omit the next chord to retain the current one. Use `"chord":"-"` to clear it. When false, `chordLength` gives the key hold time in beats and defaults to 1 |
 | `press` | Local beat of the new chord. Default zero. When delaying the chord, keep earlier beats clear of sweeps. Each bar accepts one chord change |
 | `sync` | False starts the beat immediately, even without a chord. True waits for a chord attack and carries the groove into the next bar. Disabled in keyboard mode |
@@ -60,8 +60,10 @@ python scripts/calibrate.py notes --a4 440 --out profile.json
 python scripts/omni.py --score assets/panel.json --profile profile.json --out output/check --mp3
 ```
 
-The calibrator estimates the fundamental, harmonic amplitudes, attack, and decay. It also estimates rate and depth when it detects stable modulation in trem or vibes. The synthesizer uses the nearest reference note per voice and preserves the requested equal-tempered pitch. This works best for pulses and other harmonic sounds. Keep the original voice for inharmonic sounds if the match gets worse. This method leaves drums, release curves, and speaker filtering unchanged.
+In v3, `--calibrate notes` performs the same analysis in memory. The calibrator estimates fundamental frequency, attack, decay, harmonic amplitudes during the attack and body, relative phase, and modulation when detectable. Rendering interpolates adjacent profiles by semitone. It blends harmonic levels on a logarithmic scale and follows the shorter arc for phase. The requested tuning stays in effect. Outside the measured range it uses the closest endpoint. Legacy profiles with a single set of amplitudes remain supported. This method works best with harmonic voices. Decay estimates depend on how long the note was held.
 
 ## Play recorded notes directly
 
-With `--samples notes`, an exact voice and pitch match replaces synthesis with your own WAV. This preserves attacks and metallic partials. Use the same naming convention as the calibrator. Record one note per file, starting at the attack and lasting long enough for the passage. The program selects the channel with the greatest variation, converts to 48 kHz, and applies a release. Use A4 at 440 Hz and leave software vibrato at zero. Missing notes fall back to the supplied profile or internal synthesis. No factory recordings are included.
+Use `--samples notes` with dry A440 WAV files named as above. Trim leading silence and capture the full decay. Playback selects the strongest channel and converts to 48 kHz. Each note uses the closest sample within `sampleRange` semitones, default 3. The lower note wins ties. Tuning and vibrato apply during playback. Samples end at the recorded duration or the gate plus release, whichever comes first. Remaining notes use the supplied profile or internal synthesis. For v2, only exact sample matches at A440 with vibrato off are supported.
+
+See [sound sources and signal path](fidelity.md) for button recordings, cabinet responses and level-matched comparisons.

@@ -1,4 +1,4 @@
-# Omnichord Composer
+# Omnichord Composer 3.0
 
 **An AI agent skill for composing original soundtracks inspired by the Suzuki Omnichord.** Describe a scene to Codex, Claude Code, or another agent that reads project instructions. The agent writes the notes, chords, and strumplate gestures into an editable JSON score. A local Python synthesizer renders it to WAV, MP3, and MIDI.
 
@@ -6,7 +6,23 @@
 
 The synthesizer runs on your CPU and works offline after installation. It needs no API key. Your AI agent may have its own connection or subscription requirements.
 
-## Listen first
+## Hear the difference
+
+[**Play v2 followed by v3**](https://raw.githubusercontent.com/Pedbip/omnichord-composer/main/previews/last-train/v2-then-v3.mp3) · 23.5 seconds. The same passage starts again at **0:12**. Listen for the upper notes of the first sweep and the sustained chord that enters in the second bar.
+
+**After the Last Train** is a 30-second original cue at 84 BPM. All three renders use identical MIDI and matched loudness. [Editable score](skills/omnichord-composer/assets/last-train.json) · [MIDI](previews/last-train/last-train.mid)
+
+| Full recording | Sound |
+|---|---|
+| [v3 line out](https://raw.githubusercontent.com/Pedbip/omnichord-composer/main/previews/last-train/v3-line.mp3) | Dry mono with the new harp, recorded chords and classic drums |
+| [v3 speaker](https://raw.githubusercontent.com/Pedbip/omnichord-composer/main/previews/last-train/v3-speaker.mp3) | The same performance through the estimated cabinet response |
+| [v2 line out](https://raw.githubusercontent.com/Pedbip/omnichord-composer/main/previews/last-train/v2-line.mp3) | The previous synthesizer at the same listening level |
+
+The new engine includes **84 recorded chord buttons** covering seven qualities in all 12 keys. It synthesizes sus4 and add9 to complete the 108-button palette. The harp uses a shared clock, separate waveform tables for the two layers and a filter that changes as each note fades. The recordings identify the instrument family only. The OM-84 schematic guides parts of the signal path. See the [research, source credits, CC0 links and limits](skills/omnichord-composer/references/fidelity.md).
+
+### Earlier listening examples
+
+These five previews demonstrate v2. Add `--engine v2` to reproduce the earlier synthesis.
 
 | MP3 preview | Length | What to listen for |
 |---|---:|---|
@@ -63,7 +79,7 @@ python setup.py --agent both --test
 The installer creates an isolated Python environment, installs dependencies, tests the engine, and registers the skill **in this project** for Codex and Claude Code. Listen to `output/test/panel.mp3`, then open the folder in your agent or start a new session there.
 
 - For one client, replace `both` with `codex` or `claude`.
-- To register the skill across your projects, run `python setup.py --agent both --user`. The installer preserves existing copies that differ from the source.
+- To register the skill across your projects, run `python setup.py --agent both --user`. The installer upgrades unmodified v2 copies and leaves custom copies untouched.
 - To use the synthesizer alone, run `python setup.py`. [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md), and [SKILL.md](skills/omnichord-composer/SKILL.md) provide instructions for agents working in this repository.
 
 Try this prompt.
@@ -73,6 +89,17 @@ Try this prompt.
 For a revision, try “Keep the melody, remove the drums from the first two bars, and let the last note ring longer.” The agent edits the score so you can change one passage and keep the rest of the composition.
 
 ## Render from the terminal
+
+After setup, recreate the new cue or change the output from line to speaker.
+
+```sh
+python compose.py --score skills/omnichord-composer/assets/last-train.json --out output/train --mp3
+python compose.py --score skills/omnichord-composer/assets/last-train.json --output speaker --out output/speaker --mp3
+```
+
+Use `--engine v2` for the previous engine. To generate all three level-matched takes and the short A/B file together, follow the [comparison instructions](skills/omnichord-composer/references/fidelity.md#choose-a-reference).
+
+To render the earlier studio examples with the new engine, use these commands.
 
 ```sh
 python compose.py --score skills/omnichord-composer/assets/fireflies-on-the-porch.json --out output/fireflies --mp3
@@ -103,9 +130,9 @@ Each entry in `sweeps` describes a finger movement. In `[0, 0, 5, 0.5, 0.75]`, t
 
 ## What the emulation covers
 
-The skill includes the ten OM-108 voice pairs, vintage sounds, 19 rhythmic styles, two 14-sound drum kits, four MIDI transmission presets, and a studio mode for editing. Score events control manual, automatic, and keyboard modes. The engine synthesizes the sounds and uses original rhythm arrangements.
+The skill includes the ten OM-108 voice pairs, vintage sounds, 19 rhythmic styles, two 14-sound drum kits, four MIDI transmission presets, and a studio mode for editing. Score events control manual, automatic, and keyboard modes. The hybrid engine plays original rhythm arrangements.
 
-The repository includes the agent instructions and musical defaults. **Matching a physical unit requires recordings of that instrument.** The demos use synthesis without factory samples. Measure your own notes with `calibrate.py`, apply a profile with `--profile`, or play isolated WAV notes with `--samples`. See the [panel guide](skills/omnichord-composer/references/panel.md) for calibration and optional MIDI output.
+The repository includes the agent instructions and musical defaults. **Matching a physical unit requires recordings of that instrument.** Measure your own notes with `--calibrate notes`, apply a saved profile with `--profile`, play isolated WAV notes with `--samples` or use a measured cabinet response with `--output speaker --ir cabinet.wav`. See the [panel guide](skills/omnichord-composer/references/panel.md) for calibration and optional MIDI output.
 
 ## Further reading
 

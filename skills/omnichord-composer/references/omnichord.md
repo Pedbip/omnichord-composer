@@ -19,7 +19,7 @@ Page 49 of the manual groups notes **from F♯ through F**. The model starts wit
 
 ## 2. Ten voice pairs
 
-The pairings follow [Suzuki’s voice table](https://www.suzuki-music.co.jp/manual/om-108_en/OM-108_En/Appendix_En/Appendix_En-36.htm). The physical Omni 1 and 2 settings share an analog pulse generator. Other main voices use digital PCM samples. The Python engine synthesizes each layer. The times below refer to the **Ten Voices** demo, which repeats a gesture in G major.
+The pairings follow [Suzuki’s voice table](https://www.suzuki-music.co.jp/manual/om-108_en/OM-108_En/Appendix_En/Appendix_En-36.htm). The physical Omni 1 and 2 settings share an analog pulse generator. Other main voices use digital PCM samples. The [v3 engine](fidelity.md) combines synthesis with recorded chord buttons. The times below refer to the **Ten Voices** demo, which repeats a gesture in G major.
 
 | Start | Setting and code | Main layer | Secondary layer | Playing idea |
 |---|---|---|---|---|
@@ -61,11 +61,11 @@ Each sweep spans four octaves between its endpoints. Across all roots the calcul
 
 At A4 the pitch can stay at 440 Hz while the energy near 880, 1,320, and 1,760 Hz changes. Attack noise, decay, and modulation also shape the sound. Tremolo changes amplitude. Vibrato changes pitch. Struck metal can produce partials that fall between integer multiples of the fundamental.
 
-**Measurements of this synthesizer.** The table summarizes the first 160 ms of A4 with only the main voice active. Each pair gives frequency in Hz and level in dB relative to the strongest peak in that window. A higher centroid means more weight at high frequencies.
+**Measurements of the v3 voice generators.** The table summarizes the first 160 ms of A4 with only the main voice active. Each pair gives frequency in Hz and level in dB relative to the strongest peak in that window. A higher centroid means more weight at high frequencies.
 
 | Voice | Three prominent peaks in Hz (dB) | Centroid in Hz |
 |---|---|---|
-| Omni 1 and 2 | 440 (0), 880 (−4.8), 2,200 (−15.3) | 1,183 |
+| Omni 1 and 2 | 440.25 (0), 880.25 (−10.5), 1,320.5 (−11.0) | 1,103 |
 | Harp | 440 (0), 880 (−7.5), 1,320 (−12.9) | 812 |
 | Celesta | 440 (0), 1,755 (−13.0), 881 (−17.9) | 918 |
 | Piano | 440 (0), 881 (−6.0), 1,322 (−12.4) | 910 |
@@ -77,7 +77,7 @@ At A4 the pitch can stay at 440 Hz while the energy near 880, 1,320, and 1,760 H
 
 **Reproducing the measurements.** From the skill folder, run `python scripts/spectrum.py references` to generate [spectrum.csv](spectrum.csv) for both layers of every selector. The test holds a note for 1 s at 48 kHz with sustain 1.15 and no room or output processing. It uses Hann windows at 0–160 and 180–940 ms, with zero padding to 192,000 FFT points. The frequency grid has 0.25 Hz spacing. Actual resolving power depends on window length. The centroid uses magnitude weights. Each window retains up to eight peaks above −55 dB, separated by at least 12 Hz.
 
-**Synthesis choices.** The pulse uses up to 17 harmonics, a 29.5% duty cycle, gentle filtering near 2.5 kHz, a 4 ms exponential attack, and a decay constant of 0.48 s times sustain. Tremolo runs at 5.65 Hz and vibraphone modulation at 4.9 Hz. The FM voice uses a carrier at f and a modulator at 2f with a falling index. Celesta mixes ratios of 1, 2.003, 3.99, 5.46, and 9.1. The additive engine omits partials above 21.6 kHz. These are software settings. The [service archive](https://www.omnichord-heaven.com/service/schematics.html) includes the [OM-84 schematic](https://www.omnichord-heaven.com/service/OM-84_schematics.pdf), but it does not establish these values as factory measurements.
+**Synthesis choices.** The v3 pulse uses band-limited tables with up to 49 harmonics, a nominal 3.6 ms attack and a decay constant of 0.51 s times sustain. The spectrum test uses contact 3 with default drift. The v2 pulse used a 29.5% duty cycle and up to 17 harmonics. Tremolo runs at 5.65 Hz and vibraphone modulation at 4.9 Hz. The FM voice uses a carrier at f and a modulator at 2f with a falling index. Celesta mixes ratios of 1, 2.003, 3.99, 5.46, and 9.1. The additive engine omits partials above 21.6 kHz. These are software settings. The [service archive](https://www.omnichord-heaven.com/service/schematics.html) includes the [OM-84 schematic](https://www.omnichord-heaven.com/service/OM-84_schematics.pdf), but it does not establish these values as factory measurements.
 
 ## 4. Buttons and 108 chords
 

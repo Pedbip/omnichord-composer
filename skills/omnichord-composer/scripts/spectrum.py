@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from omni import SR, VOICES, tone
+from omni import SR, VOICES, analog, tone
 from scipy.signal import find_peaks
 
 
@@ -18,7 +18,10 @@ def analyze(dest):
         )
         for preset, pair in VOICES.items():
             for layer, name in zip(("main", "sub"), pair):
-                y = tone(name, 69, 1, 1.15, 440, 0)
+                if name in analog.VOICES:
+                    y = analog.oscillator(name, 440, 1, 1.15, 0, 3, 1, 0)
+                else:
+                    y = tone(name, 69, 1, 1.15, 440, 0)
                 for lo, hi in [(0, 160), (180, 940)]:
                     z = y[lo * 48 : hi * 48]
                     spec = np.abs(np.fft.rfft(z * np.hanning(len(z)), n=SR * 4))

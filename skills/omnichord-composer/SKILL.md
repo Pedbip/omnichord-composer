@@ -1,9 +1,11 @@
 ---
 name: omnichord-composer
-description: Compose, edit, and render original Suzuki Omnichord-inspired soundtracks in local Python. Use for electronic chord harp and strumplate arrangements, Omni 1 and 2, voice demos, OM-108 note and tuning questions, and JSON, WAV, MIDI, or MP3 exports.
+description: Compose, edit, and render original Suzuki Omnichord-inspired soundtracks in local Python. Use for electronic chord harp and strumplate arrangements, hybrid sample playback, timbre calibration, Omni 1 and 2, voice demos, OM-108 note and tuning questions, and JSON, WAV, MIDI, or MP3 exports.
 ---
 
-# Omnichord Composer • v2
+# Omnichord Composer • v3.0
+
+Start with the bundled v3 engine. Read the [sound and calibration guide](references/fidelity.md) when matching hardware, comparing engines or working with recordings. For a vintage two-layer cue, use `"model":"om84","mode":"manual","output":"line"` and explicit sweeps. Choose `speaker` for a small cabinet sound or `studio` for stereo. See [After the Last Train](assets/last-train.json) for a complete example. The 84 recorded chord buttons come from an unspecified model. Harp oscillators and cabinet filtering are approximations. Avoid claims of a verified hardware match.
 
 For panel modes, kits, vintage sounds, MIDI transmission, and isolated note measurements, see [Panel and calibration](references/panel.md). For a hardware-like sound, use line output and a panel mode. Physical calibration requires recorded notes.
 
@@ -20,6 +22,7 @@ python "<skill>/scripts/omni.py" --score scene.json --out audio/scene --mp3
 python "<skill>/scripts/omni.py" --demo --out audio/voices --mp3
 python "<skill>/scripts/omni.py" --tables --out tables
 python "<skill>/scripts/verify.py" audit
+python "<skill>/scripts/compare.py" --score scene.json --out audio/comparison
 ```
 
 Check duration, channels, peaks, and the final release. Listen to the densest passage and the ending when playback is available. Deliver audio, MIDI for editing, and the JSON score when useful. MIDI uses approximate GM programs and does not embed the synthesized audio.

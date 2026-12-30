@@ -3,3 +3,5 @@
 *.mid binary
 *.wav binary
 *.html -diff
+*.flac binary
+*.raw binary

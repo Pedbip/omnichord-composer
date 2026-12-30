@@ -1,6 +1,7 @@
 """Run python scripts/verify.py OUTPUT_DIRECTORY."""
 
 import csv
+import itertools
 import json
 import math
 import sys
@@ -88,7 +89,12 @@ with (out / "verified-chords.csv").open("w", encoding="utf-8-sig", newline="") a
             names.append(name)
             score = {
                 "bpm": 120,
-                "bars": [{"chord": name, "sweeps": [[0, 0, 12, 1.6, 0.8], [2, 12, 0, 1.6, 0.8]]}],
+                "bars": [
+                    {
+                        "chord": name,
+                        "sweeps": [[0, 0, 12, 1.6, 0.8], [2, 12, 0, 1.6, 0.8]],
+                    }
+                ],
             }
             for tr in range(-6, 7):
                 events, dur = o.arrange(dict(score, transpose=tr))
@@ -189,11 +195,20 @@ assert ev.stops == [0.6 * 11.2]
 assert not any(x[1] < ev.stops[0] and x[1] + x[3] > ev.stops[0] + 1e-6 for x in ev)
 assert [x[2] for x in ev if x[0] == "key"][:3] == [67, 70, 67]
 assert [x[2] for x in ev.raw][:2] == [67, 70]
-for preset, channels in [(1, {1, 2, 3}), (2, {1, 2, 3, 4}), (3, {1, 2, 3, 4, 10}), (4, {1})]:
+for preset, channels in [
+    (1, {1, 2, 3}),
+    (2, {1, 2, 3, 4}),
+    (3, {1, 2, 3, 4, 10}),
+    (4, {1}),
+]:
     conf = dict(panel, preset=preset)
     stream = o.live_messages(ev, conf, dur)
     assert {msg.channel + 1 for _, msg in stream if msg.type == "note_on"} == channels
-    assert {msg.control for _, msg in stream if msg.type == "control_change"} == {7, 72, 75}
+    assert {msg.control for _, msg in stream if msg.type == "control_change"} == {
+        7,
+        72,
+        75,
+    }
     assert sum(msg.type == "clock" for _, msg in stream) == (0 if preset == 4 else 480)
     assert sum(msg.type == "start" for _, msg in stream) == (0 if preset == 4 else 1)
     assert sum(msg.type == "stop" for _, msg in stream) == (0 if preset == 4 else 1)
@@ -237,4 +252,90 @@ for style in o.BEATS:
         assert any(evt[0] == "drums" for evt in e)
         assert any(evt[0] == "bass" for evt in e) == (variant == "auto")
         assert any(evt[0] == "chord" for evt in e) == (variant != "keyboard")
-print("Passed checks for 28 drum sounds, modes, profiles, 4 MIDI presets, CC, clock and synthetic calibration.")
+print(
+    "Passed checks for 28 drum sounds, modes, profiles, 4 MIDI presets, CC, clock and synthetic calibration."
+)
+
+
+# The shipped button bank is verified offline, independently of the source slicer.
+def verify_hybrid():
+    import pyloudnorm as pyln
+    from calibrate import interpolate, scan
+    from omni import analog as a
+
+    assert set(a.BUTTONS) == {f"{n}:{q}" for n in range(12) for q in list(o.SHAPES)[:7]}
+    for key in a.BUTTONS:
+        root, kind = key.split(":")
+        clip = a.button(key)
+        assert len(clip) == 96000 and 0.118 < np.std(clip) < 0.122
+        spectrum = abs(np.fft.rfft(clip * np.hanning(len(clip))))
+        for note in o.plate(o.NAMES[int(root)] + kind)[:3]:
+            k = round(4 * o.freq(note))
+            assert spectrum[k - 9 : k + 10].max() > spectrum.max() * 0.025, (key, note)
+        k = round(4 * o.freq(42 + (int(root) - 6) % 12))
+        assert abs(np.argmax(spectrum[k - 5 : k + 6]) - 5) <= 1
+    for note in a.KIT:
+        assert np.isfinite(a.percussion(note)).all() and np.std(a.percussion(note)) > 0.001
+    assert np.std(a.recorded("0:", 8, 434)[o.SR * 7 : o.SR * 8]) > 0.1
+    for name in a.VOICES:
+        y = a.oscillator(name, 440, 0.55, 1, 0, 3, 1, 0)
+        assert np.isfinite(y).all() and 0.05 < np.std(y) < 1.5
+    assert a.zone({("pulse", 69): None}, "pulse", 72, 3) == 69
+    assert a.zone({("pulse", 69): None}, "pulse", 73, 3) is None
+    assert a.zone({("pulse", 69): None}, "trem", 69, 3) is None
+    with tempfile.TemporaryDirectory() as d:
+        folder = Path(d)
+        for n in (57, 69):
+            t = np.arange(o.SR) / o.SR
+            z = 0.5 * np.cos(2 * np.pi * o.freq(n) * t) + 0.1 * np.cos(
+                4 * np.pi * o.freq(n) * t + 0.5
+            )
+            sf.write(folder / f"pulse_{n}.wav", z, o.SR)
+        row = interpolate(scan(folder, 440)["pulse"], 63)
+        assert abs(row["weights"][1] - 0.2) < 0.01 and abs(row["phases"][1] - 0.5) < 0.01
+        assert abs(row["attackWeights"][1] - 0.2) < 0.01
+        shifted = a.sampled(z, 3, 440, 0.6, 1, 0, 0)
+        assert abs(np.argmax(abs(np.fft.rfft(shifted[:24000], o.SR))) - o.freq(72)) < 1
+        sf.write(folder / "ir.wav", [0.7, 0.0, 0.15], o.SR)
+        ir = a.read_ir(folder / "ir.wav")
+        assert np.isclose(np.linalg.norm(ir), 1)
+        score = {
+            "bpm": 180,
+            "tail": 0.3,
+            "lufs": -24,
+            "transpose": 2,
+            "bars": [
+                {"chord": "Bbmaj7", "rhythm": "swing", "model": "om84"},
+                {"chord": "Csus4"},
+            ],
+        }
+        events, _ = o.arrange(score)
+        assert events.buttons[0] == "0:maj7"
+        audio = []
+        midi = []
+        for j, extra in enumerate(
+            (
+                {},
+                {"output": "line"},
+                {"output": "speaker"},
+                {"output": "speaker", "ir": ir},
+                {"engine": "v2", "output": "line"},
+            )
+        ):
+            target = folder / f"render-{j}"
+            o.render({**score, **extra}, target)
+            x, sr = sf.read(target.with_suffix(".wav"))
+            assert sr == o.SR and x.ndim == (2 if j == 0 else 1)
+            assert abs(x).max() <= 0.801 and abs(x[-1]).max() < 1e-5
+            if j != 4:
+                assert abs(pyln.Meter(sr).integrated_loudness(x) + 24) < 0.05
+            audio.append(x)
+            midi.append(target.with_suffix(".mid").read_bytes())
+        assert all(np.std(a - b) > 0.002 for a, b in itertools.pairwise(audio[1:]))
+        assert len(set(midi)) == 1
+    print(
+        "Verified 84 recorded buttons, fallback synthesis, sample zones, profiles, mono levels, cabinet IR and MIDI parity."
+    )
+
+
+verify_hybrid()

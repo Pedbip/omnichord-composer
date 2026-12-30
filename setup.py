@@ -2,6 +2,7 @@
 
 import argparse
 import filecmp
+import hashlib
 import os
 import shutil
 import subprocess
@@ -15,12 +16,22 @@ ENV = ROOT / ".venv-omnichord"
 PYTHON = ENV / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
 
 
+# Only a byte-equivalent stock 2.0 tree is eligible for an in-place upgrade.
+V2_DIGEST = "4a66a1be19d797c5b41bcb1136159b883c83de93f59a356426ff354d8f5f8f76"
+
+
+def stock_v2(path, files):
+    value = hashlib.sha256()
+    for f in sorted(files, key=lambda p: p.as_posix()):
+        data = (path / f).read_bytes().replace(b"\r\n", b"\n")
+        value.update(f.as_posix().encode() + b"\0" + hashlib.sha256(data).digest())
+    return value.hexdigest() == V2_DIGEST
+
+
 def register(agent, user):
     if agent == "codex":
         base = (
-            Path(os.environ.get("CODEX_HOME", Path.home() / ".codex"))
-            if user
-            else ROOT / ".agents"
+            Path(os.environ.get("CODEX_HOME", Path.home() / ".codex")) if user else ROOT / ".agents"
         )
     else:
         base = Path.home() / ".claude" if user else ROOT / ".claude"
@@ -35,6 +46,17 @@ def register(agent, user):
             }
 
         expected = files(SOURCE)
+        if stock_v2(dest, files(dest)) and not any(
+            p.is_symlink() for p in [dest, *dest.rglob("*")]
+        ):
+            shutil.copytree(
+                SOURCE,
+                dest,
+                dirs_exist_ok=True,
+                ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
+            )
+            print("Updated stock v2 installation at", dest)
+            return
         if files(dest) != expected or not all(
             filecmp.cmp(SOURCE / p, dest / p, shallow=False) for p in expected
         ):
@@ -100,9 +122,7 @@ def main():
     if args.agent:
         for agent in ["codex", "claude"] if args.agent == "both" else [args.agent]:
             register(agent, args.user)
-    print(
-        "Ready. To hear the voices, run python compose.py --demo --out output/voices --mp3"
-    )
+    print("Ready. To hear the voices, run python compose.py --demo --out output/voices --mp3")
 
 
 if __name__ == "__main__":
