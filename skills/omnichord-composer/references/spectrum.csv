@@ -1,4 +1,4 @@
-﻿preset;camada;sintese;janela_ms;centroide_Hz;pico_Hz;dB_relativos
+﻿preset;layer;synthesis;window_ms;centroid_Hz;peak_Hz;relative_dB
 omni1;main;pulse;0-160;1183.41;440.0;0.0
 omni1;main;pulse;0-160;1183.41;879.75;-4.78
 omni1;main;pulse;0-160;1183.41;2199.5;-15.26

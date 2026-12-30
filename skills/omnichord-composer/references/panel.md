@@ -1,0 +1,67 @@
+# Panel controls, MIDI output, and calibration • version 2
+
+Program the panel by bar and by event in the JSON score. The skill renders the performance and can transmit a prepared sequence. Live gesture input would require a separate interface. See the [score reference](score.md) for notes and intensity, and the [panel](../assets/panel.json) and [drum kit](../assets/drum-kits.json) examples for complete scores.
+
+## Performance controls
+
+| Field | Behavior |
+|---|---|
+| `mode` | Default `studio` layers strumplate and keyboard. `manual` sustains chords. `auto` generates bass and chord accents from the rhythm. `keyboard` assigns the panel to melody and drums |
+| `output` | Global `studio` adds stereo room sound. `line` produces dry mono, closer to the instrument’s line output |
+| `hold` | Defaults to true. In manual and auto, omit the next chord to retain the current one. Use `"chord":"-"` to clear it. When false, `chordLength` gives the key hold time in beats and defaults to 1 |
+| `press` | Local beat of the new chord. Default zero. When delaying the chord, keep earlier beats clear of sweeps. Each bar accepts one chord change |
+| `sync` | False starts the beat immediately, even without a chord. True waits for a chord attack and carries the groove into the next bar. Disabled in keyboard mode |
+| `instantOff` | Local stop time. In sync mode this silences the performance and clears the held chord. Direct rhythm start keeps playing. In keyboard mode it triggers claps. Use line output to avoid a room tail |
+| `sweeps` | Write gestures explicitly in manual and auto modes. An optional sixth value sets contact duration in beats. Try `[0,2,2,0,0.8,2]` |
+| `voice`, `key` | In keyboard mode, key defaults to voice. Omit sweeps. Hold one key while tapping another in Omni 1 to hear the previous note resume. Notes may cross bars |
+| `add9` | Global. `no3` uses degrees 1, 2, 5. `fifthFirst` uses 1, 5, 2. `no5` restores version 1’s 1, 3, 2. Contact order is estimated |
+| `kit` | `om108` or `om84`. Each has 14 drum sounds with distinct envelopes, filtering, and tuning |
+| `hits` | List of `[beat, MIDI drum number, intensity]`. An optional fourth value holds the contact for that many beats, repeating in eighth notes while the rhythm runs |
+| `fill` | True adds a fill on the last beat. `bassLevel` sets automatic bass gain. Write `bass` in auto mode to override it or `"bass":[]` to mute it |
+| `memory` | Global list of up to 120 chord symbols. Cycles one per bar. An explicit chord takes precedence |
+| `vibrato` | Global depth in cents, default zero. Try 8–18 cents at 5.1 Hz |
+
+Start each event before the end of its bar. The last note can ring across the boundary. Keep all attacks in a sweep within the same bar. Use studio mode to overdub parts that the hardware cannot play simultaneously. Choose a rhythm for automatic accompaniment. Without one, the chord sustains.
+
+## Vintage profiles
+
+`model` selects a starting voice, secondary layer, and drum kit. Other voices remain available for hybrid arrangements. All profiles share the OM-108-based note mapping and controls. They do not emulate each model’s firmware.
+
+| model | Starting point | Suggested voices |
+|---|---|---|
+| `om27` | Single harp and classic kit | `om27` |
+| `om36`, `om84` | Pulse, with a secondary layer by default on the 84 | `om84` |
+| `om100`, `om200m` | Guitar | `guitar piano banjo jazzorgan flute organ chimes brass vibes synth` |
+| `om150`, `om250m`, `om300` | Single pulse | `om84 guitar harp banjo strings piano organ celeste marimba steeldrum` |
+| `om108` | Omni 1 with tremolo | Ten voices from the manual |
+
+In addition to the ten modern rhythms, use `rock3 march blues jazz latin samba bluegrass foxtrot tango` in 4/4. Each groove is an original arrangement. Fills and kit changes work across profiles.
+
+## MIDI
+
+`preset` sets the file routing. Choose 0 for seven editable GM parts and notes 0–127. With the Omni 1 or 2 keyboard, the secondary layer drops out where its upper octave would exceed 127. The primary pitch stays intact.
+
+Hardware-style presets accept notes 12–120, use a fixed velocity, and omit program changes. Preset 1 sends channels 1–3, preset 2 sends 1–4, preset 3 sends 1–4 and 10, and preset 4 sends only 1. Keyboard and plate share channel 1. Presets 2 and 3 duplicate the notes on channel 4 for an external voice. Omni 1 sends all pressed keys even when local playback is monophonic. [Suzuki MIDI routing](https://www.suzuki-music.co.jp/manual/om-108_en/OM-108_En/Play_function_En/Play_function_En-29.htm)
+
+`volumeCC` and `decayCC` default to false. Enable them to send CC7 per channel and CC72 and CC75 on the plate voices. With decayCC off, hardware presets add a release proportional to sustain. Control values and fixed velocity 96 are approximations. Adjust levels at the receiver. The MIDI file omits fine tuning, samples, and room effects.
+
+Add `--dry-midi` to preview transmission in the generated `.midi.txt` log. The clock sends 24 pulses per quarter note. Start and Stop follow the rhythm. Preset 4 excludes all three messages. Active Sensing runs every 250 ms unless `"activeSense":false`. Real-time messages stay outside the .mid file. Live transmission uses preset 1 when the file uses studio routing. Set the desired preset explicitly in the score.
+
+For a requested hardware or virtual output, install `python-rtmidi` with `python setup.py --midi` at the repository root. Use the environment’s Python to list outputs with `python -c "import mido; print(mido.get_output_names())"`. Add `--port "exact name"` to render and transmit. Dry mode takes precedence. Timing depends on the computer clock and may have jitter. The OM-108 has MIDI OUT, so choose another MIDI receiver as the destination.
+
+## Calibrate from your own recordings
+
+Record dry, isolated notes, one layer at a time. Capture at least 1.5 seconds per note in several registers. Hold contact, avoid clipping, and set sustain to 1 for comparison. Name the files after the internal voice and MIDI note, such as `pulse_57.wav`, `pulse_69.wav`, `pulse_81.wav`, and `trem_69.wav`. See `VOICES` and `LEGACY` in omni.py. Use a dedicated folder containing only the reference notes.
+
+Run the following from the skill directory using the environment’s Python.
+
+```sh
+python scripts/calibrate.py notes --a4 440 --out profile.json
+python scripts/omni.py --score assets/panel.json --profile profile.json --out output/check --mp3
+```
+
+The calibrator estimates the fundamental, harmonic amplitudes, attack, and decay. It also estimates rate and depth when it detects stable modulation in trem or vibes. The synthesizer uses the nearest reference note per voice and preserves the requested equal-tempered pitch. This works best for pulses and other harmonic sounds. Keep the original voice for inharmonic sounds if the match gets worse. This method leaves drums, release curves, and speaker filtering unchanged.
+
+## Play recorded notes directly
+
+With `--samples notes`, an exact voice and pitch match replaces synthesis with your own WAV. This preserves attacks and metallic partials. Use the same naming convention as the calibrator. Record one note per file, starting at the attack and lasting long enough for the passage. The program selects the channel with the greatest variation, converts to 48 kHz, and applies a release. Use A4 at 440 Hz and leave software vibrato at zero. Missing notes fall back to the supplied profile or internal synthesis. No factory recordings are included.

@@ -45,7 +45,7 @@ def events(ev, s, dur, preset):
             return
         if preset and not 12 <= n <= 120:
             raise ValueError(
-                f"Nota {n} fora do intervalo do OM-108 (12–120). Use preset 0 para 0–127."
+                f"Note {n} is outside the OM-108 range (12–120). Use preset 0 for 0–127."
             )
         if preset and not decay and ch in (0, 3):
             end = min([dur, t + d + 0.3 * sus] + [z for z in ev.stops if z > t])
@@ -156,7 +156,7 @@ def live_messages(ev, s, dur):
 
 def transmit(stream, port):
     if port not in mido.get_output_names():
-        raise ValueError("Escolha o nome exato de uma porta MIDI disponível")
+        raise ValueError("Enter the exact name of an available MIDI output")
     active = set()
     running = False
     with mido.open_output(port) as dev:

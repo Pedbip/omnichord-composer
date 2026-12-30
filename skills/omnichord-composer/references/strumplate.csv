@@ -1,0 +1,1405 @@
+﻿chord;position_0_12;note;MIDI;Hz_A440;model
+Db;0;C#4;61;277.18263;calculated
+Db;1;F4;65;349.22823;calculated
+Db;2;G#3;56;207.65235;calculated
+Db;3;C#5;73;554.36526;calculated
+Db;4;F5;77;698.45646;calculated
+Db;5;G#4;68;415.30470;calculated
+Db;6;C#6;85;1108.73052;calculated
+Db;7;F6;89;1396.91293;calculated
+Db;8;G#5;80;830.60940;calculated
+Db;9;C#7;97;2217.46105;calculated
+Db;10;F7;101;2793.82585;calculated
+Db;11;G#6;92;1661.21879;calculated
+Db;12;C#8;109;4434.92210;calculated
+Dbm;0;C#4;61;277.18263;calculated
+Dbm;1;E4;64;329.62756;calculated
+Dbm;2;G#3;56;207.65235;calculated
+Dbm;3;C#5;73;554.36526;calculated
+Dbm;4;E5;76;659.25511;calculated
+Dbm;5;G#4;68;415.30470;calculated
+Dbm;6;C#6;85;1108.73052;calculated
+Dbm;7;E6;88;1318.51023;calculated
+Dbm;8;G#5;80;830.60940;calculated
+Dbm;9;C#7;97;2217.46105;calculated
+Dbm;10;E7;100;2637.02046;calculated
+Dbm;11;G#6;92;1661.21879;calculated
+Dbm;12;C#8;109;4434.92210;calculated
+Db7;0;C#4;61;277.18263;calculated
+Db7;1;F4;65;349.22823;calculated
+Db7;2;B3;59;246.94165;calculated
+Db7;3;C#5;73;554.36526;calculated
+Db7;4;F5;77;698.45646;calculated
+Db7;5;B4;71;493.88330;calculated
+Db7;6;C#6;85;1108.73052;calculated
+Db7;7;F6;89;1396.91293;calculated
+Db7;8;B5;83;987.76660;calculated
+Db7;9;C#7;97;2217.46105;calculated
+Db7;10;F7;101;2793.82585;calculated
+Db7;11;B6;95;1975.53321;calculated
+Db7;12;C#8;109;4434.92210;calculated
+Dbmaj7;0;C#4;61;277.18263;calculated
+Dbmaj7;1;F4;65;349.22823;calculated
+Dbmaj7;2;C4;60;261.62557;calculated
+Dbmaj7;3;C#5;73;554.36526;calculated
+Dbmaj7;4;F5;77;698.45646;calculated
+Dbmaj7;5;C5;72;523.25113;calculated
+Dbmaj7;6;C#6;85;1108.73052;calculated
+Dbmaj7;7;F6;89;1396.91293;calculated
+Dbmaj7;8;C6;84;1046.50226;calculated
+Dbmaj7;9;C#7;97;2217.46105;calculated
+Dbmaj7;10;F7;101;2793.82585;calculated
+Dbmaj7;11;C7;96;2093.00452;calculated
+Dbmaj7;12;C#8;109;4434.92210;calculated
+Dbm7;0;C#4;61;277.18263;calculated
+Dbm7;1;E4;64;329.62756;calculated
+Dbm7;2;B3;59;246.94165;calculated
+Dbm7;3;C#5;73;554.36526;calculated
+Dbm7;4;E5;76;659.25511;calculated
+Dbm7;5;B4;71;493.88330;calculated
+Dbm7;6;C#6;85;1108.73052;calculated
+Dbm7;7;E6;88;1318.51023;calculated
+Dbm7;8;B5;83;987.76660;calculated
+Dbm7;9;C#7;97;2217.46105;calculated
+Dbm7;10;E7;100;2637.02046;calculated
+Dbm7;11;B6;95;1975.53321;calculated
+Dbm7;12;C#8;109;4434.92210;calculated
+Dbaug;0;C#4;61;277.18263;calculated
+Dbaug;1;F4;65;349.22823;calculated
+Dbaug;2;A3;57;220.00000;calculated
+Dbaug;3;C#5;73;554.36526;calculated
+Dbaug;4;F5;77;698.45646;calculated
+Dbaug;5;A4;69;440.00000;calculated
+Dbaug;6;C#6;85;1108.73052;calculated
+Dbaug;7;F6;89;1396.91293;calculated
+Dbaug;8;A5;81;880.00000;calculated
+Dbaug;9;C#7;97;2217.46105;calculated
+Dbaug;10;F7;101;2793.82585;calculated
+Dbaug;11;A6;93;1760.00000;calculated
+Dbaug;12;C#8;109;4434.92210;calculated
+Dbdim;0;C#4;61;277.18263;calculated
+Dbdim;1;E4;64;329.62756;calculated
+Dbdim;2;A#3;58;233.08188;calculated
+Dbdim;3;C#5;73;554.36526;calculated
+Dbdim;4;E5;76;659.25511;calculated
+Dbdim;5;A#4;70;466.16376;calculated
+Dbdim;6;C#6;85;1108.73052;calculated
+Dbdim;7;E6;88;1318.51023;calculated
+Dbdim;8;A#5;82;932.32752;calculated
+Dbdim;9;C#7;97;2217.46105;calculated
+Dbdim;10;E7;100;2637.02046;calculated
+Dbdim;11;A#6;94;1864.65505;calculated
+Dbdim;12;C#8;109;4434.92210;calculated
+Dbsus4;0;C#4;61;277.18263;calculated
+Dbsus4;1;F#3;54;184.99721;calculated
+Dbsus4;2;G#3;56;207.65235;calculated
+Dbsus4;3;C#5;73;554.36526;calculated
+Dbsus4;4;F#4;66;369.99442;calculated
+Dbsus4;5;G#4;68;415.30470;calculated
+Dbsus4;6;C#6;85;1108.73052;calculated
+Dbsus4;7;F#5;78;739.98885;calculated
+Dbsus4;8;G#5;80;830.60940;calculated
+Dbsus4;9;C#7;97;2217.46105;calculated
+Dbsus4;10;F#6;90;1479.97769;calculated
+Dbsus4;11;G#6;92;1661.21879;calculated
+Dbsus4;12;C#8;109;4434.92210;calculated
+Dbadd9;0;C#4;61;277.18263;estimated no3
+Dbadd9;1;D#4;63;311.12698;estimated no3
+Dbadd9;2;G#3;56;207.65235;estimated no3
+Dbadd9;3;C#5;73;554.36526;estimated no3
+Dbadd9;4;D#5;75;622.25397;estimated no3
+Dbadd9;5;G#4;68;415.30470;estimated no3
+Dbadd9;6;C#6;85;1108.73052;estimated no3
+Dbadd9;7;D#6;87;1244.50793;estimated no3
+Dbadd9;8;G#5;80;830.60940;estimated no3
+Dbadd9;9;C#7;97;2217.46105;estimated no3
+Dbadd9;10;D#7;99;2489.01587;estimated no3
+Dbadd9;11;G#6;92;1661.21879;estimated no3
+Dbadd9;12;C#8;109;4434.92210;estimated no3
+Ab;0;G#3;56;207.65235;calculated
+Ab;1;C4;60;261.62557;calculated
+Ab;2;D#4;63;311.12698;calculated
+Ab;3;G#4;68;415.30470;calculated
+Ab;4;C5;72;523.25113;calculated
+Ab;5;D#5;75;622.25397;calculated
+Ab;6;G#5;80;830.60940;calculated
+Ab;7;C6;84;1046.50226;calculated
+Ab;8;D#6;87;1244.50793;calculated
+Ab;9;G#6;92;1661.21879;calculated
+Ab;10;C7;96;2093.00452;calculated
+Ab;11;D#7;99;2489.01587;calculated
+Ab;12;G#7;104;3322.43758;calculated
+Abm;0;G#3;56;207.65235;calculated
+Abm;1;B3;59;246.94165;calculated
+Abm;2;D#4;63;311.12698;calculated
+Abm;3;G#4;68;415.30470;calculated
+Abm;4;B4;71;493.88330;calculated
+Abm;5;D#5;75;622.25397;calculated
+Abm;6;G#5;80;830.60940;calculated
+Abm;7;B5;83;987.76660;calculated
+Abm;8;D#6;87;1244.50793;calculated
+Abm;9;G#6;92;1661.21879;calculated
+Abm;10;B6;95;1975.53321;calculated
+Abm;11;D#7;99;2489.01587;calculated
+Abm;12;G#7;104;3322.43758;calculated
+Ab7;0;G#3;56;207.65235;calculated
+Ab7;1;C4;60;261.62557;calculated
+Ab7;2;F#3;54;184.99721;calculated
+Ab7;3;G#4;68;415.30470;calculated
+Ab7;4;C5;72;523.25113;calculated
+Ab7;5;F#4;66;369.99442;calculated
+Ab7;6;G#5;80;830.60940;calculated
+Ab7;7;C6;84;1046.50226;calculated
+Ab7;8;F#5;78;739.98885;calculated
+Ab7;9;G#6;92;1661.21879;calculated
+Ab7;10;C7;96;2093.00452;calculated
+Ab7;11;F#6;90;1479.97769;calculated
+Ab7;12;G#7;104;3322.43758;calculated
+Abmaj7;0;G#3;56;207.65235;calculated
+Abmaj7;1;C4;60;261.62557;calculated
+Abmaj7;2;G3;55;195.99772;calculated
+Abmaj7;3;G#4;68;415.30470;calculated
+Abmaj7;4;C5;72;523.25113;calculated
+Abmaj7;5;G4;67;391.99544;calculated
+Abmaj7;6;G#5;80;830.60940;calculated
+Abmaj7;7;C6;84;1046.50226;calculated
+Abmaj7;8;G5;79;783.99087;calculated
+Abmaj7;9;G#6;92;1661.21879;calculated
+Abmaj7;10;C7;96;2093.00452;calculated
+Abmaj7;11;G6;91;1567.98174;calculated
+Abmaj7;12;G#7;104;3322.43758;calculated
+Abm7;0;G#3;56;207.65235;calculated
+Abm7;1;B3;59;246.94165;calculated
+Abm7;2;F#3;54;184.99721;calculated
+Abm7;3;G#4;68;415.30470;calculated
+Abm7;4;B4;71;493.88330;calculated
+Abm7;5;F#4;66;369.99442;calculated
+Abm7;6;G#5;80;830.60940;calculated
+Abm7;7;B5;83;987.76660;calculated
+Abm7;8;F#5;78;739.98885;calculated
+Abm7;9;G#6;92;1661.21879;calculated
+Abm7;10;B6;95;1975.53321;calculated
+Abm7;11;F#6;90;1479.97769;calculated
+Abm7;12;G#7;104;3322.43758;calculated
+Abaug;0;G#3;56;207.65235;calculated
+Abaug;1;C4;60;261.62557;calculated
+Abaug;2;E4;64;329.62756;calculated
+Abaug;3;G#4;68;415.30470;calculated
+Abaug;4;C5;72;523.25113;calculated
+Abaug;5;E5;76;659.25511;calculated
+Abaug;6;G#5;80;830.60940;calculated
+Abaug;7;C6;84;1046.50226;calculated
+Abaug;8;E6;88;1318.51023;calculated
+Abaug;9;G#6;92;1661.21879;calculated
+Abaug;10;C7;96;2093.00452;calculated
+Abaug;11;E7;100;2637.02046;calculated
+Abaug;12;G#7;104;3322.43758;calculated
+Abdim;0;G#3;56;207.65235;calculated
+Abdim;1;B3;59;246.94165;calculated
+Abdim;2;F4;65;349.22823;calculated
+Abdim;3;G#4;68;415.30470;calculated
+Abdim;4;B4;71;493.88330;calculated
+Abdim;5;F5;77;698.45646;calculated
+Abdim;6;G#5;80;830.60940;calculated
+Abdim;7;B5;83;987.76660;calculated
+Abdim;8;F6;89;1396.91293;calculated
+Abdim;9;G#6;92;1661.21879;calculated
+Abdim;10;B6;95;1975.53321;calculated
+Abdim;11;F7;101;2793.82585;calculated
+Abdim;12;G#7;104;3322.43758;calculated
+Absus4;0;G#3;56;207.65235;calculated
+Absus4;1;C#4;61;277.18263;calculated
+Absus4;2;D#4;63;311.12698;calculated
+Absus4;3;G#4;68;415.30470;calculated
+Absus4;4;C#5;73;554.36526;calculated
+Absus4;5;D#5;75;622.25397;calculated
+Absus4;6;G#5;80;830.60940;calculated
+Absus4;7;C#6;85;1108.73052;calculated
+Absus4;8;D#6;87;1244.50793;calculated
+Absus4;9;G#6;92;1661.21879;calculated
+Absus4;10;C#7;97;2217.46105;calculated
+Absus4;11;D#7;99;2489.01587;calculated
+Absus4;12;G#7;104;3322.43758;calculated
+Abadd9;0;G#3;56;207.65235;estimated no3
+Abadd9;1;A#3;58;233.08188;estimated no3
+Abadd9;2;D#4;63;311.12698;estimated no3
+Abadd9;3;G#4;68;415.30470;estimated no3
+Abadd9;4;A#4;70;466.16376;estimated no3
+Abadd9;5;D#5;75;622.25397;estimated no3
+Abadd9;6;G#5;80;830.60940;estimated no3
+Abadd9;7;A#5;82;932.32752;estimated no3
+Abadd9;8;D#6;87;1244.50793;estimated no3
+Abadd9;9;G#6;92;1661.21879;estimated no3
+Abadd9;10;A#6;94;1864.65505;estimated no3
+Abadd9;11;D#7;99;2489.01587;estimated no3
+Abadd9;12;G#7;104;3322.43758;estimated no3
+Eb;0;D#4;63;311.12698;calculated
+Eb;1;G3;55;195.99772;calculated
+Eb;2;A#3;58;233.08188;calculated
+Eb;3;D#5;75;622.25397;calculated
+Eb;4;G4;67;391.99544;calculated
+Eb;5;A#4;70;466.16376;calculated
+Eb;6;D#6;87;1244.50793;calculated
+Eb;7;G5;79;783.99087;calculated
+Eb;8;A#5;82;932.32752;calculated
+Eb;9;D#7;99;2489.01587;calculated
+Eb;10;G6;91;1567.98174;calculated
+Eb;11;A#6;94;1864.65505;calculated
+Eb;12;D#8;111;4978.03174;calculated
+Ebm;0;D#4;63;311.12698;calculated
+Ebm;1;F#3;54;184.99721;calculated
+Ebm;2;A#3;58;233.08188;calculated
+Ebm;3;D#5;75;622.25397;calculated
+Ebm;4;F#4;66;369.99442;calculated
+Ebm;5;A#4;70;466.16376;calculated
+Ebm;6;D#6;87;1244.50793;calculated
+Ebm;7;F#5;78;739.98885;calculated
+Ebm;8;A#5;82;932.32752;calculated
+Ebm;9;D#7;99;2489.01587;calculated
+Ebm;10;F#6;90;1479.97769;calculated
+Ebm;11;A#6;94;1864.65505;calculated
+Ebm;12;D#8;111;4978.03174;calculated
+Eb7;0;D#4;63;311.12698;calculated
+Eb7;1;G3;55;195.99772;calculated
+Eb7;2;C#4;61;277.18263;calculated
+Eb7;3;D#5;75;622.25397;calculated
+Eb7;4;G4;67;391.99544;calculated
+Eb7;5;C#5;73;554.36526;calculated
+Eb7;6;D#6;87;1244.50793;calculated
+Eb7;7;G5;79;783.99087;calculated
+Eb7;8;C#6;85;1108.73052;calculated
+Eb7;9;D#7;99;2489.01587;calculated
+Eb7;10;G6;91;1567.98174;calculated
+Eb7;11;C#7;97;2217.46105;calculated
+Eb7;12;D#8;111;4978.03174;calculated
+Ebmaj7;0;D#4;63;311.12698;calculated
+Ebmaj7;1;G3;55;195.99772;calculated
+Ebmaj7;2;D4;62;293.66477;calculated
+Ebmaj7;3;D#5;75;622.25397;calculated
+Ebmaj7;4;G4;67;391.99544;calculated
+Ebmaj7;5;D5;74;587.32954;calculated
+Ebmaj7;6;D#6;87;1244.50793;calculated
+Ebmaj7;7;G5;79;783.99087;calculated
+Ebmaj7;8;D6;86;1174.65907;calculated
+Ebmaj7;9;D#7;99;2489.01587;calculated
+Ebmaj7;10;G6;91;1567.98174;calculated
+Ebmaj7;11;D7;98;2349.31814;calculated
+Ebmaj7;12;D#8;111;4978.03174;calculated
+Ebm7;0;D#4;63;311.12698;calculated
+Ebm7;1;F#3;54;184.99721;calculated
+Ebm7;2;C#4;61;277.18263;calculated
+Ebm7;3;D#5;75;622.25397;calculated
+Ebm7;4;F#4;66;369.99442;calculated
+Ebm7;5;C#5;73;554.36526;calculated
+Ebm7;6;D#6;87;1244.50793;calculated
+Ebm7;7;F#5;78;739.98885;calculated
+Ebm7;8;C#6;85;1108.73052;calculated
+Ebm7;9;D#7;99;2489.01587;calculated
+Ebm7;10;F#6;90;1479.97769;calculated
+Ebm7;11;C#7;97;2217.46105;calculated
+Ebm7;12;D#8;111;4978.03174;calculated
+Ebaug;0;D#4;63;311.12698;calculated
+Ebaug;1;G3;55;195.99772;calculated
+Ebaug;2;B3;59;246.94165;calculated
+Ebaug;3;D#5;75;622.25397;calculated
+Ebaug;4;G4;67;391.99544;calculated
+Ebaug;5;B4;71;493.88330;calculated
+Ebaug;6;D#6;87;1244.50793;calculated
+Ebaug;7;G5;79;783.99087;calculated
+Ebaug;8;B5;83;987.76660;calculated
+Ebaug;9;D#7;99;2489.01587;calculated
+Ebaug;10;G6;91;1567.98174;calculated
+Ebaug;11;B6;95;1975.53321;calculated
+Ebaug;12;D#8;111;4978.03174;calculated
+Ebdim;0;D#4;63;311.12698;calculated
+Ebdim;1;F#3;54;184.99721;calculated
+Ebdim;2;C4;60;261.62557;calculated
+Ebdim;3;D#5;75;622.25397;calculated
+Ebdim;4;F#4;66;369.99442;calculated
+Ebdim;5;C5;72;523.25113;calculated
+Ebdim;6;D#6;87;1244.50793;calculated
+Ebdim;7;F#5;78;739.98885;calculated
+Ebdim;8;C6;84;1046.50226;calculated
+Ebdim;9;D#7;99;2489.01587;calculated
+Ebdim;10;F#6;90;1479.97769;calculated
+Ebdim;11;C7;96;2093.00452;calculated
+Ebdim;12;D#8;111;4978.03174;calculated
+Ebsus4;0;D#4;63;311.12698;calculated
+Ebsus4;1;G#3;56;207.65235;calculated
+Ebsus4;2;A#3;58;233.08188;calculated
+Ebsus4;3;D#5;75;622.25397;calculated
+Ebsus4;4;G#4;68;415.30470;calculated
+Ebsus4;5;A#4;70;466.16376;calculated
+Ebsus4;6;D#6;87;1244.50793;calculated
+Ebsus4;7;G#5;80;830.60940;calculated
+Ebsus4;8;A#5;82;932.32752;calculated
+Ebsus4;9;D#7;99;2489.01587;calculated
+Ebsus4;10;G#6;92;1661.21879;calculated
+Ebsus4;11;A#6;94;1864.65505;calculated
+Ebsus4;12;D#8;111;4978.03174;calculated
+Ebadd9;0;D#4;63;311.12698;estimated no3
+Ebadd9;1;F4;65;349.22823;estimated no3
+Ebadd9;2;A#3;58;233.08188;estimated no3
+Ebadd9;3;D#5;75;622.25397;estimated no3
+Ebadd9;4;F5;77;698.45646;estimated no3
+Ebadd9;5;A#4;70;466.16376;estimated no3
+Ebadd9;6;D#6;87;1244.50793;estimated no3
+Ebadd9;7;F6;89;1396.91293;estimated no3
+Ebadd9;8;A#5;82;932.32752;estimated no3
+Ebadd9;9;D#7;99;2489.01587;estimated no3
+Ebadd9;10;F7;101;2793.82585;estimated no3
+Ebadd9;11;A#6;94;1864.65505;estimated no3
+Ebadd9;12;D#8;111;4978.03174;estimated no3
+Bb;0;A#3;58;233.08188;calculated
+Bb;1;D4;62;293.66477;calculated
+Bb;2;F4;65;349.22823;calculated
+Bb;3;A#4;70;466.16376;calculated
+Bb;4;D5;74;587.32954;calculated
+Bb;5;F5;77;698.45646;calculated
+Bb;6;A#5;82;932.32752;calculated
+Bb;7;D6;86;1174.65907;calculated
+Bb;8;F6;89;1396.91293;calculated
+Bb;9;A#6;94;1864.65505;calculated
+Bb;10;D7;98;2349.31814;calculated
+Bb;11;F7;101;2793.82585;calculated
+Bb;12;A#7;106;3729.31009;calculated
+Bbm;0;A#3;58;233.08188;calculated
+Bbm;1;C#4;61;277.18263;calculated
+Bbm;2;F4;65;349.22823;calculated
+Bbm;3;A#4;70;466.16376;calculated
+Bbm;4;C#5;73;554.36526;calculated
+Bbm;5;F5;77;698.45646;calculated
+Bbm;6;A#5;82;932.32752;calculated
+Bbm;7;C#6;85;1108.73052;calculated
+Bbm;8;F6;89;1396.91293;calculated
+Bbm;9;A#6;94;1864.65505;calculated
+Bbm;10;C#7;97;2217.46105;calculated
+Bbm;11;F7;101;2793.82585;calculated
+Bbm;12;A#7;106;3729.31009;calculated
+Bb7;0;A#3;58;233.08188;calculated
+Bb7;1;D4;62;293.66477;calculated
+Bb7;2;G#3;56;207.65235;calculated
+Bb7;3;A#4;70;466.16376;calculated
+Bb7;4;D5;74;587.32954;calculated
+Bb7;5;G#4;68;415.30470;calculated
+Bb7;6;A#5;82;932.32752;calculated
+Bb7;7;D6;86;1174.65907;calculated
+Bb7;8;G#5;80;830.60940;calculated
+Bb7;9;A#6;94;1864.65505;calculated
+Bb7;10;D7;98;2349.31814;calculated
+Bb7;11;G#6;92;1661.21879;calculated
+Bb7;12;A#7;106;3729.31009;calculated
+Bbmaj7;0;A#3;58;233.08188;calculated
+Bbmaj7;1;D4;62;293.66477;calculated
+Bbmaj7;2;A3;57;220.00000;calculated
+Bbmaj7;3;A#4;70;466.16376;calculated
+Bbmaj7;4;D5;74;587.32954;calculated
+Bbmaj7;5;A4;69;440.00000;calculated
+Bbmaj7;6;A#5;82;932.32752;calculated
+Bbmaj7;7;D6;86;1174.65907;calculated
+Bbmaj7;8;A5;81;880.00000;calculated
+Bbmaj7;9;A#6;94;1864.65505;calculated
+Bbmaj7;10;D7;98;2349.31814;calculated
+Bbmaj7;11;A6;93;1760.00000;calculated
+Bbmaj7;12;A#7;106;3729.31009;calculated
+Bbm7;0;A#3;58;233.08188;calculated
+Bbm7;1;C#4;61;277.18263;calculated
+Bbm7;2;G#3;56;207.65235;calculated
+Bbm7;3;A#4;70;466.16376;calculated
+Bbm7;4;C#5;73;554.36526;calculated
+Bbm7;5;G#4;68;415.30470;calculated
+Bbm7;6;A#5;82;932.32752;calculated
+Bbm7;7;C#6;85;1108.73052;calculated
+Bbm7;8;G#5;80;830.60940;calculated
+Bbm7;9;A#6;94;1864.65505;calculated
+Bbm7;10;C#7;97;2217.46105;calculated
+Bbm7;11;G#6;92;1661.21879;calculated
+Bbm7;12;A#7;106;3729.31009;calculated
+Bbaug;0;A#3;58;233.08188;calculated
+Bbaug;1;D4;62;293.66477;calculated
+Bbaug;2;F#3;54;184.99721;calculated
+Bbaug;3;A#4;70;466.16376;calculated
+Bbaug;4;D5;74;587.32954;calculated
+Bbaug;5;F#4;66;369.99442;calculated
+Bbaug;6;A#5;82;932.32752;calculated
+Bbaug;7;D6;86;1174.65907;calculated
+Bbaug;8;F#5;78;739.98885;calculated
+Bbaug;9;A#6;94;1864.65505;calculated
+Bbaug;10;D7;98;2349.31814;calculated
+Bbaug;11;F#6;90;1479.97769;calculated
+Bbaug;12;A#7;106;3729.31009;calculated
+Bbdim;0;A#3;58;233.08188;calculated
+Bbdim;1;C#4;61;277.18263;calculated
+Bbdim;2;G3;55;195.99772;calculated
+Bbdim;3;A#4;70;466.16376;calculated
+Bbdim;4;C#5;73;554.36526;calculated
+Bbdim;5;G4;67;391.99544;calculated
+Bbdim;6;A#5;82;932.32752;calculated
+Bbdim;7;C#6;85;1108.73052;calculated
+Bbdim;8;G5;79;783.99087;calculated
+Bbdim;9;A#6;94;1864.65505;calculated
+Bbdim;10;C#7;97;2217.46105;calculated
+Bbdim;11;G6;91;1567.98174;calculated
+Bbdim;12;A#7;106;3729.31009;calculated
+Bbsus4;0;A#3;58;233.08188;calculated
+Bbsus4;1;D#4;63;311.12698;calculated
+Bbsus4;2;F4;65;349.22823;calculated
+Bbsus4;3;A#4;70;466.16376;calculated
+Bbsus4;4;D#5;75;622.25397;calculated
+Bbsus4;5;F5;77;698.45646;calculated
+Bbsus4;6;A#5;82;932.32752;calculated
+Bbsus4;7;D#6;87;1244.50793;calculated
+Bbsus4;8;F6;89;1396.91293;calculated
+Bbsus4;9;A#6;94;1864.65505;calculated
+Bbsus4;10;D#7;99;2489.01587;calculated
+Bbsus4;11;F7;101;2793.82585;calculated
+Bbsus4;12;A#7;106;3729.31009;calculated
+Bbadd9;0;A#3;58;233.08188;estimated no3
+Bbadd9;1;C4;60;261.62557;estimated no3
+Bbadd9;2;F4;65;349.22823;estimated no3
+Bbadd9;3;A#4;70;466.16376;estimated no3
+Bbadd9;4;C5;72;523.25113;estimated no3
+Bbadd9;5;F5;77;698.45646;estimated no3
+Bbadd9;6;A#5;82;932.32752;estimated no3
+Bbadd9;7;C6;84;1046.50226;estimated no3
+Bbadd9;8;F6;89;1396.91293;estimated no3
+Bbadd9;9;A#6;94;1864.65505;estimated no3
+Bbadd9;10;C7;96;2093.00452;estimated no3
+Bbadd9;11;F7;101;2793.82585;estimated no3
+Bbadd9;12;A#7;106;3729.31009;estimated no3
+F;0;F4;65;349.22823;calculated
+F;1;A3;57;220.00000;calculated
+F;2;C4;60;261.62557;calculated
+F;3;F5;77;698.45646;calculated
+F;4;A4;69;440.00000;calculated
+F;5;C5;72;523.25113;calculated
+F;6;F6;89;1396.91293;calculated
+F;7;A5;81;880.00000;calculated
+F;8;C6;84;1046.50226;calculated
+F;9;F7;101;2793.82585;calculated
+F;10;A6;93;1760.00000;calculated
+F;11;C7;96;2093.00452;calculated
+F;12;F8;113;5587.65170;calculated
+Fm;0;F4;65;349.22823;calculated
+Fm;1;G#3;56;207.65235;calculated
+Fm;2;C4;60;261.62557;calculated
+Fm;3;F5;77;698.45646;calculated
+Fm;4;G#4;68;415.30470;calculated
+Fm;5;C5;72;523.25113;calculated
+Fm;6;F6;89;1396.91293;calculated
+Fm;7;G#5;80;830.60940;calculated
+Fm;8;C6;84;1046.50226;calculated
+Fm;9;F7;101;2793.82585;calculated
+Fm;10;G#6;92;1661.21879;calculated
+Fm;11;C7;96;2093.00452;calculated
+Fm;12;F8;113;5587.65170;calculated
+F7;0;F4;65;349.22823;calculated
+F7;1;A3;57;220.00000;calculated
+F7;2;D#4;63;311.12698;calculated
+F7;3;F5;77;698.45646;calculated
+F7;4;A4;69;440.00000;calculated
+F7;5;D#5;75;622.25397;calculated
+F7;6;F6;89;1396.91293;calculated
+F7;7;A5;81;880.00000;calculated
+F7;8;D#6;87;1244.50793;calculated
+F7;9;F7;101;2793.82585;calculated
+F7;10;A6;93;1760.00000;calculated
+F7;11;D#7;99;2489.01587;calculated
+F7;12;F8;113;5587.65170;calculated
+Fmaj7;0;F4;65;349.22823;calculated
+Fmaj7;1;A3;57;220.00000;calculated
+Fmaj7;2;E4;64;329.62756;calculated
+Fmaj7;3;F5;77;698.45646;calculated
+Fmaj7;4;A4;69;440.00000;calculated
+Fmaj7;5;E5;76;659.25511;calculated
+Fmaj7;6;F6;89;1396.91293;calculated
+Fmaj7;7;A5;81;880.00000;calculated
+Fmaj7;8;E6;88;1318.51023;calculated
+Fmaj7;9;F7;101;2793.82585;calculated
+Fmaj7;10;A6;93;1760.00000;calculated
+Fmaj7;11;E7;100;2637.02046;calculated
+Fmaj7;12;F8;113;5587.65170;calculated
+Fm7;0;F4;65;349.22823;calculated
+Fm7;1;G#3;56;207.65235;calculated
+Fm7;2;D#4;63;311.12698;calculated
+Fm7;3;F5;77;698.45646;calculated
+Fm7;4;G#4;68;415.30470;calculated
+Fm7;5;D#5;75;622.25397;calculated
+Fm7;6;F6;89;1396.91293;calculated
+Fm7;7;G#5;80;830.60940;calculated
+Fm7;8;D#6;87;1244.50793;calculated
+Fm7;9;F7;101;2793.82585;calculated
+Fm7;10;G#6;92;1661.21879;calculated
+Fm7;11;D#7;99;2489.01587;calculated
+Fm7;12;F8;113;5587.65170;calculated
+Faug;0;F4;65;349.22823;calculated
+Faug;1;A3;57;220.00000;calculated
+Faug;2;C#4;61;277.18263;calculated
+Faug;3;F5;77;698.45646;calculated
+Faug;4;A4;69;440.00000;calculated
+Faug;5;C#5;73;554.36526;calculated
+Faug;6;F6;89;1396.91293;calculated
+Faug;7;A5;81;880.00000;calculated
+Faug;8;C#6;85;1108.73052;calculated
+Faug;9;F7;101;2793.82585;calculated
+Faug;10;A6;93;1760.00000;calculated
+Faug;11;C#7;97;2217.46105;calculated
+Faug;12;F8;113;5587.65170;calculated
+Fdim;0;F4;65;349.22823;calculated
+Fdim;1;G#3;56;207.65235;calculated
+Fdim;2;D4;62;293.66477;calculated
+Fdim;3;F5;77;698.45646;calculated
+Fdim;4;G#4;68;415.30470;calculated
+Fdim;5;D5;74;587.32954;calculated
+Fdim;6;F6;89;1396.91293;calculated
+Fdim;7;G#5;80;830.60940;calculated
+Fdim;8;D6;86;1174.65907;calculated
+Fdim;9;F7;101;2793.82585;calculated
+Fdim;10;G#6;92;1661.21879;calculated
+Fdim;11;D7;98;2349.31814;calculated
+Fdim;12;F8;113;5587.65170;calculated
+Fsus4;0;F4;65;349.22823;calculated
+Fsus4;1;A#3;58;233.08188;calculated
+Fsus4;2;C4;60;261.62557;calculated
+Fsus4;3;F5;77;698.45646;calculated
+Fsus4;4;A#4;70;466.16376;calculated
+Fsus4;5;C5;72;523.25113;calculated
+Fsus4;6;F6;89;1396.91293;calculated
+Fsus4;7;A#5;82;932.32752;calculated
+Fsus4;8;C6;84;1046.50226;calculated
+Fsus4;9;F7;101;2793.82585;calculated
+Fsus4;10;A#6;94;1864.65505;calculated
+Fsus4;11;C7;96;2093.00452;calculated
+Fsus4;12;F8;113;5587.65170;calculated
+Fadd9;0;F4;65;349.22823;estimated no3
+Fadd9;1;G3;55;195.99772;estimated no3
+Fadd9;2;C4;60;261.62557;estimated no3
+Fadd9;3;F5;77;698.45646;estimated no3
+Fadd9;4;G4;67;391.99544;estimated no3
+Fadd9;5;C5;72;523.25113;estimated no3
+Fadd9;6;F6;89;1396.91293;estimated no3
+Fadd9;7;G5;79;783.99087;estimated no3
+Fadd9;8;C6;84;1046.50226;estimated no3
+Fadd9;9;F7;101;2793.82585;estimated no3
+Fadd9;10;G6;91;1567.98174;estimated no3
+Fadd9;11;C7;96;2093.00452;estimated no3
+Fadd9;12;F8;113;5587.65170;estimated no3
+C;0;C4;60;261.62557;calculated
+C;1;E4;64;329.62756;calculated
+C;2;G3;55;195.99772;calculated
+C;3;C5;72;523.25113;calculated
+C;4;E5;76;659.25511;calculated
+C;5;G4;67;391.99544;calculated
+C;6;C6;84;1046.50226;calculated
+C;7;E6;88;1318.51023;calculated
+C;8;G5;79;783.99087;calculated
+C;9;C7;96;2093.00452;calculated
+C;10;E7;100;2637.02046;calculated
+C;11;G6;91;1567.98174;calculated
+C;12;C8;108;4186.00904;calculated
+Cm;0;C4;60;261.62557;calculated
+Cm;1;D#4;63;311.12698;calculated
+Cm;2;G3;55;195.99772;calculated
+Cm;3;C5;72;523.25113;calculated
+Cm;4;D#5;75;622.25397;calculated
+Cm;5;G4;67;391.99544;calculated
+Cm;6;C6;84;1046.50226;calculated
+Cm;7;D#6;87;1244.50793;calculated
+Cm;8;G5;79;783.99087;calculated
+Cm;9;C7;96;2093.00452;calculated
+Cm;10;D#7;99;2489.01587;calculated
+Cm;11;G6;91;1567.98174;calculated
+Cm;12;C8;108;4186.00904;calculated
+C7;0;C4;60;261.62557;calculated
+C7;1;E4;64;329.62756;calculated
+C7;2;A#3;58;233.08188;calculated
+C7;3;C5;72;523.25113;calculated
+C7;4;E5;76;659.25511;calculated
+C7;5;A#4;70;466.16376;calculated
+C7;6;C6;84;1046.50226;calculated
+C7;7;E6;88;1318.51023;calculated
+C7;8;A#5;82;932.32752;calculated
+C7;9;C7;96;2093.00452;calculated
+C7;10;E7;100;2637.02046;calculated
+C7;11;A#6;94;1864.65505;calculated
+C7;12;C8;108;4186.00904;calculated
+Cmaj7;0;C4;60;261.62557;calculated
+Cmaj7;1;E4;64;329.62756;calculated
+Cmaj7;2;B3;59;246.94165;calculated
+Cmaj7;3;C5;72;523.25113;calculated
+Cmaj7;4;E5;76;659.25511;calculated
+Cmaj7;5;B4;71;493.88330;calculated
+Cmaj7;6;C6;84;1046.50226;calculated
+Cmaj7;7;E6;88;1318.51023;calculated
+Cmaj7;8;B5;83;987.76660;calculated
+Cmaj7;9;C7;96;2093.00452;calculated
+Cmaj7;10;E7;100;2637.02046;calculated
+Cmaj7;11;B6;95;1975.53321;calculated
+Cmaj7;12;C8;108;4186.00904;calculated
+Cm7;0;C4;60;261.62557;calculated
+Cm7;1;D#4;63;311.12698;calculated
+Cm7;2;A#3;58;233.08188;calculated
+Cm7;3;C5;72;523.25113;calculated
+Cm7;4;D#5;75;622.25397;calculated
+Cm7;5;A#4;70;466.16376;calculated
+Cm7;6;C6;84;1046.50226;calculated
+Cm7;7;D#6;87;1244.50793;calculated
+Cm7;8;A#5;82;932.32752;calculated
+Cm7;9;C7;96;2093.00452;calculated
+Cm7;10;D#7;99;2489.01587;calculated
+Cm7;11;A#6;94;1864.65505;calculated
+Cm7;12;C8;108;4186.00904;calculated
+Caug;0;C4;60;261.62557;calculated
+Caug;1;E4;64;329.62756;calculated
+Caug;2;G#3;56;207.65235;calculated
+Caug;3;C5;72;523.25113;calculated
+Caug;4;E5;76;659.25511;calculated
+Caug;5;G#4;68;415.30470;calculated
+Caug;6;C6;84;1046.50226;calculated
+Caug;7;E6;88;1318.51023;calculated
+Caug;8;G#5;80;830.60940;calculated
+Caug;9;C7;96;2093.00452;calculated
+Caug;10;E7;100;2637.02046;calculated
+Caug;11;G#6;92;1661.21879;calculated
+Caug;12;C8;108;4186.00904;calculated
+Cdim;0;C4;60;261.62557;calculated
+Cdim;1;D#4;63;311.12698;calculated
+Cdim;2;A3;57;220.00000;calculated
+Cdim;3;C5;72;523.25113;calculated
+Cdim;4;D#5;75;622.25397;calculated
+Cdim;5;A4;69;440.00000;calculated
+Cdim;6;C6;84;1046.50226;calculated
+Cdim;7;D#6;87;1244.50793;calculated
+Cdim;8;A5;81;880.00000;calculated
+Cdim;9;C7;96;2093.00452;calculated
+Cdim;10;D#7;99;2489.01587;calculated
+Cdim;11;A6;93;1760.00000;calculated
+Cdim;12;C8;108;4186.00904;calculated
+Csus4;0;C4;60;261.62557;calculated
+Csus4;1;F4;65;349.22823;calculated
+Csus4;2;G3;55;195.99772;calculated
+Csus4;3;C5;72;523.25113;calculated
+Csus4;4;F5;77;698.45646;calculated
+Csus4;5;G4;67;391.99544;calculated
+Csus4;6;C6;84;1046.50226;calculated
+Csus4;7;F6;89;1396.91293;calculated
+Csus4;8;G5;79;783.99087;calculated
+Csus4;9;C7;96;2093.00452;calculated
+Csus4;10;F7;101;2793.82585;calculated
+Csus4;11;G6;91;1567.98174;calculated
+Csus4;12;C8;108;4186.00904;calculated
+Cadd9;0;C4;60;261.62557;estimated no3
+Cadd9;1;D4;62;293.66477;estimated no3
+Cadd9;2;G3;55;195.99772;estimated no3
+Cadd9;3;C5;72;523.25113;estimated no3
+Cadd9;4;D5;74;587.32954;estimated no3
+Cadd9;5;G4;67;391.99544;estimated no3
+Cadd9;6;C6;84;1046.50226;estimated no3
+Cadd9;7;D6;86;1174.65907;estimated no3
+Cadd9;8;G5;79;783.99087;estimated no3
+Cadd9;9;C7;96;2093.00452;estimated no3
+Cadd9;10;D7;98;2349.31814;estimated no3
+Cadd9;11;G6;91;1567.98174;estimated no3
+Cadd9;12;C8;108;4186.00904;estimated no3
+G;0;G3;55;195.99772;calculated
+G;1;B3;59;246.94165;calculated
+G;2;D4;62;293.66477;calculated
+G;3;G4;67;391.99544;calculated
+G;4;B4;71;493.88330;calculated
+G;5;D5;74;587.32954;calculated
+G;6;G5;79;783.99087;calculated
+G;7;B5;83;987.76660;calculated
+G;8;D6;86;1174.65907;calculated
+G;9;G6;91;1567.98174;calculated
+G;10;B6;95;1975.53321;calculated
+G;11;D7;98;2349.31814;calculated
+G;12;G7;103;3135.96349;calculated
+Gm;0;G3;55;195.99772;calculated
+Gm;1;A#3;58;233.08188;calculated
+Gm;2;D4;62;293.66477;calculated
+Gm;3;G4;67;391.99544;calculated
+Gm;4;A#4;70;466.16376;calculated
+Gm;5;D5;74;587.32954;calculated
+Gm;6;G5;79;783.99087;calculated
+Gm;7;A#5;82;932.32752;calculated
+Gm;8;D6;86;1174.65907;calculated
+Gm;9;G6;91;1567.98174;calculated
+Gm;10;A#6;94;1864.65505;calculated
+Gm;11;D7;98;2349.31814;calculated
+Gm;12;G7;103;3135.96349;calculated
+G7;0;G3;55;195.99772;calculated
+G7;1;B3;59;246.94165;calculated
+G7;2;F4;65;349.22823;calculated
+G7;3;G4;67;391.99544;calculated
+G7;4;B4;71;493.88330;calculated
+G7;5;F5;77;698.45646;calculated
+G7;6;G5;79;783.99087;calculated
+G7;7;B5;83;987.76660;calculated
+G7;8;F6;89;1396.91293;calculated
+G7;9;G6;91;1567.98174;calculated
+G7;10;B6;95;1975.53321;calculated
+G7;11;F7;101;2793.82585;calculated
+G7;12;G7;103;3135.96349;calculated
+Gmaj7;0;G3;55;195.99772;calculated
+Gmaj7;1;B3;59;246.94165;calculated
+Gmaj7;2;F#3;54;184.99721;calculated
+Gmaj7;3;G4;67;391.99544;calculated
+Gmaj7;4;B4;71;493.88330;calculated
+Gmaj7;5;F#4;66;369.99442;calculated
+Gmaj7;6;G5;79;783.99087;calculated
+Gmaj7;7;B5;83;987.76660;calculated
+Gmaj7;8;F#5;78;739.98885;calculated
+Gmaj7;9;G6;91;1567.98174;calculated
+Gmaj7;10;B6;95;1975.53321;calculated
+Gmaj7;11;F#6;90;1479.97769;calculated
+Gmaj7;12;G7;103;3135.96349;calculated
+Gm7;0;G3;55;195.99772;calculated
+Gm7;1;A#3;58;233.08188;calculated
+Gm7;2;F4;65;349.22823;calculated
+Gm7;3;G4;67;391.99544;calculated
+Gm7;4;A#4;70;466.16376;calculated
+Gm7;5;F5;77;698.45646;calculated
+Gm7;6;G5;79;783.99087;calculated
+Gm7;7;A#5;82;932.32752;calculated
+Gm7;8;F6;89;1396.91293;calculated
+Gm7;9;G6;91;1567.98174;calculated
+Gm7;10;A#6;94;1864.65505;calculated
+Gm7;11;F7;101;2793.82585;calculated
+Gm7;12;G7;103;3135.96349;calculated
+Gaug;0;G3;55;195.99772;calculated
+Gaug;1;B3;59;246.94165;calculated
+Gaug;2;D#4;63;311.12698;calculated
+Gaug;3;G4;67;391.99544;calculated
+Gaug;4;B4;71;493.88330;calculated
+Gaug;5;D#5;75;622.25397;calculated
+Gaug;6;G5;79;783.99087;calculated
+Gaug;7;B5;83;987.76660;calculated
+Gaug;8;D#6;87;1244.50793;calculated
+Gaug;9;G6;91;1567.98174;calculated
+Gaug;10;B6;95;1975.53321;calculated
+Gaug;11;D#7;99;2489.01587;calculated
+Gaug;12;G7;103;3135.96349;calculated
+Gdim;0;G3;55;195.99772;calculated
+Gdim;1;A#3;58;233.08188;calculated
+Gdim;2;E4;64;329.62756;calculated
+Gdim;3;G4;67;391.99544;calculated
+Gdim;4;A#4;70;466.16376;calculated
+Gdim;5;E5;76;659.25511;calculated
+Gdim;6;G5;79;783.99087;calculated
+Gdim;7;A#5;82;932.32752;calculated
+Gdim;8;E6;88;1318.51023;calculated
+Gdim;9;G6;91;1567.98174;calculated
+Gdim;10;A#6;94;1864.65505;calculated
+Gdim;11;E7;100;2637.02046;calculated
+Gdim;12;G7;103;3135.96349;calculated
+Gsus4;0;G3;55;195.99772;calculated
+Gsus4;1;C4;60;261.62557;calculated
+Gsus4;2;D4;62;293.66477;calculated
+Gsus4;3;G4;67;391.99544;calculated
+Gsus4;4;C5;72;523.25113;calculated
+Gsus4;5;D5;74;587.32954;calculated
+Gsus4;6;G5;79;783.99087;calculated
+Gsus4;7;C6;84;1046.50226;calculated
+Gsus4;8;D6;86;1174.65907;calculated
+Gsus4;9;G6;91;1567.98174;calculated
+Gsus4;10;C7;96;2093.00452;calculated
+Gsus4;11;D7;98;2349.31814;calculated
+Gsus4;12;G7;103;3135.96349;calculated
+Gadd9;0;G3;55;195.99772;estimated no3
+Gadd9;1;A3;57;220.00000;estimated no3
+Gadd9;2;D4;62;293.66477;estimated no3
+Gadd9;3;G4;67;391.99544;estimated no3
+Gadd9;4;A4;69;440.00000;estimated no3
+Gadd9;5;D5;74;587.32954;estimated no3
+Gadd9;6;G5;79;783.99087;estimated no3
+Gadd9;7;A5;81;880.00000;estimated no3
+Gadd9;8;D6;86;1174.65907;estimated no3
+Gadd9;9;G6;91;1567.98174;estimated no3
+Gadd9;10;A6;93;1760.00000;estimated no3
+Gadd9;11;D7;98;2349.31814;estimated no3
+Gadd9;12;G7;103;3135.96349;estimated no3
+D;0;D4;62;293.66477;calculated
+D;1;F#3;54;184.99721;calculated
+D;2;A3;57;220.00000;calculated
+D;3;D5;74;587.32954;calculated
+D;4;F#4;66;369.99442;calculated
+D;5;A4;69;440.00000;calculated
+D;6;D6;86;1174.65907;calculated
+D;7;F#5;78;739.98885;calculated
+D;8;A5;81;880.00000;calculated
+D;9;D7;98;2349.31814;calculated
+D;10;F#6;90;1479.97769;calculated
+D;11;A6;93;1760.00000;calculated
+D;12;D8;110;4698.63629;calculated
+Dm;0;D4;62;293.66477;calculated
+Dm;1;F4;65;349.22823;calculated
+Dm;2;A3;57;220.00000;calculated
+Dm;3;D5;74;587.32954;calculated
+Dm;4;F5;77;698.45646;calculated
+Dm;5;A4;69;440.00000;calculated
+Dm;6;D6;86;1174.65907;calculated
+Dm;7;F6;89;1396.91293;calculated
+Dm;8;A5;81;880.00000;calculated
+Dm;9;D7;98;2349.31814;calculated
+Dm;10;F7;101;2793.82585;calculated
+Dm;11;A6;93;1760.00000;calculated
+Dm;12;D8;110;4698.63629;calculated
+D7;0;D4;62;293.66477;calculated
+D7;1;F#3;54;184.99721;calculated
+D7;2;C4;60;261.62557;calculated
+D7;3;D5;74;587.32954;calculated
+D7;4;F#4;66;369.99442;calculated
+D7;5;C5;72;523.25113;calculated
+D7;6;D6;86;1174.65907;calculated
+D7;7;F#5;78;739.98885;calculated
+D7;8;C6;84;1046.50226;calculated
+D7;9;D7;98;2349.31814;calculated
+D7;10;F#6;90;1479.97769;calculated
+D7;11;C7;96;2093.00452;calculated
+D7;12;D8;110;4698.63629;calculated
+Dmaj7;0;D4;62;293.66477;calculated
+Dmaj7;1;F#3;54;184.99721;calculated
+Dmaj7;2;C#4;61;277.18263;calculated
+Dmaj7;3;D5;74;587.32954;calculated
+Dmaj7;4;F#4;66;369.99442;calculated
+Dmaj7;5;C#5;73;554.36526;calculated
+Dmaj7;6;D6;86;1174.65907;calculated
+Dmaj7;7;F#5;78;739.98885;calculated
+Dmaj7;8;C#6;85;1108.73052;calculated
+Dmaj7;9;D7;98;2349.31814;calculated
+Dmaj7;10;F#6;90;1479.97769;calculated
+Dmaj7;11;C#7;97;2217.46105;calculated
+Dmaj7;12;D8;110;4698.63629;calculated
+Dm7;0;D4;62;293.66477;calculated
+Dm7;1;F4;65;349.22823;calculated
+Dm7;2;C4;60;261.62557;calculated
+Dm7;3;D5;74;587.32954;calculated
+Dm7;4;F5;77;698.45646;calculated
+Dm7;5;C5;72;523.25113;calculated
+Dm7;6;D6;86;1174.65907;calculated
+Dm7;7;F6;89;1396.91293;calculated
+Dm7;8;C6;84;1046.50226;calculated
+Dm7;9;D7;98;2349.31814;calculated
+Dm7;10;F7;101;2793.82585;calculated
+Dm7;11;C7;96;2093.00452;calculated
+Dm7;12;D8;110;4698.63629;calculated
+Daug;0;D4;62;293.66477;calculated
+Daug;1;F#3;54;184.99721;calculated
+Daug;2;A#3;58;233.08188;calculated
+Daug;3;D5;74;587.32954;calculated
+Daug;4;F#4;66;369.99442;calculated
+Daug;5;A#4;70;466.16376;calculated
+Daug;6;D6;86;1174.65907;calculated
+Daug;7;F#5;78;739.98885;calculated
+Daug;8;A#5;82;932.32752;calculated
+Daug;9;D7;98;2349.31814;calculated
+Daug;10;F#6;90;1479.97769;calculated
+Daug;11;A#6;94;1864.65505;calculated
+Daug;12;D8;110;4698.63629;calculated
+Ddim;0;D4;62;293.66477;calculated
+Ddim;1;F4;65;349.22823;calculated
+Ddim;2;B3;59;246.94165;calculated
+Ddim;3;D5;74;587.32954;calculated
+Ddim;4;F5;77;698.45646;calculated
+Ddim;5;B4;71;493.88330;calculated
+Ddim;6;D6;86;1174.65907;calculated
+Ddim;7;F6;89;1396.91293;calculated
+Ddim;8;B5;83;987.76660;calculated
+Ddim;9;D7;98;2349.31814;calculated
+Ddim;10;F7;101;2793.82585;calculated
+Ddim;11;B6;95;1975.53321;calculated
+Ddim;12;D8;110;4698.63629;calculated
+Dsus4;0;D4;62;293.66477;calculated
+Dsus4;1;G3;55;195.99772;calculated
+Dsus4;2;A3;57;220.00000;calculated
+Dsus4;3;D5;74;587.32954;calculated
+Dsus4;4;G4;67;391.99544;calculated
+Dsus4;5;A4;69;440.00000;calculated
+Dsus4;6;D6;86;1174.65907;calculated
+Dsus4;7;G5;79;783.99087;calculated
+Dsus4;8;A5;81;880.00000;calculated
+Dsus4;9;D7;98;2349.31814;calculated
+Dsus4;10;G6;91;1567.98174;calculated
+Dsus4;11;A6;93;1760.00000;calculated
+Dsus4;12;D8;110;4698.63629;calculated
+Dadd9;0;D4;62;293.66477;estimated no3
+Dadd9;1;E4;64;329.62756;estimated no3
+Dadd9;2;A3;57;220.00000;estimated no3
+Dadd9;3;D5;74;587.32954;estimated no3
+Dadd9;4;E5;76;659.25511;estimated no3
+Dadd9;5;A4;69;440.00000;estimated no3
+Dadd9;6;D6;86;1174.65907;estimated no3
+Dadd9;7;E6;88;1318.51023;estimated no3
+Dadd9;8;A5;81;880.00000;estimated no3
+Dadd9;9;D7;98;2349.31814;estimated no3
+Dadd9;10;E7;100;2637.02046;estimated no3
+Dadd9;11;A6;93;1760.00000;estimated no3
+Dadd9;12;D8;110;4698.63629;estimated no3
+A;0;A3;57;220.00000;calculated
+A;1;C#4;61;277.18263;calculated
+A;2;E4;64;329.62756;calculated
+A;3;A4;69;440.00000;calculated
+A;4;C#5;73;554.36526;calculated
+A;5;E5;76;659.25511;calculated
+A;6;A5;81;880.00000;calculated
+A;7;C#6;85;1108.73052;calculated
+A;8;E6;88;1318.51023;calculated
+A;9;A6;93;1760.00000;calculated
+A;10;C#7;97;2217.46105;calculated
+A;11;E7;100;2637.02046;calculated
+A;12;A7;105;3520.00000;calculated
+Am;0;A3;57;220.00000;calculated
+Am;1;C4;60;261.62557;calculated
+Am;2;E4;64;329.62756;calculated
+Am;3;A4;69;440.00000;calculated
+Am;4;C5;72;523.25113;calculated
+Am;5;E5;76;659.25511;calculated
+Am;6;A5;81;880.00000;calculated
+Am;7;C6;84;1046.50226;calculated
+Am;8;E6;88;1318.51023;calculated
+Am;9;A6;93;1760.00000;calculated
+Am;10;C7;96;2093.00452;calculated
+Am;11;E7;100;2637.02046;calculated
+Am;12;A7;105;3520.00000;calculated
+A7;0;A3;57;220.00000;calculated
+A7;1;C#4;61;277.18263;calculated
+A7;2;G3;55;195.99772;calculated
+A7;3;A4;69;440.00000;calculated
+A7;4;C#5;73;554.36526;calculated
+A7;5;G4;67;391.99544;calculated
+A7;6;A5;81;880.00000;calculated
+A7;7;C#6;85;1108.73052;calculated
+A7;8;G5;79;783.99087;calculated
+A7;9;A6;93;1760.00000;calculated
+A7;10;C#7;97;2217.46105;calculated
+A7;11;G6;91;1567.98174;calculated
+A7;12;A7;105;3520.00000;calculated
+Amaj7;0;A3;57;220.00000;calculated
+Amaj7;1;C#4;61;277.18263;calculated
+Amaj7;2;G#3;56;207.65235;calculated
+Amaj7;3;A4;69;440.00000;calculated
+Amaj7;4;C#5;73;554.36526;calculated
+Amaj7;5;G#4;68;415.30470;calculated
+Amaj7;6;A5;81;880.00000;calculated
+Amaj7;7;C#6;85;1108.73052;calculated
+Amaj7;8;G#5;80;830.60940;calculated
+Amaj7;9;A6;93;1760.00000;calculated
+Amaj7;10;C#7;97;2217.46105;calculated
+Amaj7;11;G#6;92;1661.21879;calculated
+Amaj7;12;A7;105;3520.00000;calculated
+Am7;0;A3;57;220.00000;calculated
+Am7;1;C4;60;261.62557;calculated
+Am7;2;G3;55;195.99772;calculated
+Am7;3;A4;69;440.00000;calculated
+Am7;4;C5;72;523.25113;calculated
+Am7;5;G4;67;391.99544;calculated
+Am7;6;A5;81;880.00000;calculated
+Am7;7;C6;84;1046.50226;calculated
+Am7;8;G5;79;783.99087;calculated
+Am7;9;A6;93;1760.00000;calculated
+Am7;10;C7;96;2093.00452;calculated
+Am7;11;G6;91;1567.98174;calculated
+Am7;12;A7;105;3520.00000;calculated
+Aaug;0;A3;57;220.00000;calculated
+Aaug;1;C#4;61;277.18263;calculated
+Aaug;2;F4;65;349.22823;calculated
+Aaug;3;A4;69;440.00000;calculated
+Aaug;4;C#5;73;554.36526;calculated
+Aaug;5;F5;77;698.45646;calculated
+Aaug;6;A5;81;880.00000;calculated
+Aaug;7;C#6;85;1108.73052;calculated
+Aaug;8;F6;89;1396.91293;calculated
+Aaug;9;A6;93;1760.00000;calculated
+Aaug;10;C#7;97;2217.46105;calculated
+Aaug;11;F7;101;2793.82585;calculated
+Aaug;12;A7;105;3520.00000;calculated
+Adim;0;A3;57;220.00000;calculated
+Adim;1;C4;60;261.62557;calculated
+Adim;2;F#3;54;184.99721;calculated
+Adim;3;A4;69;440.00000;calculated
+Adim;4;C5;72;523.25113;calculated
+Adim;5;F#4;66;369.99442;calculated
+Adim;6;A5;81;880.00000;calculated
+Adim;7;C6;84;1046.50226;calculated
+Adim;8;F#5;78;739.98885;calculated
+Adim;9;A6;93;1760.00000;calculated
+Adim;10;C7;96;2093.00452;calculated
+Adim;11;F#6;90;1479.97769;calculated
+Adim;12;A7;105;3520.00000;calculated
+Asus4;0;A3;57;220.00000;calculated
+Asus4;1;D4;62;293.66477;calculated
+Asus4;2;E4;64;329.62756;calculated
+Asus4;3;A4;69;440.00000;calculated
+Asus4;4;D5;74;587.32954;calculated
+Asus4;5;E5;76;659.25511;calculated
+Asus4;6;A5;81;880.00000;calculated
+Asus4;7;D6;86;1174.65907;calculated
+Asus4;8;E6;88;1318.51023;calculated
+Asus4;9;A6;93;1760.00000;calculated
+Asus4;10;D7;98;2349.31814;calculated
+Asus4;11;E7;100;2637.02046;calculated
+Asus4;12;A7;105;3520.00000;calculated
+Aadd9;0;A3;57;220.00000;estimated no3
+Aadd9;1;B3;59;246.94165;estimated no3
+Aadd9;2;E4;64;329.62756;estimated no3
+Aadd9;3;A4;69;440.00000;estimated no3
+Aadd9;4;B4;71;493.88330;estimated no3
+Aadd9;5;E5;76;659.25511;estimated no3
+Aadd9;6;A5;81;880.00000;estimated no3
+Aadd9;7;B5;83;987.76660;estimated no3
+Aadd9;8;E6;88;1318.51023;estimated no3
+Aadd9;9;A6;93;1760.00000;estimated no3
+Aadd9;10;B6;95;1975.53321;estimated no3
+Aadd9;11;E7;100;2637.02046;estimated no3
+Aadd9;12;A7;105;3520.00000;estimated no3
+E;0;E4;64;329.62756;calculated
+E;1;G#3;56;207.65235;calculated
+E;2;B3;59;246.94165;calculated
+E;3;E5;76;659.25511;calculated
+E;4;G#4;68;415.30470;calculated
+E;5;B4;71;493.88330;calculated
+E;6;E6;88;1318.51023;calculated
+E;7;G#5;80;830.60940;calculated
+E;8;B5;83;987.76660;calculated
+E;9;E7;100;2637.02046;calculated
+E;10;G#6;92;1661.21879;calculated
+E;11;B6;95;1975.53321;calculated
+E;12;E8;112;5274.04091;calculated
+Em;0;E4;64;329.62756;calculated
+Em;1;G3;55;195.99772;calculated
+Em;2;B3;59;246.94165;calculated
+Em;3;E5;76;659.25511;calculated
+Em;4;G4;67;391.99544;calculated
+Em;5;B4;71;493.88330;calculated
+Em;6;E6;88;1318.51023;calculated
+Em;7;G5;79;783.99087;calculated
+Em;8;B5;83;987.76660;calculated
+Em;9;E7;100;2637.02046;calculated
+Em;10;G6;91;1567.98174;calculated
+Em;11;B6;95;1975.53321;calculated
+Em;12;E8;112;5274.04091;calculated
+E7;0;E4;64;329.62756;calculated
+E7;1;G#3;56;207.65235;calculated
+E7;2;D4;62;293.66477;calculated
+E7;3;E5;76;659.25511;calculated
+E7;4;G#4;68;415.30470;calculated
+E7;5;D5;74;587.32954;calculated
+E7;6;E6;88;1318.51023;calculated
+E7;7;G#5;80;830.60940;calculated
+E7;8;D6;86;1174.65907;calculated
+E7;9;E7;100;2637.02046;calculated
+E7;10;G#6;92;1661.21879;calculated
+E7;11;D7;98;2349.31814;calculated
+E7;12;E8;112;5274.04091;calculated
+Emaj7;0;E4;64;329.62756;calculated
+Emaj7;1;G#3;56;207.65235;calculated
+Emaj7;2;D#4;63;311.12698;calculated
+Emaj7;3;E5;76;659.25511;calculated
+Emaj7;4;G#4;68;415.30470;calculated
+Emaj7;5;D#5;75;622.25397;calculated
+Emaj7;6;E6;88;1318.51023;calculated
+Emaj7;7;G#5;80;830.60940;calculated
+Emaj7;8;D#6;87;1244.50793;calculated
+Emaj7;9;E7;100;2637.02046;calculated
+Emaj7;10;G#6;92;1661.21879;calculated
+Emaj7;11;D#7;99;2489.01587;calculated
+Emaj7;12;E8;112;5274.04091;calculated
+Em7;0;E4;64;329.62756;calculated
+Em7;1;G3;55;195.99772;calculated
+Em7;2;D4;62;293.66477;calculated
+Em7;3;E5;76;659.25511;calculated
+Em7;4;G4;67;391.99544;calculated
+Em7;5;D5;74;587.32954;calculated
+Em7;6;E6;88;1318.51023;calculated
+Em7;7;G5;79;783.99087;calculated
+Em7;8;D6;86;1174.65907;calculated
+Em7;9;E7;100;2637.02046;calculated
+Em7;10;G6;91;1567.98174;calculated
+Em7;11;D7;98;2349.31814;calculated
+Em7;12;E8;112;5274.04091;calculated
+Eaug;0;E4;64;329.62756;calculated
+Eaug;1;G#3;56;207.65235;calculated
+Eaug;2;C4;60;261.62557;calculated
+Eaug;3;E5;76;659.25511;calculated
+Eaug;4;G#4;68;415.30470;calculated
+Eaug;5;C5;72;523.25113;calculated
+Eaug;6;E6;88;1318.51023;calculated
+Eaug;7;G#5;80;830.60940;calculated
+Eaug;8;C6;84;1046.50226;calculated
+Eaug;9;E7;100;2637.02046;calculated
+Eaug;10;G#6;92;1661.21879;calculated
+Eaug;11;C7;96;2093.00452;calculated
+Eaug;12;E8;112;5274.04091;calculated
+Edim;0;E4;64;329.62756;calculated
+Edim;1;G3;55;195.99772;calculated
+Edim;2;C#4;61;277.18263;calculated
+Edim;3;E5;76;659.25511;calculated
+Edim;4;G4;67;391.99544;calculated
+Edim;5;C#5;73;554.36526;calculated
+Edim;6;E6;88;1318.51023;calculated
+Edim;7;G5;79;783.99087;calculated
+Edim;8;C#6;85;1108.73052;calculated
+Edim;9;E7;100;2637.02046;calculated
+Edim;10;G6;91;1567.98174;calculated
+Edim;11;C#7;97;2217.46105;calculated
+Edim;12;E8;112;5274.04091;calculated
+Esus4;0;E4;64;329.62756;calculated
+Esus4;1;A3;57;220.00000;calculated
+Esus4;2;B3;59;246.94165;calculated
+Esus4;3;E5;76;659.25511;calculated
+Esus4;4;A4;69;440.00000;calculated
+Esus4;5;B4;71;493.88330;calculated
+Esus4;6;E6;88;1318.51023;calculated
+Esus4;7;A5;81;880.00000;calculated
+Esus4;8;B5;83;987.76660;calculated
+Esus4;9;E7;100;2637.02046;calculated
+Esus4;10;A6;93;1760.00000;calculated
+Esus4;11;B6;95;1975.53321;calculated
+Esus4;12;E8;112;5274.04091;calculated
+Eadd9;0;E4;64;329.62756;estimated no3
+Eadd9;1;F#3;54;184.99721;estimated no3
+Eadd9;2;B3;59;246.94165;estimated no3
+Eadd9;3;E5;76;659.25511;estimated no3
+Eadd9;4;F#4;66;369.99442;estimated no3
+Eadd9;5;B4;71;493.88330;estimated no3
+Eadd9;6;E6;88;1318.51023;estimated no3
+Eadd9;7;F#5;78;739.98885;estimated no3
+Eadd9;8;B5;83;987.76660;estimated no3
+Eadd9;9;E7;100;2637.02046;estimated no3
+Eadd9;10;F#6;90;1479.97769;estimated no3
+Eadd9;11;B6;95;1975.53321;estimated no3
+Eadd9;12;E8;112;5274.04091;estimated no3
+B;0;B3;59;246.94165;calculated
+B;1;D#4;63;311.12698;calculated
+B;2;F#3;54;184.99721;calculated
+B;3;B4;71;493.88330;calculated
+B;4;D#5;75;622.25397;calculated
+B;5;F#4;66;369.99442;calculated
+B;6;B5;83;987.76660;calculated
+B;7;D#6;87;1244.50793;calculated
+B;8;F#5;78;739.98885;calculated
+B;9;B6;95;1975.53321;calculated
+B;10;D#7;99;2489.01587;calculated
+B;11;F#6;90;1479.97769;calculated
+B;12;B7;107;3951.06641;calculated
+Bm;0;B3;59;246.94165;calculated
+Bm;1;D4;62;293.66477;calculated
+Bm;2;F#3;54;184.99721;calculated
+Bm;3;B4;71;493.88330;calculated
+Bm;4;D5;74;587.32954;calculated
+Bm;5;F#4;66;369.99442;calculated
+Bm;6;B5;83;987.76660;calculated
+Bm;7;D6;86;1174.65907;calculated
+Bm;8;F#5;78;739.98885;calculated
+Bm;9;B6;95;1975.53321;calculated
+Bm;10;D7;98;2349.31814;calculated
+Bm;11;F#6;90;1479.97769;calculated
+Bm;12;B7;107;3951.06641;calculated
+B7;0;B3;59;246.94165;calculated
+B7;1;D#4;63;311.12698;calculated
+B7;2;A3;57;220.00000;calculated
+B7;3;B4;71;493.88330;calculated
+B7;4;D#5;75;622.25397;calculated
+B7;5;A4;69;440.00000;calculated
+B7;6;B5;83;987.76660;calculated
+B7;7;D#6;87;1244.50793;calculated
+B7;8;A5;81;880.00000;calculated
+B7;9;B6;95;1975.53321;calculated
+B7;10;D#7;99;2489.01587;calculated
+B7;11;A6;93;1760.00000;calculated
+B7;12;B7;107;3951.06641;calculated
+Bmaj7;0;B3;59;246.94165;calculated
+Bmaj7;1;D#4;63;311.12698;calculated
+Bmaj7;2;A#3;58;233.08188;calculated
+Bmaj7;3;B4;71;493.88330;calculated
+Bmaj7;4;D#5;75;622.25397;calculated
+Bmaj7;5;A#4;70;466.16376;calculated
+Bmaj7;6;B5;83;987.76660;calculated
+Bmaj7;7;D#6;87;1244.50793;calculated
+Bmaj7;8;A#5;82;932.32752;calculated
+Bmaj7;9;B6;95;1975.53321;calculated
+Bmaj7;10;D#7;99;2489.01587;calculated
+Bmaj7;11;A#6;94;1864.65505;calculated
+Bmaj7;12;B7;107;3951.06641;calculated
+Bm7;0;B3;59;246.94165;calculated
+Bm7;1;D4;62;293.66477;calculated
+Bm7;2;A3;57;220.00000;calculated
+Bm7;3;B4;71;493.88330;calculated
+Bm7;4;D5;74;587.32954;calculated
+Bm7;5;A4;69;440.00000;calculated
+Bm7;6;B5;83;987.76660;calculated
+Bm7;7;D6;86;1174.65907;calculated
+Bm7;8;A5;81;880.00000;calculated
+Bm7;9;B6;95;1975.53321;calculated
+Bm7;10;D7;98;2349.31814;calculated
+Bm7;11;A6;93;1760.00000;calculated
+Bm7;12;B7;107;3951.06641;calculated
+Baug;0;B3;59;246.94165;calculated
+Baug;1;D#4;63;311.12698;calculated
+Baug;2;G3;55;195.99772;calculated
+Baug;3;B4;71;493.88330;calculated
+Baug;4;D#5;75;622.25397;calculated
+Baug;5;G4;67;391.99544;calculated
+Baug;6;B5;83;987.76660;calculated
+Baug;7;D#6;87;1244.50793;calculated
+Baug;8;G5;79;783.99087;calculated
+Baug;9;B6;95;1975.53321;calculated
+Baug;10;D#7;99;2489.01587;calculated
+Baug;11;G6;91;1567.98174;calculated
+Baug;12;B7;107;3951.06641;calculated
+Bdim;0;B3;59;246.94165;calculated
+Bdim;1;D4;62;293.66477;calculated
+Bdim;2;G#3;56;207.65235;calculated
+Bdim;3;B4;71;493.88330;calculated
+Bdim;4;D5;74;587.32954;calculated
+Bdim;5;G#4;68;415.30470;calculated
+Bdim;6;B5;83;987.76660;calculated
+Bdim;7;D6;86;1174.65907;calculated
+Bdim;8;G#5;80;830.60940;calculated
+Bdim;9;B6;95;1975.53321;calculated
+Bdim;10;D7;98;2349.31814;calculated
+Bdim;11;G#6;92;1661.21879;calculated
+Bdim;12;B7;107;3951.06641;calculated
+Bsus4;0;B3;59;246.94165;calculated
+Bsus4;1;E4;64;329.62756;calculated
+Bsus4;2;F#3;54;184.99721;calculated
+Bsus4;3;B4;71;493.88330;calculated
+Bsus4;4;E5;76;659.25511;calculated
+Bsus4;5;F#4;66;369.99442;calculated
+Bsus4;6;B5;83;987.76660;calculated
+Bsus4;7;E6;88;1318.51023;calculated
+Bsus4;8;F#5;78;739.98885;calculated
+Bsus4;9;B6;95;1975.53321;calculated
+Bsus4;10;E7;100;2637.02046;calculated
+Bsus4;11;F#6;90;1479.97769;calculated
+Bsus4;12;B7;107;3951.06641;calculated
+Badd9;0;B3;59;246.94165;estimated no3
+Badd9;1;C#4;61;277.18263;estimated no3
+Badd9;2;F#3;54;184.99721;estimated no3
+Badd9;3;B4;71;493.88330;estimated no3
+Badd9;4;C#5;73;554.36526;estimated no3
+Badd9;5;F#4;66;369.99442;estimated no3
+Badd9;6;B5;83;987.76660;estimated no3
+Badd9;7;C#6;85;1108.73052;estimated no3
+Badd9;8;F#5;78;739.98885;estimated no3
+Badd9;9;B6;95;1975.53321;estimated no3
+Badd9;10;C#7;97;2217.46105;estimated no3
+Badd9;11;F#6;90;1479.97769;estimated no3
+Badd9;12;B7;107;3951.06641;estimated no3
+F#;0;F#3;54;184.99721;calculated
+F#;1;A#3;58;233.08188;calculated
+F#;2;C#4;61;277.18263;calculated
+F#;3;F#4;66;369.99442;calculated
+F#;4;A#4;70;466.16376;calculated
+F#;5;C#5;73;554.36526;calculated
+F#;6;F#5;78;739.98885;calculated
+F#;7;A#5;82;932.32752;calculated
+F#;8;C#6;85;1108.73052;calculated
+F#;9;F#6;90;1479.97769;calculated
+F#;10;A#6;94;1864.65505;calculated
+F#;11;C#7;97;2217.46105;calculated
+F#;12;F#7;102;2959.95538;calculated
+F#m;0;F#3;54;184.99721;calculated
+F#m;1;A3;57;220.00000;calculated
+F#m;2;C#4;61;277.18263;calculated
+F#m;3;F#4;66;369.99442;calculated
+F#m;4;A4;69;440.00000;calculated
+F#m;5;C#5;73;554.36526;calculated
+F#m;6;F#5;78;739.98885;calculated
+F#m;7;A5;81;880.00000;calculated
+F#m;8;C#6;85;1108.73052;calculated
+F#m;9;F#6;90;1479.97769;calculated
+F#m;10;A6;93;1760.00000;calculated
+F#m;11;C#7;97;2217.46105;calculated
+F#m;12;F#7;102;2959.95538;calculated
+F#7;0;F#3;54;184.99721;calculated
+F#7;1;A#3;58;233.08188;calculated
+F#7;2;E4;64;329.62756;calculated
+F#7;3;F#4;66;369.99442;calculated
+F#7;4;A#4;70;466.16376;calculated
+F#7;5;E5;76;659.25511;calculated
+F#7;6;F#5;78;739.98885;calculated
+F#7;7;A#5;82;932.32752;calculated
+F#7;8;E6;88;1318.51023;calculated
+F#7;9;F#6;90;1479.97769;calculated
+F#7;10;A#6;94;1864.65505;calculated
+F#7;11;E7;100;2637.02046;calculated
+F#7;12;F#7;102;2959.95538;calculated
+F#maj7;0;F#3;54;184.99721;calculated
+F#maj7;1;A#3;58;233.08188;calculated
+F#maj7;2;F4;65;349.22823;calculated
+F#maj7;3;F#4;66;369.99442;calculated
+F#maj7;4;A#4;70;466.16376;calculated
+F#maj7;5;F5;77;698.45646;calculated
+F#maj7;6;F#5;78;739.98885;calculated
+F#maj7;7;A#5;82;932.32752;calculated
+F#maj7;8;F6;89;1396.91293;calculated
+F#maj7;9;F#6;90;1479.97769;calculated
+F#maj7;10;A#6;94;1864.65505;calculated
+F#maj7;11;F7;101;2793.82585;calculated
+F#maj7;12;F#7;102;2959.95538;calculated
+F#m7;0;F#3;54;184.99721;calculated
+F#m7;1;A3;57;220.00000;calculated
+F#m7;2;E4;64;329.62756;calculated
+F#m7;3;F#4;66;369.99442;calculated
+F#m7;4;A4;69;440.00000;calculated
+F#m7;5;E5;76;659.25511;calculated
+F#m7;6;F#5;78;739.98885;calculated
+F#m7;7;A5;81;880.00000;calculated
+F#m7;8;E6;88;1318.51023;calculated
+F#m7;9;F#6;90;1479.97769;calculated
+F#m7;10;A6;93;1760.00000;calculated
+F#m7;11;E7;100;2637.02046;calculated
+F#m7;12;F#7;102;2959.95538;calculated
+F#aug;0;F#3;54;184.99721;calculated
+F#aug;1;A#3;58;233.08188;calculated
+F#aug;2;D4;62;293.66477;calculated
+F#aug;3;F#4;66;369.99442;calculated
+F#aug;4;A#4;70;466.16376;calculated
+F#aug;5;D5;74;587.32954;calculated
+F#aug;6;F#5;78;739.98885;calculated
+F#aug;7;A#5;82;932.32752;calculated
+F#aug;8;D6;86;1174.65907;calculated
+F#aug;9;F#6;90;1479.97769;calculated
+F#aug;10;A#6;94;1864.65505;calculated
+F#aug;11;D7;98;2349.31814;calculated
+F#aug;12;F#7;102;2959.95538;calculated
+F#dim;0;F#3;54;184.99721;calculated
+F#dim;1;A3;57;220.00000;calculated
+F#dim;2;D#4;63;311.12698;calculated
+F#dim;3;F#4;66;369.99442;calculated
+F#dim;4;A4;69;440.00000;calculated
+F#dim;5;D#5;75;622.25397;calculated
+F#dim;6;F#5;78;739.98885;calculated
+F#dim;7;A5;81;880.00000;calculated
+F#dim;8;D#6;87;1244.50793;calculated
+F#dim;9;F#6;90;1479.97769;calculated
+F#dim;10;A6;93;1760.00000;calculated
+F#dim;11;D#7;99;2489.01587;calculated
+F#dim;12;F#7;102;2959.95538;calculated
+F#sus4;0;F#3;54;184.99721;calculated
+F#sus4;1;B3;59;246.94165;calculated
+F#sus4;2;C#4;61;277.18263;calculated
+F#sus4;3;F#4;66;369.99442;calculated
+F#sus4;4;B4;71;493.88330;calculated
+F#sus4;5;C#5;73;554.36526;calculated
+F#sus4;6;F#5;78;739.98885;calculated
+F#sus4;7;B5;83;987.76660;calculated
+F#sus4;8;C#6;85;1108.73052;calculated
+F#sus4;9;F#6;90;1479.97769;calculated
+F#sus4;10;B6;95;1975.53321;calculated
+F#sus4;11;C#7;97;2217.46105;calculated
+F#sus4;12;F#7;102;2959.95538;calculated
+F#add9;0;F#3;54;184.99721;estimated no3
+F#add9;1;G#3;56;207.65235;estimated no3
+F#add9;2;C#4;61;277.18263;estimated no3
+F#add9;3;F#4;66;369.99442;estimated no3
+F#add9;4;G#4;68;415.30470;estimated no3
+F#add9;5;C#5;73;554.36526;estimated no3
+F#add9;6;F#5;78;739.98885;estimated no3
+F#add9;7;G#5;80;830.60940;estimated no3
+F#add9;8;C#6;85;1108.73052;estimated no3
+F#add9;9;F#6;90;1479.97769;estimated no3
+F#add9;10;G#6;92;1661.21879;estimated no3
+F#add9;11;C#7;97;2217.46105;estimated no3
+F#add9;12;F#7;102;2959.95538;estimated no3

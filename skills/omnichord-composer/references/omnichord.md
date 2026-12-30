@@ -1,164 +1,166 @@
-# Omnichord • guia de timbres, frequências e execução
+# Omnichord • voices, frequencies, and performance
 
-O **Suzuki OM-108** é a referência para a placa, os dez pares de vozes, os ritmos e a afinação desta skill. O OM-84 é a principal referência histórica para a harpa de pulso. A última seção compara as gerações antigas. O objetivo é escrever trilhas originais com o gesto e as cores desse instrumento.
+The **Suzuki OM-108** is the reference for the strumplate, ten voice pairs, rhythms, and tuning. The OM-84 supplies the historical reference for the pulse harp. Section 7 compares earlier generations.
 
-**Como ler os dados.** As funções e os limites do aparelho vêm do [manual de operação, páginas impressas 14–52](https://www.suzukimusic.co.uk/omnichord-heaven/downloads/manuals/OM-108_Owners_Guide.pdf#page=15) e da [apresentação técnica da Suzuki](https://www.suzuki-music.co.jp/special/omnichord_om-108/en/). As frequências das notas nas tabelas são cálculos de temperamento igual. As curvas, os valores de síntese e os espectros medidos neste projeto pertencem à emulação. Não encontrei nas fontes consultadas uma caracterização laboratorial de cada circuito, tecla e amostra PCM. Para comparar fidelidade, seria preciso gravar saídas isoladas do aparelho.
+**Reading the data.** Hardware features and limits come from [the owner’s manual, printed pages 14–52](https://www.suzukimusic.co.uk/omnichord-heaven/downloads/manuals/OM-108_Owners_Guide.pdf#page=15) and [Suzuki’s product overview](https://www.suzuki-music.co.jp/special/omnichord_om-108/en/). The note frequencies are equal-temperament calculations. The synthesis parameters and spectra below describe this software. Comparing them with an individual instrument requires isolated recordings of its outputs.
 
-## 1. O gesto que define o som
+## 1. The gesture behind the sound
 
-A mão esquerda seleciona uma harmonia. A direita percorre uma placa sensível ao toque, chamada *strumplate*. A placa repete três componentes do acorde por quatro oitavas e termina com o primeiro componente quatro oitavas acima. A velocidade do dedo determina o intervalo entre ataques. Um toque isolado destaca uma nota, uma série de toques desenha um arpejo e o contato prolongado permite que uma voz contínua permaneça soando. O controle de sustain afeta as duas camadas juntas. O volume de cada camada é independente. [Suzuki, execução na placa](https://www.suzuki-music.co.jp/manual/om-108_en/OM-108_En/Play_En/Play_En-10.htm)
+Choose a chord with the left hand and sweep the touch-sensitive strumplate with the right. The plate repeats three components of the chord through four octaves, ending four octaves above the first contact. Finger speed sets the spacing between attacks. Tap for a single note, alternate fingers for an arpeggio, or hold contact for a continuous voice. Sustain affects both layers, each with its own volume. [Suzuki’s playing instructions](https://www.suzuki-music.co.jp/manual/om-108_en/OM-108_En/Play_En/Play_En-10.htm)
 
-A página 49 do manual mostra as notas em **grupos de fá sustenido a fá**. O modelo usa o primeiro grupo F#3–F4. Mantém a ordem dos graus mesmo quando uma nota cruza o limite e volta uma oitava. Essa é a diferença que se ouve ao trocar de acorde sem mudar o movimento dos dedos. [Suzuki, diagrama da placa](https://www.suzuki-music.co.jp/manual/om-108_en/OM-108_En/Appendix_En/Appendix_En-35.htm)
+Page 49 of the manual groups notes **from F♯ through F**. The model starts with F♯3–F4 and preserves the order of chord degrees when a pitch wraps down an octave. This explains why the same gesture can sound different after a chord change. [Strumplate diagrams](https://www.suzuki-music.co.jp/manual/om-108_en/OM-108_En/Appendix_En/Appendix_En-35.htm)
 
-| Acorde | Posições 0 a 2 | 3 a 5 | 6 a 8 | 9 a 11 | 12 |
+| Chord | Contacts 0–2 | 3–5 | 6–8 | 9–11 | 12 |
 |---|---|---|---|---|---|
 | G | G3 B3 D4 | G4 B4 D5 | G5 B5 D6 | G6 B6 D7 | G7 |
 | C | C4 E4 G3 | C5 E5 G4 | C6 E6 G5 | C7 E7 G6 | C8 |
 
-Para conferir outras cifras, [placa.csv](placa.csv) contém 1.404 posições calculadas, uma linha por acorde e contato. Os dois desenhos acima são os exemplos publicados. O restante extrapola a mesma regra. As posições de 0 a 12 são índices do programa.
+[strumplate.csv](strumplate.csv) lists 1,404 calculated positions, one per chord and contact. The two rows above are the published examples. The others apply the same rule. The program indexes contacts from 0 to 12.
 
-## 2. As dez seleções e suas camadas
+## 2. Ten voice pairs
 
-Os nomes e pares vêm da [tabela de vozes da Suzuki](https://www.suzuki-music.co.jp/manual/om-108_en/OM-108_En/Appendix_En/Appendix_En-36.htm). No aparelho, Omni 1 e 2 compartilham a geração analógica do pulso clássico. Os demais timbres principais usam PCM, isto é, som digital amostrado. O sintetizador Python gera cada camada por fórmulas, sem copiar amostras. Os tempos indicam onde ouvir cada opção em **Dez timbres**, sempre com o mesmo gesto em sol maior.
+The pairings follow [Suzuki’s voice table](https://www.suzuki-music.co.jp/manual/om-108_en/OM-108_En/Appendix_En/Appendix_En-36.htm). The physical Omni 1 and 2 settings share an analog pulse generator. Other main voices use digital PCM samples. The Python engine synthesizes each layer. The times below refer to the **Ten Voices** demo, which repeats a gesture in G major.
 
-| Início | Seletor e código | Camada principal | Camada secundária | Sugestão de execução |
+| Start | Setting and code | Main layer | Secondary layer | Playing idea |
 |---|---|---|---|---|
-| 0 s | Omni 1 · omni1 | Mellow Pulse | Tremolo Pulse | Rasgueado curto, com leve pulsação no fim |
-| 3 s | Omni 2 · omni2 | Mellow Pulse | Synth Strings | Abrir o gesto sobre o acorde e deixar as cordas aparecerem |
-| 6 s | Harp · harp | Harpa orquestral | Synth Strings | Variar direção e extensão do gesto |
-| 9 s | Celeste · celeste | Celesta percutida | Synth Strings | Poucos ataques agudos e bastante espaço |
-| 12 s | A. Piano · piano | Piano de cauda | Synth Strings | Alternar grupos rápidos com uma nota sustentada |
-| 15 s | Guitar · guitar | Violão de aço | Cordas em oitavas | Abafar entre batidas |
-| 18 s | FM Piano · fm | Piano elétrico digital | Mellow Synth Pad | Usar a camada macia para prolongar a harmonia |
-| 21 s | Organ · organ | Órgão com chorus | Cordas em oitavas | Sustentar contatos e evitar acúmulo de graves |
-| 24 s | Vibes · vibes | Vibrafone | Synth Strings | Tocar pontos separados como baquetas |
-| 27 s | Banjo · banjo | Banjo de cinco cordas | Synth Strings | Alternar dedos com notas curtas |
+| 0 s | Omni 1 · omni1 | Mellow pulse | Tremolo pulse | Short strum with a pulsing tail |
+| 3 s | Omni 2 · omni2 | Mellow pulse | Synth strings | Leave room for the strings to swell |
+| 6 s | Harp · harp | Concert harp | Synth strings | Vary the direction and reach |
+| 9 s | Celeste · celeste | Struck celesta | Synth strings | Sparse high taps |
+| 12 s | A. Piano · piano | Grand piano | Synth strings | Alternate quick groups and long notes |
+| 15 s | Guitar · guitar | Steel-string guitar | Octave strings | Damp between strokes |
+| 18 s | FM Piano · fm | Digital electric piano | Mellow synth pad | Let the pad extend the harmony |
+| 21 s | Organ · organ | Organ with chorus | Octave strings | Hold notes and keep the bass clear |
+| 24 s | Vibes · vibes | Vibraphone | Synth strings | Separate taps like mallet strikes |
+| 27 s | Banjo · banjo | Five-string banjo | Synth strings | Alternate fingers rapidly |
 
-**Teste útil.** Com `sub` em zero, os dois Omni em modo placa têm a mesma voz principal. Ao subir esse controle, o primeiro ganha oscilação de volume, enquanto o segundo ganha uma camada com ataque mais lento. No manual, órgão, cordas e pad aparecem como vozes contínuas. As demais decaem. A placa física também permite isolar a voz secundária zerando Main.
+With `sub` at zero, both Omni settings have the same main plate sound. Raising it adds a rhythmic fluctuation to the first and a slowly emerging layer to the second. The hardware manual identifies organ, strings, and pad as continuous sounds. Other voices decay. Turn Main down to isolate the secondary layer.
 
-## 3. Afinação, alcance e parciais
+## 3. Tuning, range, and partials
 
-O ajuste de fábrica é **A4 = 440 Hz**. O OM-108 permite 434–446 Hz em passos de 1 Hz. A transposição de acordes e placa vai de −6 a +6 semitons. A melodia do teclado tem mudança independente de uma oitava para baixo ou para cima. [Manual, pp. 32–36](https://www.suzukimusic.co.uk/omnichord-heaven/downloads/manuals/OM-108_Owners_Guide.pdf#page=33)
+The factory setting is **A4 = 440 Hz**. The OM-108 supports 434–446 Hz in 1 Hz steps. Chord and plate transposition runs from −6 to +6 semitones. The keyboard has an independent octave shift up or down. [Manual, pp. 32–36](https://www.suzukimusic.co.uk/omnichord-heaven/downloads/manuals/OM-108_Owners_Guide.pdf#page=33)
 
-Usamos C4 = MIDI 60, A4 = MIDI 69. Em temperamento igual, `f(n) = A4 × 2^((n − 69)/12)`. Uma oitava dobra a frequência. Um semitom multiplica por aproximadamente 1,059463. O nome da oitava pode variar em algumas estações de áudio. O número MIDI elimina a ambiguidade. [Acústica musical da UNSW](https://newt.phys.unsw.edu.au/jw/notes.html)
+C4 is MIDI 60 and A4 is MIDI 69. In equal temperament, `f(n) = A4 × 2^((n − 69)/12)`. An octave doubles the frequency. One semitone multiplies it by approximately 1.059463. Octave labels vary between workstations. The MIDI number removes ambiguity. [UNSW music acoustics](https://newt.phys.unsw.edu.au/jw/notes.html)
 
-| Nota | MIDI | Hz a 440 | Interpretação |
+| Note | MIDI | Hz at A4 = 440 | Meaning |
 |---|---|---|---|
-| F#3 | 54 | 185,00 | Início do primeiro grupo da placa modelada |
-| G3 | 55 | 196,00 | Primeiro contato em G e terceiro em C |
-| C4 | 60 | 261,63 | Dó central |
-| E4 | 64 | 329,63 | Terça maior de C |
-| F4 | 65 | 349,23 | Fim do primeiro grupo |
-| A4 | 69 | 440,00 | Referência |
-| A5 | 81 | 880,00 | Oitava superior |
-| G7 | 103 | 3.135,96 | Último contato de G |
-| C8 | 108 | 4.186,01 | Último contato de C |
-| F8 | 113 | 5.587,65 | Último contato de F |
+| F♯3 | 54 | 185.00 | Lower edge of the first modeled group |
+| G3 | 55 | 196.00 | First contact in G, third in C |
+| C4 | 60 | 261.63 | Middle C |
+| E4 | 64 | 329.63 | Major third of C |
+| F4 | 65 | 349.23 | Upper edge of the first group |
+| A4 | 69 | 440.00 | Reference |
+| A5 | 81 | 880.00 | Octave above |
+| G7 | 103 | 3,135.96 | Last contact in G |
+| C8 | 108 | 4,186.01 | Last contact in C |
+| F8 | 113 | 5,587.65 | Last contact in F |
 
-A extensão de uma única passada é de quatro oitavas entre as pontas. Reunindo as doze fundamentais, o intervalo calculado vai de F#3 a F8 antes da transposição. O intervalo MIDI 12–120 da ficha de implementação cobre várias funções do instrumento. Não representa uma única passada. [frequencias.csv](frequencias.csv) inclui a escala MIDI inteira, 0–127, nas 13 afinações, inclusive notas externas à placa.
+Each sweep spans four octaves between its endpoints. Across all roots the calculated range is F♯3 to F8 before transposition. The manual’s MIDI range of 12–120 covers several instrument functions. [frequencies.csv](frequencies.csv) includes MIDI 0–127 at all 13 reference tunings, including notes outside the plate.
 
-### O que se ouve além da frequência fundamental
+### Beyond the fundamental
 
-Ao tocar lá 440, a altura pode permanecer a mesma enquanto mudam a energia em 880, 1.320, 1.760 Hz e outros parciais, o ruído do ataque, o decaimento e a modulação. No tremolo, a intensidade varia. No vibrato, varia a altura. O som metálico de um instrumento percutido também pode conter parciais que não são múltiplos inteiros da fundamental.
+At A4 the pitch can stay at 440 Hz while the energy near 880, 1,320, and 1,760 Hz changes. Attack noise, decay, and modulation also shape the sound. Tremolo changes amplitude. Vibrato changes pitch. Struck metal can produce partials that fall between integer multiples of the fundamental.
 
-**Medições da nossa síntese.** A tabela resume o ataque de A4 com apenas Main ativo. Cada par mostra frequência em Hz e nível em dB relativo ao pico da janela. Valores próximos a um inteiro foram arredondados. Um centroide alto indica mais peso nas frequências superiores naquela janela.
+**Measurements of this synthesizer.** The table summarizes the first 160 ms of A4 with only the main voice active. Each pair gives frequency in Hz and level in dB relative to the strongest peak in that window. A higher centroid means more weight at high frequencies.
 
-| Voz | Três picos fortes em Hz (dB) | Centroide, Hz |
+| Voice | Three prominent peaks in Hz (dB) | Centroid in Hz |
 |---|---|---|
-| Omni 1 e 2 | 440 (0), 880 (−4,8), 2.200 (−15,3) | 1.183 |
-| Harpa | 440 (0), 880 (−7,5), 1.320 (−12,9) | 812 |
-| Celesta | 440 (0), 1.755 (−13,0), 881 (−17,9) | 918 |
-| Piano | 440 (0), 881 (−6,0), 1.322 (−12,4) | 910 |
-| Violão | 440 (0), 880 (−5,5), 1.760 (−13,3) | 970 |
-| FM | 440 (0), 1.320 (−11,6), 2.200 (−19,2) | 792 |
-| Órgão | 440 (0), 880 (−4,2), 660 (−10,5) | 867 |
-| Vibrafone | 440 (0), 1.759 (−13,6), 4.408 (−25,7) | 841 |
-| Banjo | 880 (0), 440 (−1,8), 1.320 (−4,5) | 1.212 |
+| Omni 1 and 2 | 440 (0), 880 (−4.8), 2,200 (−15.3) | 1,183 |
+| Harp | 440 (0), 880 (−7.5), 1,320 (−12.9) | 812 |
+| Celesta | 440 (0), 1,755 (−13.0), 881 (−17.9) | 918 |
+| Piano | 440 (0), 881 (−6.0), 1,322 (−12.4) | 910 |
+| Guitar | 440 (0), 880 (−5.5), 1,760 (−13.3) | 970 |
+| FM | 440 (0), 1,320 (−11.6), 2,200 (−19.2) | 792 |
+| Organ | 440 (0), 880 (−4.2), 660 (−10.5) | 867 |
+| Vibraphone | 440 (0), 1,759 (−13.6), 4,408 (−25.7) | 841 |
+| Banjo | 880 (0), 440 (−1.8), 1,320 (−4.5) | 1,212 |
 
-**Método reproduzível.** `python scripts/espectro.py references` cria [espectro.csv](espectro.csv) para as duas camadas de cada seletor. Nota de 1 s, sustain 1,15, 48 kHz, sem ambiente ou processamento de saída. Janelas Hann de 0–160 e 180–940 ms, FFT preenchida com zeros até 192.000 pontos. O passo de 0,25 Hz na grade da FFT não determina a precisão física. A separação espectral depende da janela. O centroide pondera pela magnitude e o algoritmo guarda até oito picos acima de −55 dB por janela, espaçados por pelo menos 12 Hz.
+**Reproducing the measurements.** From the skill folder, run `python scripts/spectrum.py references` to generate [spectrum.csv](spectrum.csv) for both layers of every selector. The test holds a note for 1 s at 48 kHz with sustain 1.15 and no room or output processing. It uses Hann windows at 0–160 and 180–940 ms, with zero padding to 192,000 FFT points. The frequency grid has 0.25 Hz spacing. Actual resolving power depends on window length. The centroid uses magnitude weights. Each window retains up to eight peaks above −55 dB, separated by at least 12 Hz.
 
-**Escolhas de projeto.** O pulso usa até 17 harmônicos, ciclo ativo de 29,5%, suavização em torno de 2,5 kHz, ataque exponencial de 4 ms e constante de decaimento de 0,48 s multiplicada pelo sustain. O tremolo auxiliar usa 5,65 Hz, o vibrafone 4,9 Hz. O FM usa portadora em f e moduladora em 2f, índice decrescente. A celesta mistura relações de 1, 2,003, 3,99, 5,46 e 9,1. A filtragem evita parciais aditivos acima de 21,6 kHz. São decisões de programação para esta paleta. A [coleção de esquemas de serviço](https://www.omnichord-heaven.com/service/schematics.html) inclui o [circuito do OM-84](https://www.omnichord-heaven.com/service/OM-84_schematics.pdf), mas não valida esses parâmetros como valores medidos de fábrica.
+**Synthesis choices.** The pulse uses up to 17 harmonics, a 29.5% duty cycle, gentle filtering near 2.5 kHz, a 4 ms exponential attack, and a decay constant of 0.48 s times sustain. Tremolo runs at 5.65 Hz and vibraphone modulation at 4.9 Hz. The FM voice uses a carrier at f and a modulator at 2f with a falling index. Celesta mixes ratios of 1, 2.003, 3.99, 5.46, and 9.1. The additive engine omits partials above 21.6 kHz. These are software settings. The [service archive](https://www.omnichord-heaven.com/service/schematics.html) includes the [OM-84 schematic](https://www.omnichord-heaven.com/service/OM-84_schematics.pdf), but it does not establish these values as factory measurements.
 
-## 4. Botões e 108 acordes
+## 4. Buttons and 108 chords
 
-Há 38 botões físicos e 12 fundamentais, organizadas pelo ciclo de quintas. Na ordem do painel, Ré♭, Lá♭, Mi♭, Si♭, Fá, Dó, Sol, Ré, Lá, Mi, Si e Fá♯. As três fileiras básicas e suas combinações dão nove qualidades para cada fundamental. A tabela mostra o caso de dó. [Manual, pp. 14–16](https://www.suzukimusic.co.uk/omnichord-heaven/downloads/manuals/OM-108_Owners_Guide.pdf#page=15)
+The OM-108 has 38 physical buttons and 12 roots in fifths. Their panel order is D♭, A♭, E♭, B♭, F, C, G, D, A, E, B, F♯. The three basic rows and their combinations give nine chord qualities per root. Here is the C family. [Manual, pp. 14–16](https://www.suzukimusic.co.uk/omnichord-heaven/downloads/manuals/OM-108_Owners_Guide.pdf#page=15)
 
-| Cifra | Botões físicos | Semitons no programa | Classes tocadas |
+| Symbol | Physical buttons | Semitones in software | Pitch classes |
 |---|---|---|---|
-| C | C maior | 0, 4, 7 | C E G |
-| Cm | C menor | 0, 3, 7 | C Eb G |
-| C7 | C sétima | 0, 4, 10 | C E Bb |
-| Cmaj7 | C maior + C sétima | 0, 4, 11 | C E B |
-| Cm7 | C menor + C sétima | 0, 3, 10 | C Eb Bb |
-| Caug | As três fileiras de C | 0, 4, 8 | C E G# |
-| Cdim | C maior + C menor | 0, 3, 9 | C Eb A |
-| Csus4 | C maior + F sétima | 0, 5, 7 | C F G |
-| Cadd9 | C maior + F menor | 0, 2, 7 | C D G |
+| C | C major | 0, 4, 7 | C E G |
+| Cm | C minor | 0, 3, 7 | C E♭ G |
+| C7 | C seventh | 0, 4, 10 | C E B♭ |
+| Cmaj7 | C major + C seventh | 0, 4, 11 | C E B |
+| Cm7 | C minor + C seventh | 0, 3, 10 | C E♭ B♭ |
+| Caug | All three C rows | 0, 4, 8 | C E G♯ |
+| Cdim | C major + C minor | 0, 3, 9 | C E♭ A |
+| Csus4 | C major + F seventh | 0, 5, 7 | C F G |
+| Cadd9 | C major + F minor | 0, 2, 7 | C D G |
 
-A [FAQ oficial da Suzuki](https://www.suzuki-music.co.jp/support/faq/?child_category=&keyword=&parent_category=&question_id=55236) confirma que dim usa a sétima diminuta sem a quinta. Assim, Cdim soa com lá, dó e mi bemol. Para o add9, o manual informa os botões. [Um teste independente com afinador](https://www.reddit.com/r/Omnichord/comments/1ent5wx/the_om108_only_has_96_chords/) sugere omissão da terça. A versão 2 adota C, D e G para Cadd9, com a ordem estimada. Para testar a sequência C, G, D use fifthFirst. Para recuperar a versão anterior C, E, D, use no5.
+[Suzuki’s FAQ](https://www.suzuki-music.co.jp/support/faq/?child_category=&keyword=&parent_category=&question_id=55236) confirms that the diminished button plays a diminished seventh without its fifth. Cdim thus contains A, C, and E♭. For add9, the manual gives the button combination. [An independent tuner check](https://www.reddit.com/r/Omnichord/comments/1ent5wx/the_om108_only_has_96_chords/) suggests the third drops out. Version 2 uses C, D, G for Cadd9, with estimated contact order. Try `fifthFirst` for C, G, D or `no5` to recover the previous C, E, D layout.
 
-## 5. Modos e acompanhamento
+## 5. Modes and accompaniment
 
-| Controle do instrumento | Efeito musical |
+| Hardware control | Musical effect |
 |---|---|
-| Manual | O acorde soa diretamente. Útil para introduções em tempo livre |
-| Auto | O ritmo conduz o baixo e os ataques de acorde |
-| Chord Hold | Mantém a harmonia quando a mão sai do botão |
-| Rhythm Start | A bateria pode começar sozinha. Permite introduções antes do baixo |
-| Sync Start | O acorde dispara o início do ritmo |
-| Instant OFF | Interrompe os sons na operação sincronizada. Com Start selecionado, mude para Sync Start antes de parar |
-| Keyboard | Converte parte do painel em teclado de 20 teclas e atribui sons de bateria aos demais controles |
-| Classic Mode | Usa os sons de bateria do OM-84. Preserva a seleção de padrão |
+| Manual | Play the chord directly for a free-time introduction |
+| Auto | The rhythm drives bass and chord attacks |
+| Chord Hold | Keep the harmony after releasing the button |
+| Rhythm Start | Begin with drums before adding bass and chords |
+| Sync Start | Trigger the beat with a chord |
+| Instant OFF | Stop synchronized playback. From direct Start, switch to Sync Start before stopping |
+| Keyboard | Turn part of the panel into a 20-key keyboard and assign other controls to percussion |
+| Classic Mode | Use OM-84 drum sounds with the selected rhythm |
 
-Há dez estilos no OM-108. A coluna da direita descreve **as batidas autorais do programa**, sem transcrever padrões da ROM. No aparelho, a troca de padrão durante a execução entra no compasso seguinte. [Manual, pp. 19–31 e 37–38](https://www.suzukimusic.co.uk/omnichord-heaven/downloads/manuals/OM-108_Owners_Guide.pdf#page=20)
+The OM-108 offers ten rhythm selections. The right column describes the software’s original drum arrangements. Hardware pattern changes take effect at the next bar. [Manual, pp. 19–31 and 37–38](https://www.suzukimusic.co.uk/omnichord-heaven/downloads/manuals/OM-108_Owners_Guide.pdf#page=20)
 
-| Ritmo | Leitura no Python |
+| Style | Software arrangement |
 |---|---|
-| Rock 1 | Bumbo em 1 e 3, caixa em 2 e 4 |
-| Rock 2 | Bumbo antecipado, caixa regular |
-| Slow Rock | Chimbal em tercinas |
-| Country | Aro e pulsação em semínimas |
-| Swing | Chimbal com subdivisão ternária desigual |
-| Disco | Bumbo nos quatro tempos |
-| Hip Hop | Caixa no terceiro tempo e chimbal em semicolcheias |
-| Funk | Acentos deslocados do bumbo e da caixa |
-| Bossa Nova | Aro em ciclo de dois compassos, conga, maracas e antecipações |
-| Waltz | Compasso de três tempos, grave no primeiro |
+| Rock 1 | Kick on beats 1 and 3 with a pickup, snare on 2 and 4 |
+| Rock 2 | Anticipated kick, regular snare |
+| Slow Rock | Triplet hi-hats |
+| Country | Rim shots and a steady quarter-note pulse |
+| Swing | Uneven triplet subdivisions |
+| Disco | Four-on-the-floor kick |
+| Hip Hop | Snare on beat three and fast hi-hat subdivisions |
+| Funk | Displaced kick and snare accents |
+| Bossa Nova | Two-bar rim pattern, conga, maracas, and anticipations |
+| Waltz | Three beats with a low accent on the first |
 
-Para o kit clássico, o manual manda ligar segurando Swing/Waltz. Para voltar ao kit normal, ligar segurando Country/Bossanova. No Python, escolha om84 ou om108 em kit. Há 14 sons de percussão em cada um. O arranjo aceita troca por compasso e eventos de parada.
+On the instrument, hold Swing/Waltz during power-up for the classic kit. Hold Country/Bossanova during power-up to return to the normal kit. In software set `kit` to `om84` or `om108`. Each kit has 14 drum voices. Change kits per bar or program a stop event.
 
-**Teclado.** A seleção Omni 1 torna-se monofônica com pulso contínuo e auxiliar uma oitava acima. O aparelho prioriza a última tecla e pode retornar à anterior quando ela é solta. Omni 2 usa pulso com decaimento e dobra na oitava de cima. As outras seleções permitem polifonia. Na função de bateria, tocar a placa com o ritmo ligado repete os ataques enquanto o dedo permanecer ali. Os botões disparam sons individuais. A placa de parada passa a acionar palmas. No arquivo de produção, teclado e placa são camadas sobrepostas como duas tomadas. Essa sobreposição não exige que o hardware tenha dois modos ativos ao mesmo tempo.
+**Keyboard.** Omni 1 becomes monophonic with a continuous pulse and an upper-octave layer. The last key takes priority. Releasing it brings back the previous held key. Omni 2 uses a decaying pulse with an octave double. Other voices support polyphony. In drum mode with a running rhythm, holding the plate repeats hits. Buttons trigger individual sounds and the stop plate plays claps. Studio mode lets you overdub the plate and keyboard as separate takes.
 
-**Modos musicais.** Dórico, lídio e outros modos são escolhas de composição. O painel oferece qualidades de acorde. Para uma cor dórica, experimente destacar a sexta maior sobre uma tônica menor no teclado. Para uma cor lídia, destaque a quarta aumentada sobre uma harmonia maior. A placa permanece restrita às notas de cada acorde selecionado.
+**Musical modes.** Dorian and Lydian are composition choices. Try the major sixth over a minor tonic on the keyboard for Dorian color, or a raised fourth over major harmony for Lydian color. Each strumplate chord still supplies only its selected notes.
 
-## 6. MIDI e saídas
+## 6. MIDI and outputs
 
-[Manual, pp. 39–44](https://www.suzukimusic.co.uk/omnichord-heaven/downloads/manuals/OM-108_Owners_Guide.pdf#page=40). A conexão do OM-108 é MIDI OUT. As mensagens de nota transportam eventos, e o áudio do timbre interno sai por Line Out mono ou fones. O aparelho tem alto-falante de 10 cm, potência declarada de 4,3 W e alimentação por oito pilhas AA ou adaptador de 12 V / 1 A. A espacialização estéreo da trilha é da produção.
+The OM-108 has MIDI OUT. Notes travel as events. Internal audio comes through mono line out or headphones. The instrument has a 10 cm speaker and a rated output of 4.3 W. It uses eight AA batteries or a 12 V, 1 A adapter. The stereo space in the demos comes from the software mix. [Manual, pp. 39–44 and 52](https://www.suzukimusic.co.uk/omnichord-heaven/downloads/manuals/OM-108_Owners_Guide.pdf#page=40)
 
-| Preset físico | Canais transmitidos | Uso |
+| Hardware preset | Channels | Use |
 |---|---|---|
-| 1 | 1, 2, 3 | Principal, acorde e baixo |
-| 2 | 1 a 4 | Acrescenta a voz secundária |
-| 3 | 1 a 4 e 10 | Inclui a bateria |
-| 4 | 1 | Apenas a placa ou a melodia |
+| 1 | 1, 2, 3 | Main voice, chord, bass |
+| 2 | 1 through 4 | Adds the secondary voice |
+| 3 | 1 through 4 and 10 | Includes drums |
+| 4 | 1 | Strumplate or melody alone |
 
-Clock, Start e Stop são enviados nos presets 1 a 3. O envio opcional de volume usa CC7. Release e decay usam CC72 e CC75 nas vozes da placa. A tabela de implementação marca ausência de sensibilidade de velocidade. O preset 0 facilita a edição com velocidades variáveis, mapeamento GM e canais extras 5 e 6 para o teclado. Os presets 1 a 4 reproduzem o roteamento do aparelho, com CC opcionais e velocidade fixa. O relógio funciona na transmissão, separadamente do arquivo MIDI.
+Presets 1–3 send Clock, Start, and Stop. Optional volume uses CC7. Release and decay use CC72 and CC75 on plate voices. The hardware implementation chart indicates no velocity sensitivity. The software’s studio preset 0 adds variable velocity, GM programs, and channels 5 and 6 for keyboard layers. Presets 1–4 follow the hardware routing. Real-time clock messages travel separately from the MIDI file.
 
-**Mapa da bateria física, canal 10.** Bumbo 36, aro 37, caixa 38, palmas 39, surdo 41, chimbal fechado 42, tom grave 45, chimbal aberto 46, tom agudo 48, prato 49, pandeirola 54, conga aguda abafada 62, maracas 70 e claves 75. Os números são identificadores de instrumentos de percussão, independentes da tabela de frequências melódicas.
+**Drum map on channel 10.** Kick 36, rim shot 37, snare 38, claps 39, floor tom 41, closed hi-hat 42, low tom 45, open hi-hat 46, high tom 48, cymbal 49, tambourine 54, muted high conga 62, maracas 70, and claves 75. These numbers identify percussion instruments independently of the melodic frequency table.
 
-## 7. Como os modelos mudaram
+## 7. How the models evolved
 
-A [cronologia da Suzuki](https://www.suzuki-music.co.jp/special/omnichord_om-108/en/) foi confrontada com as fichas técnicas do arquivo Omnichord Heaven. Há divergências que afetam a escolha de uma emulação histórica.
+[Suzuki’s timeline](https://www.suzuki-music.co.jp/special/omnichord_om-108/en/) and the Omnichord Heaven model sheets differ in a few details that matter for historical arrangements.
 
-- **PC-27, Tronichord ou Portachord.** Precursor do OM-27, com harpa de quatro oitavas. A cronologia da Suzuki registra 45 acordes.
-- **[OM-27, 1981](https://www.omnichord-heaven.com/models/om27.html).** Uma harpa, sustain variável e 27 acordes. Seis ritmos, rock, valsa, slow rock, latino, foxtrote e swing. Há versões iniciais de placa metálica e posteriores de membrana.
-- **[OM-36 e OM-84, 1984](https://www.omnichord-heaven.com/models/om36-84.html).** O System One tem uma harpa. O System Two mistura duas e acrescenta teclado, memória de acordes e transposição. A ficha histórica descreve 84 acordes na versão de produção do OM-36, embora o plano inicial previsse 36. Ritmos de rock 1 e 2, disco, latino, country, marcha, tango, blues, swing e valsa.
-- **[OM-100 e OM-200M, 1989](https://www.omnichord-heaven.com/models/om100-200m.html).** Violão, piano, banjo, órgão jazz, flauta, órgão, sinos, metais, vibrafone e sintetizador. A ficha individual distingue 36 acordes no OM-100 e 84 no OM-200M. A cronologia geral agrupa a dupla sob 84. O 200M tem saída MIDI, memória, transposição e teclado. A bossa nova aparece na lista rítmica no lugar do tango.
-- **[OM-150 e OM-250M, 1993](https://www.omnichord-heaven.com/models/om150-250m.html).** Som Omnichord, violão, harpa, banjo, cordas, piano, órgão, celesta, marimba e tambor de aço. Os dois oferecem 84 acordes. O 250M acrescenta teclado, memória, transposição e MIDI. A ficha separa bossa nova como ritmo. A página histórica da Suzuki também a coloca na lista de vozes. Adotamos a ficha individual de dez sons.
-- **[OM-300, 1996](https://www.omnichord-heaven.com/models/om300.html).** Dez famílias de timbre como as da dupla anterior, 84 acordes e MIDI. O repertório rítmico dessa geração inclui três rocks, marcha, jazz, country, bluegrass, bossa nova, samba e valsa.
-- **QC-1 Qchord, 1999.** Ramo digital com cartuchos e banco de 100 timbres GM segundo a cronologia da Suzuki. É um produto distinto da linha OM. O banco do QC-1 fica fora do sintetizador.
-- **[OM-108, 2024](https://suzukimusic-global.com/products_single.php?parent_cate_cd=3&products_cate_cd=34&products_cd=321).** Retorno da linha, combinação de geração analógica e digital, acordes sus4 e add9, teclado, bateria tocável e dez pares de vozes. É a paleta implementada aqui.
+- **PC-27, Tronichord or Portachord.** Predecessor of the OM-27 with a four-octave harp. Suzuki’s timeline lists 45 chords.
+- **[OM-27, 1981](https://www.omnichord-heaven.com/models/om27.html).** One harp, variable sustain, 27 chords, and six styles covering rock, waltz, slow rock, Latin, foxtrot, and swing. Early units used a metal plate. Later versions used a membrane.
+- **[OM-36 and OM-84, 1984](https://www.omnichord-heaven.com/models/om36-84.html).** System One has one harp. System Two blends two and adds a keyboard, chord memory, and transposition. The historical sheet lists 84 chords for the production OM-36 despite an earlier plan for 36. Rhythms include two rock styles, disco, Latin, country, march, tango, blues, swing, and waltz.
+- **[OM-100 and OM-200M, 1989](https://www.omnichord-heaven.com/models/om100-200m.html).** Guitar, piano, banjo, jazz organ, flute, organ, chimes, brass, vibes, and synth. The individual sheet distinguishes 36 chords on the OM-100 from 84 on the OM-200M. The combined timeline lists 84. The 200M adds MIDI OUT, memory, transposition, and keyboard. Bossa nova replaces tango in the rhythm list.
+- **[OM-150 and OM-250M, 1993](https://www.omnichord-heaven.com/models/om150-250m.html).** Omnichord, guitar, harp, banjo, strings, piano, organ, celesta, marimba, and steel drum. Both offer 84 chords. The 250M adds keyboard, memory, transposition, and MIDI. The individual sheet treats bossa nova as a rhythm. Suzuki’s timeline also lists it among the voices. This project follows the individual ten-voice sheet.
+- **[OM-300, 1996](https://www.omnichord-heaven.com/models/om300.html).** Ten voice families like the previous pair, 84 chords, and MIDI. The rhythm selection includes three rock patterns, march, jazz, country, bluegrass, bossa nova, samba, and waltz.
+- **QC-1 Qchord, 1999.** A separate digital product with cartridges and 100 GM tones according to Suzuki’s timeline. This synthesizer excludes the QC-1 bank.
+- **[OM-108, 2024](https://suzukimusic-global.com/products_single.php?parent_cate_cd=3&products_cate_cd=34&products_cd=321).** Return of the line with analog and digital voices, sus4 and add9, keyboard, playable drums, and ten voice pairs. This model anchors the software palette.
 
-## 8. Para calibrar com um aparelho real
+## 8. Calibrating against a real instrument
 
-Grave a saída de linha com ganho fixo, sem efeitos, a 48 ou 96 kHz e 24 bits. Anote modelo, voz, afinação e posição dos controles. Isole Main e Sub. Toque notas individuais em registros grave, médio e agudo, mantendo o contato e depois soltando. Repita com sustain mínimo, médio e máximo. Compare a frequência fundamental, a razão dos parciais, o ataque até 90% do pico, o tempo para cair 20 dB e a velocidade de modulação. Para auditar a distribuição da placa, capture também o canal MIDI 1, em especial para add9. Até essa calibração, os valores do programa são referências de produção.
+Record line out at a fixed gain with effects off, at 48 or 96 kHz and 24 bits. Note the model, selector, tuning, and knob positions. Isolate Main and Sub. Play individual notes in low, middle, and high registers, holding and releasing each contact. Repeat at minimum, middle, and maximum sustain.
+
+Compare the fundamental, partial ratios, attack to 90% of peak, time to fall 20 dB, and modulation rate. To check plate layout, capture MIDI channel 1, especially for add9. The skill includes `calibrate.py` for building local profiles from dry recordings. The default values remain production estimates until tested against a physical unit.

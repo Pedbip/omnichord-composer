@@ -1,21 +1,21 @@
-# Compor com Omnichord Composer
+# Composing with Omnichord Composer
 
-Para pedidos sobre som, acordes ou composição neste repositório, leia [a skill](skills/omnichord-composer/SKILL.md). A fonte de referência é `skills/omnichord-composer/`. As cópias registradas pelos instaladores servem para descoberta.
+For sound, chord, or composition requests in this repository, read [the skill](skills/omnichord-composer/SKILL.md). Maintain the source in `skills/omnichord-composer/`. The installer creates additional copies for agent discovery.
 
-## Do pedido ao arquivo
+## From a brief to a recording
 
-1. Extraia duração, clima, mudanças de cena e espaço para voz. Quando um detalhe ficar em aberto, escolha-o e mencione a decisão na entrega. Use o idioma do pedido.
-2. Se faltar `.venv-omnichord`, execute `python preparar.py` na raiz. A primeira instalação baixa dependências. Não precisa registrar nada no diretório pessoal para usar este projeto.
-3. Escreva a música no JSON. Consulte [partitura](skills/omnichord-composer/references/partitura.md) e [painel](skills/omnichord-composer/references/painel.md). Comece cada peça original com uma frase própria. Para revisões preserve a partitura de origem. Escolha um nome livre dentro de `saida/`.
-4. Renderize com `python compor.py --score saida/cena.json --out saida/cena --mp3`. O arquivo guarda os eventos. A seed controla pequenas variações de execução. Trocar a seed não cria outra composição.
-5. Confira os arquivos resultantes e a duração real. Observe a resolução da última nota, os cortes e o pico. Entregue os links do áudio, MIDI e JSON. Ao trabalhar com diálogo, preserve as pausas e mantenha as passadas mais densas longe da fala.
+1. Identify the duration, mood, scene changes, and space needed for dialogue. Choose sensible defaults for unspecified details and explain those choices in the delivery. Keep project documentation, examples, and user-facing messages in English.
+2. If `.venv-omnichord` is missing, run `python setup.py` in the repository root. The first installation downloads dependencies. Project use does not require a user-wide installation.
+3. Write an original JSON score using the [score reference](skills/omnichord-composer/references/score.md) and [panel guide](skills/omnichord-composer/references/panel.md). Write a new phrase for each original cue. Preserve the source score when revising an existing piece. Choose an unused filename under `output/`.
+4. Render with `python compose.py --score output/scene.json --out output/scene --mp3`. The score stores the events. The seed controls subtle performance variations. Changing it alone leaves the composition intact.
+5. Check the exported files, actual duration, final release, edit points, and peak. Share the audio, MIDI, and JSON. Keep dense sweeps away from spoken lines.
 
-## Como escolher o som
+## Choosing the sound
 
-- Para a sonoridade clássica, experimente `omni1`, `sub` em 0.30, uma passada curta, duas notas soltas e uma pausa. Para o som de linha, use `output` igual a `line`. Com `manual` ou `auto` escreva `sweeps` explicitamente.
-- Para uma cena nostálgica, use `omni2` com cordas suaves. Para suspense, diminua a densidade no início e guarde uma inversão da passada para o ponto de tensão. Adapte as escolhas à cena.
-- Calcule o tempo musical antes de preencher os compassos. Com 8 compassos de 4 tempos em 30 s e 2 s de cauda, o andamento é 68,5714 BPM. Use `seconds` para fixar o tamanho total. Ele não redimensiona as notas.
-- A síntese é uma aproximação. Se houver notas isoladas próprias, consulte a calibração no manual do painel. Não afirme ter medido um aparelho físico sem essas gravações.
-- Use `--dry-midi` para verificar a transmissão sem tocar em um dispositivo. Reserve `--port` para uma saída solicitada explicitamente.
+- For a classic sound, try `omni1` with `sub` at 0.30, a short sweep, two taps, and a rest. Set `output` to `line` for dry mono. Write explicit `sweeps` in manual and auto modes.
+- For nostalgia, try `omni2` with soft strings. For suspense, start sparsely and save a reverse sweep for the dramatic turn.
+- Calculate the tempo before filling the bars. Eight bars of four beats in 30 seconds with a two-second tail require 68.5714 BPM. Use `seconds` to set the final length. It does not stretch the notes.
+- Treat synthesis as an approximation. For user-provided isolated notes, see calibration in the panel guide. Only describe measurements of physical units when supported by recordings.
+- Use `--dry-midi` to inspect transmission without contacting a device. Reserve `--port` for an explicitly requested destination.
 
-Para testar uma mudança no motor, use `python preparar.py --testar`. O teste verifica os acordes, a placa, as frequências, a bateria, os modos e o roteamento MIDI e gera uma peça curta em `saida/teste/`.
+Run `python setup.py --test` after engine changes. It checks the chords, strumplate, tuning, drums, modes, and MIDI routing and generates a short cue in `output/test/`.

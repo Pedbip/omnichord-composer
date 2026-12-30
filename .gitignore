@@ -7,8 +7,8 @@ __pycache__/
 .env.*
 .DS_Store
 Thumbs.db
-/saida/
-/notas/
-/perfil.json
+/output/
+/notes/
+/profile.json
 /.agents/skills/omnichord-composer/
 /.claude/skills/omnichord-composer/

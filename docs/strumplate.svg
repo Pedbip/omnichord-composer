@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1108 290" role="img" aria-labelledby="name desc">
-<title id="name">Omnichord em dó maior</title>
-<desc id="desc">Treze posições. Dó quatro, mi quatro e sol três se repetem uma oitava acima a cada três contatos até dó oito.</desc>
+<title id="name">Omnichord in C major</title>
+<desc id="desc">C4, E4 and G3 repeat one octave higher every three contacts until the thirteenth contact, C8.</desc>
 <rect width="1108" height="290" fill="#133c42" rx="17"/>
 <g font-family="Arial, sans-serif" fill="#163c3d">
-<text x="52" y="60" fill="#fff9e5" font-size="31" font-weight="bold">A placa em dó maior</text>
-<text x="1056" y="58" fill="#ffc893" font-size="19" text-anchor="end">13 CONTATOS  /  4 OITAVAS</text>
+<text x="52" y="60" fill="#fff9e5" font-size="31" font-weight="bold">C major on the strumplate</text>
+<text x="1056" y="58" fill="#ffc893" font-size="19" text-anchor="end">13 CONTACTS  /  4 OCTAVES</text>
 <path d="M53 83 H1052 l-10 -6 m10 6 l-10 6" stroke="#fff9e5" stroke-width="2" fill="none"/>
 <g transform="translate(52,107)">
 <rect width="68" height="120" rx="9" fill="#ffb06d"/>

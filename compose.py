@@ -13,6 +13,6 @@ if __name__ == "__main__":
         / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
     )
     if not python.exists():
-        sys.exit("Execute python preparar.py na raiz do projeto antes do primeiro uso.")
+        sys.exit("Run python setup.py from the repository root before first use.")
     cli = root / "skills" / "omnichord-composer" / "scripts" / "omni.py"
     sys.exit(subprocess.call([str(python), "-B", str(cli), *sys.argv[1:]]))

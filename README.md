@@ -1,89 +1,89 @@
 # Omnichord Composer
 
-**Uma skill para agentes de IA comporem trilhas originais com a sonoridade do Suzuki Omnichord.** Descreva a cena ao Codex, ao Claude Code ou a outro agente que leia instruções do projeto. O agente escreve as notas, os acordes e os movimentos sobre a placa em uma partitura JSON. O sintetizador em Python toca a partitura e exporta WAV, MP3 e MIDI.
+**An AI agent skill for composing original soundtracks inspired by the Suzuki Omnichord.** Describe a scene to Codex, Claude Code, or another agent that reads project instructions. The agent writes the notes, chords, and strumplate gestures into an editable JSON score. A local Python synthesizer renders it to WAV, MP3, and MIDI.
 
-> Crie 30 segundos de música para uma cena de reencontro. Comece com a harpa sozinha, deixe espaço para a fala e faça as cordas entrarem aos 15 segundos. Termine com duas notas bem espaçadas.
+> Write 30 seconds of music for a reunion scene. Start with the harp alone, leave room for dialogue, and bring in the strings at 15 seconds. End with two widely spaced notes.
 
-O áudio é gerado no computador, em CPU. Depois da instalação, o sintetizador funciona offline, sem chaves de API. O agente de IA que escreve a música pode precisar da própria conexão ou assinatura.
+The synthesizer runs on your CPU and works offline after installation. It needs no API key. Your AI agent may have its own connection or subscription requirements.
 
-## Ouça o resultado
+## Listen first
 
-| Prévia em MP3 | Tempo | O que ouvir |
+| MP3 preview | Length | What to listen for |
 |---|---:|---|
-| [Vagalumes na varanda](https://raw.githubusercontent.com/Pedbip/omnichord-composer/main/previas/Vagalumes-na-varanda.mp3) | 45 s | Trilha original em ré menor. [Partitura](skills/omnichord-composer/assets/vagalumes.json) · [MIDI](previas/Vagalumes-na-varanda.mid) |
-| [Dez timbres do OM-108](https://raw.githubusercontent.com/Pedbip/omnichord-composer/main/previas/Dez-timbres.mp3) | 31 s | A mesma passagem muda de timbre a cada três segundos |
-| [Dois kits de bateria](https://raw.githubusercontent.com/Pedbip/omnichord-composer/main/previas/Baterias.mp3) | 11 s | O kit clássico entra aos cinco segundos e repete os mesmos 14 ataques |
-| [Painel em ação](https://raw.githubusercontent.com/Pedbip/omnichord-composer/main/previas/Painel.mp3) | 12 s | Acompanhamento sincronizado, troca de acorde, parada e solo de teclado |
-| [Timbres históricos](https://raw.githubusercontent.com/Pedbip/omnichord-composer/main/previas/Historicos.mp3) | 31 s | Harpa, pulso, cordas, marimba, tambor de aço, flauta, metais, órgão jazz, sinos e sintetizador |
+| [Fireflies on the Porch](https://raw.githubusercontent.com/Pedbip/omnichord-composer/main/previews/fireflies-on-the-porch.mp3) | 45 s | An original cue in D minor. [Score](skills/omnichord-composer/assets/fireflies-on-the-porch.json) · [MIDI](previews/fireflies-on-the-porch.mid) |
+| [Ten OM-108 voices](https://raw.githubusercontent.com/Pedbip/omnichord-composer/main/previews/ten-voices.mp3) | 31 s | The same gesture changes tone every three seconds |
+| [Two drum kits](https://raw.githubusercontent.com/Pedbip/omnichord-composer/main/previews/drum-kits.mp3) | 11 s | The classic kit repeats the same 14 hits at five seconds |
+| [Panel controls](https://raw.githubusercontent.com/Pedbip/omnichord-composer/main/previews/panel.mp3) | 12 s | Synchronized accompaniment, a chord change, an abrupt stop, and a keyboard solo |
+| [Vintage voices](https://raw.githubusercontent.com/Pedbip/omnichord-composer/main/previews/vintage-voices.mp3) | 31 s | Harp, pulse, strings, marimba, steel drum, flute, brass, jazz organ, chimes, and synth |
 
-[Baixe o guia de escuta em HTML](https://github.com/Pedbip/omnichord-composer/raw/refs/heads/main/docs/Guia-Omnichord.html) e abra o arquivo no navegador. As cinco faixas estão incorporadas. Troque de acorde, afinação ou transposição para consultar as notas e frequências da placa sem instalar Python.
+[Download the listening guide](https://github.com/Pedbip/omnichord-composer/raw/refs/heads/main/docs/listening-guide.html) and open it in a browser. It includes all five recordings and an interactive strumplate. Change the chord, tuning, or transposition to explore the notes and frequencies without installing Python.
 
-## O que é um Omnichord?
+## What is an Omnichord?
 
-A Suzuki lançou o Omnichord em 1981. É um instrumento eletrônico que combina botões de acordes, uma placa sensível ao toque chamada *strumplate* e acompanhamento de baixo e bateria. Com uma mão você escolhe a harmonia. Com a outra, desliza o dedo sobre a placa. Quanto mais rápido o movimento, menor o intervalo entre os ataques. Um toque isolado destaca uma nota. [História e funcionamento segundo a Suzuki](https://www.suzuki-music.co.jp/special/omnichord_om-108/en/).
+Suzuki introduced the Omnichord in 1981. It combines chord buttons, a touch-sensitive strip called a *strumplate*, and bass and drum accompaniment. Choose a chord with one hand and slide a finger across the plate with the other. A quick sweep puts the notes close together. A single tap lets one note stand out. [Suzuki’s instrument history](https://www.suzuki-music.co.jp/special/omnichord_om-108/en/)
 
-A referência principal deste projeto é o **OM-108**. A seleção Omni 1 combina um pulso suave com tremolo. Omni 2 mantém o mesmo pulso e mistura cordas sintetizadas. Para ouvir a diferença, compare os seis primeiros segundos da [demonstração de timbres](previas/Dez-timbres.mp3). [Tabela de vozes do fabricante](https://www.suzuki-music.co.jp/manual/om-108_en/OM-108_En/Appendix_En/Appendix_En-36.htm).
+This project takes the **OM-108** as its main reference. Omni 1 pairs a mellow pulse with tremolo. Omni 2 pairs that same pulse with synth strings. Compare the first six seconds of the [voice demo](previews/ten-voices.mp3) to hear how the second layer changes the character of the sound. [Suzuki’s voice assignments](https://www.suzuki-music.co.jp/manual/om-108_en/OM-108_En/Appendix_En/Appendix_En-36.htm)
 
-![Placa de dó maior. As posições de 0 a 12 percorrem dó, mi, sol e retornam à tônica quatro oitavas acima.](docs/placa.svg)
+![The C major strumplate starts on C4, E4, G3 and ends four octaves above the root.](docs/strumplate.svg)
 
-Em dó maior, a passagem começa em **dó 4, mi 4, sol 3**. Esse sol mais grave faz parte do gesto. O instrumento agrupa as notas entre fá sustenido e fá e reposiciona em outra oitava as que passam do limite. O desenho se repete até dó 8. [Diagrama original da placa](https://www.suzuki-music.co.jp/manual/om-108_en/OM-108_En/Appendix_En/Appendix_En-35.htm).
+In C major, a sweep begins **C4, E4, G3**. That downward jump to G3 comes from the instrument’s pitch layout. Notes fall into groups spanning F♯ through F, with pitches crossing the boundary folded down an octave. The pattern repeats up to C8. [Suzuki’s strumplate diagram](https://www.suzuki-music.co.jp/manual/om-108_en/OM-108_En/Appendix_En/Appendix_En-35.htm)
 
-## Como funcionam os 108 acordes
+## How the 108 chords work
 
-São **12 fundamentais × 9 tipos de acorde**. A cifra escolhe três notas para a placa. A tabela mostra a disposição usada pelo programa para a fundamental dó. Com outra fundamental, os mesmos intervalos são aplicados a partir dela.
+The panel combines **12 roots with nine chord types**. Each chord places three notes on the strumplate. Here are the software voicings for C. The same intervals apply to every other root.
 
-| Cifra | Tipo | Notas da placa | Cor musical |
+| Symbol | Chord type | Strumplate notes | Musical character |
 |---|---|---|---|
-| `C` | Maior | Dó · Mi · Sol | Repouso |
-| `Cm` | Menor | Dó · Mi♭ · Sol | Introspecção |
-| `C7` | Sétima dominante | Dó · Mi · Si♭ | Tensão que pede resolução |
-| `Cmaj7` | Sétima maior | Dó · Mi · Si | Suavidade com leve atrito |
-| `Cm7` | Sétima menor | Dó · Mi♭ · Si♭ | Melancolia suave |
-| `Caug` | Aumentado | Dó · Mi · Sol♯ | Instabilidade |
-| `Cdim` | Diminuto no OM-108 | Dó · Mi♭ · Lá | Passagem tensa |
-| `Csus4` | Quarta suspensa | Dó · Fá · Sol | Suspensão da terça |
-| `Cadd9` | Nona adicionada | Dó · Ré · Sol | Abertura sem terça |
+| `C` | Major | C · E · G | Rest |
+| `Cm` | Minor | C · E♭ · G | Reflection |
+| `C7` | Dominant seventh | C · E · B♭ | Tension pulling toward resolution |
+| `Cmaj7` | Major seventh | C · E · B | Warmth with a little friction |
+| `Cm7` | Minor seventh | C · E♭ · B♭ | Gentle melancholy |
+| `Caug` | Augmented | C · E · G♯ | Instability |
+| `Cdim` | OM-108 diminished | C · E♭ · A | A tense passing chord |
+| `Csus4` | Suspended fourth | C · F · G | Delayed resolution |
+| `Cadd9` | Added ninth | C · D · G | An open sound without the third |
 
-O OM-108 omite a quinta nos acordes de sétima e trata o diminuto como uma sétima diminuta sem a quinta. Isso explica o lá em `Cdim`. Consulte o [manual de acordes](https://www.suzuki-music.co.jp/manual/om-108_en/OM-108_En/Play_En/Play_En-9.htm) e a [explicação da Suzuki sobre o diminuto](https://www.suzuki-music.co.jp/support/faq/?child_category=&keyword=&parent_category=&question_id=55236).
+The OM-108 omits the fifth in seventh chords and treats diminished chords as diminished sevenths without the fifth. That explains the A in `Cdim`. [Chord manual](https://www.suzuki-music.co.jp/manual/om-108_en/OM-108_En/Play_En/Play_En-9.htm) · [Suzuki’s explanation of diminished chords](https://www.suzuki-music.co.jp/support/faq/?child_category=&keyword=&parent_category=&question_id=55236)
 
-Para `add9`, adotamos a omissão da terça com base em [uma medição independente](https://www.reddit.com/r/Omnichord/comments/1ent5wx/the_om108_only_has_96_chords/). A ordem dos contatos é estimada. O campo `add9` aceita `no3`, `fifthFirst` ou `no5` para comparar as três disposições disponíveis.
+For `add9`, the default omits the third based on [an independent tuner check](https://www.reddit.com/r/Omnichord/comments/1ent5wx/the_om108_only_has_96_chords/). The contact order is an estimate. Set `add9` to `no3`, `fifthFirst`, or `no5` to compare the three available layouts.
 
-[Consultar todas as 1.404 posições](skills/omnichord-composer/references/placa.csv) · [Frequências MIDI com lá de 434 a 446 Hz](skills/omnichord-composer/references/frequencias.csv)
+[All 1,404 chord positions](skills/omnichord-composer/references/strumplate.csv) · [MIDI frequencies for A4 from 434 to 446 Hz](skills/omnichord-composer/references/frequencies.csv)
 
-## Comece com um agente de IA
+## Get started with an AI agent
 
-Use Python 3.10 ou superior e Git. No Windows, se necessário, substitua `python` por `py`. No macOS ou Linux, use `python3` quando esse for o comando disponível.
+Install Git and Python 3.10 or newer. Use `py` on Windows or `python3` on macOS and Linux if your system uses those commands.
 
 ```sh
 git clone https://github.com/Pedbip/omnichord-composer.git
 cd omnichord-composer
-python preparar.py --agente ambos --testar
+python setup.py --agent both --test
 ```
 
-O instalador cria um ambiente Python isolado, instala as dependências, testa o motor e registra a skill **neste projeto** para Codex e Claude Code. A primeira demonstração fica em `saida/teste/Painel.mp3`. Abra a pasta no agente ou inicie uma nova sessão nela.
+The installer creates an isolated Python environment, installs dependencies, tests the engine, and registers the skill **in this project** for Codex and Claude Code. Listen to `output/test/panel.mp3`, then open the folder in your agent or start a new session there.
 
-- Para usar só um cliente, troque `ambos` por `codex` ou `claude`.
-- Para registrar a skill também em outros projetos do seu usuário, use `python preparar.py --agente ambos --usuario`. A instalação preserva versões diferentes que já existam.
-- Para usar só o sintetizador, execute `python preparar.py`. Os arquivos [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md) e [SKILL.md](skills/omnichord-composer/SKILL.md) explicam a tarefa a agentes que leem o repositório.
+- For one client, replace `both` with `codex` or `claude`.
+- To register the skill across your projects, run `python setup.py --agent both --user`. The installer preserves existing copies that differ from the source.
+- To use the synthesizer alone, run `python setup.py`. [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md), and [SKILL.md](skills/omnichord-composer/SKILL.md) provide instructions for agents working in this repository.
 
-Um pedido para experimentar
+Try this prompt.
 
-> Use a skill omnichord-composer. Escreva uma valsa de 20 segundos em sol menor com Omni 1 e bateria clássica. Faça uma pausa antes da última passada. Salve o áudio em WAV e MP3, o MIDI e a partitura JSON.
+> Use omnichord-composer to write a 20-second waltz in G minor with Omni 1 and the classic drum kit. Pause before the final sweep. Save the WAV, MP3, MIDI, and JSON score.
 
-Para revisar, peça algo como “mantenha a melodia, tire a bateria dos dois primeiros compassos e faça a última nota durar mais”. O agente edita o JSON. Assim dá para mudar uma passagem sem perder o resto da composição.
+For a revision, try “Keep the melody, remove the drums from the first two bars, and let the last note ring longer.” The agent edits the score so you can change one passage and keep the rest of the composition.
 
-## Toque uma partitura pelo terminal
+## Render from the terminal
 
 ```sh
-python compor.py --score skills/omnichord-composer/assets/vagalumes.json --out saida/vagalumes --mp3
-python compor.py --demo --out saida/timbres --mp3
+python compose.py --score skills/omnichord-composer/assets/fireflies-on-the-porch.json --out output/fireflies --mp3
+python compose.py --demo --out output/voices --mp3
 ```
 
-O primeiro comando recria a trilha de 45 segundos. O segundo compara os dez timbres. Ambos geram WAV estéreo de 48 kHz e 24 bits, MIDI tipo 1 e MP3. Para saída mono seca, escolha `"output": "line"` na partitura. O MIDI guarda a execução e pode soar diferente conforme o instrumento usado para reproduzi-lo.
+The first command recreates the 45-second cue. The second compares all ten voices. Both produce 48 kHz, 24-bit stereo WAV, type 1 MIDI, and MP3. For dry mono output, set `"output": "line"` in the score. MIDI stores performance events, so playback depends on your receiving instrument.
 
-### Escreva seus primeiros oito segundos
+### Write your first eight seconds
 
-Salve como `cena.json` e execute `python compor.py --score cena.json --out saida/cena --mp3`.
+Save this as `scene.json` and run `python compose.py --score scene.json --out output/scene --mp3`.
 
 ```json
 {
@@ -99,19 +99,19 @@ Salve como `cena.json` e execute `python compor.py --score cena.json --out saida
 }
 ```
 
-Cada linha de `sweeps` descreve um movimento. Em `[0, 0, 5, 0.5, 0.75]`, o dedo começa no tempo zero, percorre os contatos 0 a 5 em meio tempo e toca com intensidade 0,75. Os dois compassos duram seis segundos. A cauda acrescenta dois segundos para o som desaparecer.
+Each entry in `sweeps` describes a finger movement. In `[0, 0, 5, 0.5, 0.75]`, the sweep starts on beat zero, crosses contacts 0 through 5 in half a beat, and uses an intensity of 0.75. The two bars take six seconds. The tail adds two seconds for the sound to fade.
 
-## Até onde vai a emulação
+## What the emulation covers
 
-A skill oferece os dez pares de vozes do OM-108, timbres inspirados em gerações anteriores, 19 estilos rítmicos, dois kits com 14 sons cada, quatro presets de transmissão MIDI e um modo de estúdio para edição. Os modos manual, automático e teclado são programados por eventos. O sintetizador gera os sons por fórmulas e os ritmos são arranjos próprios.
+The skill includes the ten OM-108 voice pairs, vintage sounds, 19 rhythmic styles, two 14-sound drum kits, four MIDI transmission presets, and a studio mode for editing. Score events control manual, automatic, and keyboard modes. The engine synthesizes the sounds and uses original rhythm arrangements.
 
-A configuração musical do agente já vem no repositório. **A calibração física depende de gravações do seu instrumento.** Os exemplos usam síntese, sem amostras de fábrica. É possível medir notas próprias com `calibrar.py`, aplicar um perfil com `--profile` ou tocar WAVs isolados com `--samples`. O [manual do painel](skills/omnichord-composer/references/painel.md) explica o processo e o envio MIDI opcional.
+The repository includes the agent instructions and musical defaults. **Matching a physical unit requires recordings of that instrument.** The demos use synthesis without factory samples. Measure your own notes with `calibrate.py`, apply a profile with `--profile`, or play isolated WAV notes with `--samples`. See the [panel guide](skills/omnichord-composer/references/panel.md) for calibration and optional MIDI output.
 
-## Referências do projeto
+## Further reading
 
-- [Escrever e editar partituras](skills/omnichord-composer/references/partitura.md)
-- [Modos, kits, perfis históricos, MIDI e calibração](skills/omnichord-composer/references/painel.md)
-- [Pesquisa sobre o instrumento e medições da síntese](skills/omnichord-composer/references/omnichord.md)
-- [Testes reproduzíveis](skills/omnichord-composer/scripts/verificar.py) com `python preparar.py --testar`
+- [Writing and editing scores](skills/omnichord-composer/references/score.md)
+- [Modes, kits, vintage profiles, MIDI, and calibration](skills/omnichord-composer/references/panel.md)
+- [Instrument research and measurements of the synthesis](skills/omnichord-composer/references/omnichord.md)
+- [Reproducible tests](skills/omnichord-composer/scripts/verify.py) with `python setup.py --test`
 
-Projeto independente inspirado nos instrumentos da Suzuki.
+An independent project inspired by Suzuki instruments.

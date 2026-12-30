@@ -13,7 +13,7 @@ def measure(path, n, a4):
     y, sr = sf.read(path, dtype="float64", always_2d=True)
     x = y[:, np.argmax(np.std(y, axis=0))]
     if len(x) < sr * 0.65 or not np.isfinite(x).all() or max(abs(x)) < 0.001:
-        raise ValueError(f"{path}: envie ao menos 650 ms de nota isolada, sem silêncio longo")
+        raise ValueError(f"{path}: supply at least 650 ms of an isolated note without extended silence")
     x = x - np.mean(x)
     env = np.sqrt(
         np.maximum(0, signal.fftconvolve(x * x, np.ones(sr // 100) / (sr // 100), "same"))
@@ -22,14 +22,14 @@ def measure(path, n, a4):
     x = x[onset:]
     env = env[onset:] / env.max()
     if len(x) < sr * 0.5:
-        raise ValueError(f"{path}: gravação curta após o ataque")
+        raise ValueError(f"{path}: recording is too short after the attack")
     f = a4 * 2 ** ((n - 69) / 12)
     seg = x[: round(0.45 * sr)]
     spec = abs(np.fft.rfft(seg * np.hanning(len(seg)), sr * 4))
     zone = np.arange(round(4 * f * 0.96), round(4 * f * 1.04) + 1)
     measured = zone[np.argmax(spec[zone])] / 4
     if spec[zone].max() < spec.max() * 0.07:
-        raise ValueError(f"{path}: fundamental não confere com a nota declarada")
+        raise ValueError(f"{path}: the fundamental does not match the specified note")
 
     def peak(k):
         centre = round(4 * k * measured)
@@ -75,5 +75,5 @@ if __name__ == "__main__":
             raise ValueError(path)
         result.setdefault(name, []).append(measure(path, int(n), a.a4))
     if not result:
-        raise ValueError("Use arquivos como pulse_69.wav e trem_69.wav.")
+        raise ValueError("Use filenames such as pulse_69.wav and trem_69.wav.")
     a.out.write_text(json.dumps(result, indent=2, allow_nan=False), encoding="utf8")

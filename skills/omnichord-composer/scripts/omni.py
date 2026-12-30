@@ -129,7 +129,7 @@ def pitch(s):
     s = s.replace("♭", "b").replace("♯", "#")
     m = re.fullmatch(r"([A-G])([#b]?)(.*)", s)
     if not m:
-        raise ValueError("Nota inválida: " + s)
+        raise ValueError("Invalid note: " + s)
     root, accidental, rest = m.groups()
     return NAMES.index(root) + {"#": 1, "b": -1, "": 0}[accidental], rest
 
@@ -153,10 +153,10 @@ def plate(symbol, transpose=0, add9="no3"):
     pc, kind = pitch(symbol)
     kind = {"M7": "maj7", "maj": ""}.get(kind, kind)
     if kind not in SHAPES:
-        raise ValueError("Acorde desconhecido: " + symbol)
+        raise ValueError("Unknown chord: " + symbol)
     # Suzuki OM-108 p.49. Preserve degree order even when a fifth wraps down.
     if add9 not in ("no3", "no5", "fifthFirst"):
-        raise ValueError("add9: no3, no5 ou fifthFirst")
+        raise ValueError("Choose no3, no5 or fifthFirst for add9")
     shape = SHAPES[kind]
     if kind == "add9":
         shape = {"no3": shape, "no5": (0, 4, 14), "fifthFirst": (0, 7, 14)}[add9]
@@ -166,14 +166,14 @@ def plate(symbol, transpose=0, add9="no3"):
 
 def tables(dest):
     dest.mkdir(parents=True, exist_ok=True)
-    with (dest / "frequencias.csv").open("w", encoding="utf-8-sig", newline="") as f:
+    with (dest / "frequencies.csv").open("w", encoding="utf-8-sig", newline="") as f:
         w = csv.writer(f, delimiter=";")
-        w.writerow(["MIDI", "nota"] + [f"A4_{a}_Hz" for a in range(434, 447)])
+        w.writerow(["MIDI", "note"] + [f"A4_{a}_Hz" for a in range(434, 447)])
         for n in range(128):
             w.writerow([n, label(n)] + [f"{freq(n, a):.5f}" for a in range(434, 447)])
-    with (dest / "placa.csv").open("w", encoding="utf-8-sig", newline="") as f:
+    with (dest / "strumplate.csv").open("w", encoding="utf-8-sig", newline="") as f:
         w = csv.writer(f, delimiter=";")
-        w.writerow(["cifra", "posicao_0_12", "nota", "MIDI", "Hz_A440", "modelo"])
+        w.writerow(["chord", "position_0_12", "note", "MIDI", "Hz_A440", "model"])
         for root in ["Db", "Ab", "Eb", "Bb", "F", "C", "G", "D", "A", "E", "B", "F#"]:
             for shape in SHAPES:
                 for i, n in enumerate(plate(root + shape)):
@@ -184,7 +184,7 @@ def tables(dest):
                             label(n),
                             n,
                             f"{freq(n):.5f}",
-                            "no3 estimado" if shape == "add9" else "calculado",
+                            "estimated no3" if shape == "add9" else "calculated",
                         ]
                     )
 
@@ -276,11 +276,11 @@ def arrange(s):
     meter = s.get("meter", 4)
     bpm = s.get("bpm", 90)
     if meter not in (3, 4) or not 20 <= bpm <= 300 or type(tr) != int or not -6 <= tr <= 6:
-        raise ValueError("Use 3/4 ou 4/4, 20–300 bpm e transpose inteiro entre -6 e 6")
+        raise ValueError("Use 3/4 or 4/4, 20–300 BPM and an integer transposition from -6 to 6")
     if s.get("octave", 0) not in (-1, 0, 1):
-        raise ValueError("octave deve ser -1, 0 ou 1")
+        raise ValueError("octave must be -1, 0 or 1")
     if s.get("preset", 0) not in range(5):
-        raise ValueError("preset MIDI deve ser de 0 a 4")
+        raise ValueError("MIDI preset must be between 0 and 4")
     beat = 60 / bpm
     ev = Performance()
 
@@ -305,14 +305,14 @@ def arrange(s):
     active_sync = False
     memory = s.get("memory", [])
     if not isinstance(memory, list) or len(memory) > 120:
-        raise ValueError("memory aceita uma lista de até 120 cifras")
+        raise ValueError("memory accepts up to 120 chord symbols")
     for i, b in enumerate(s["bars"]):
         start = i * meter
         end = start + meter
         cfg = {**s, **b}
         mode = cfg.get("mode", "studio")
         if mode not in ("studio", "manual", "auto", "keyboard"):
-            raise ValueError("mode: studio, manual, auto ou keyboard")
+            raise ValueError("Choose studio, manual, auto or keyboard mode")
         keyboard = mode == "keyboard"
         hold = cfg.get("hold", True)
         sync = cfg.get("sync", False) and not keyboard
@@ -323,13 +323,13 @@ def arrange(s):
         if kit not in ("om84", "om108") or style not in ("off", *BEATS):
             raise ValueError((kit, style))
         if style != "off" and (style == "waltz") != (meter == 3):
-            raise ValueError("waltz requer 3/4 e os demais ritmos, 4/4")
+            raise ValueError("Use 3/4 for waltz and 4/4 for the other rhythms")
         accent = cfg.get("level", 1)
         remembered = memory[i % len(memory)] if memory else ("C" if mode == "studio" else None)
         chord = b.get("chord", remembered)
         press = b.get("press", 0)
         if not 0 <= press < meter:
-            raise ValueError("press fora do compasso")
+            raise ValueError("press falls outside the bar")
         if keyboard or chord == "-":
             held = chord = None
         hit = start + press
@@ -342,10 +342,10 @@ def arrange(s):
         onset = hit
         until = end if hold else min(end, onset + b.get("chordLength", 1))
         if until <= onset:
-            raise ValueError("chordLength deve ser positivo")
+            raise ValueError("chordLength must be positive")
         off = b.get("instantOff")
         if off is not None and not 0 <= off <= meter:
-            raise ValueError("instantOff fora do compasso")
+            raise ValueError("instantOff falls outside the bar")
         stop = off is not None and sync
         if stop:
             until = min(until, start + off)
@@ -386,7 +386,7 @@ def arrange(s):
         )
         sweeps = b.get("sweeps", [[0, 0, 5, 0.48, 0.7]] if mode == "studio" else [])
         if sweeps and not held:
-            raise ValueError("A placa precisa de acorde ativo. Para bateria use hits.")
+            raise ValueError("The strumplate needs an active chord. Use hits for drums.")
 
         def percussion(
             at,
@@ -399,7 +399,7 @@ def arrange(s):
             kit=kit,
         ):
             if n not in DRUMS:
-                raise ValueError(f"Percussão MIDI inválida: {n}")
+                raise ValueError(f"Invalid MIDI drum note: {n}")
             if start <= at < bar_limit:
                 add(
                     "drums",
@@ -423,7 +423,7 @@ def arrange(s):
                     or at < 0
                     or at + spread >= meter
                 ):
-                    raise ValueError("Gesto fora da placa ou do compasso")
+                    raise ValueError("Gesture falls outside the strumplate or bar")
                 steps = abs(last - first)
                 for j in range(steps + 1):
                     k = first + (j if last >= first else -j)
@@ -490,7 +490,7 @@ def arrange(s):
         for h in b.get("hits", []):
             at, n, v = h[:3]
             if not 0 <= at < meter:
-                raise ValueError("Ataque fora do compasso")
+                raise ValueError("Attack falls outside the bar")
             if len(h) == 4 and launch is not None:
                 for time in np.arange(at, min(meter, at + h[3]), 0.5):
                     percussion(start + time, n, v)
@@ -507,12 +507,12 @@ def arrange(s):
         # Preserve the keyboard gestures separately. Local Omni 1 is last-note priority;
         # the hardware MIDI OUT still sends all physical notes.
         if mode not in ("studio", "keyboard") and b.get("melody"):
-            raise ValueError("Use studio para sobrepor teclado e placa")
+            raise ValueError("Use studio mode to layer keyboard and strumplate")
         notes = []
         for ix, (at, n, dur, v) in enumerate(b.get("melody", [])):
             note = midi(n) + s.get("octave", 0) * 12
             if not 0 <= at < meter or dur <= 0 or not 0 <= note <= 127:
-                raise ValueError(("teclado", at, n, dur))
+                raise ValueError(("keyboard", at, n, dur))
             notes.append((start + at, start + at + dur, ix, note, v * accent))
             add("key", start + at, note, dur, v * accent, "raw", raw=True, sus=sus)
         primary = {"omni1": "steady", "omni2": "pulse"}.get(key, ALL_VOICES[key][0])
@@ -527,7 +527,7 @@ def arrange(s):
     if launch is not None:
         ev.transport.append((min(total, duration), "stop"))
     if not ev or duration < 1 or max(e[1] for e in ev) >= duration:
-        raise ValueError("Partitura vazia ou duração menor que o último ataque")
+        raise ValueError("Score is empty, shorter than one second, or ends before the last attack")
 
     def clip(data):
         result = []
@@ -591,13 +591,13 @@ def render(s, dest, mp3=False):
     ev, dur = arrange(s)
     a4 = s.get("a4", 440)
     if a4 not in range(434, 447):
-        raise ValueError("a4 deve ser inteiro entre 434 e 446")
+        raise ValueError("a4 must be an integer from 434 to 446")
     rng = np.random.default_rng(s.get("seed", 84))
     profile = s.get("profile", {})
     library = s.get("samples", {})
     x = np.zeros((round(dur * SR), 2))
     if s.get("output", "studio") not in ("line", "studio"):
-        raise ValueError("output deve ser line ou studio")
+        raise ValueError("output must be line or studio")
     direct = s.get("output", "studio") == "line"
     # Instant OFF and closed hi-hat choke must also silence long releases.
     hats = sorted(at for part, at, n, *_ in ev if part == "drums" and n == 42)
@@ -609,7 +609,7 @@ def render(s, dest, mp3=False):
             data = library[(name, n)]
             # Exact-pitch, single-note samples only. Preserve transients and the natural decay.
             if a4 != 440 or s.get("vibrato", 0):
-                raise ValueError("Amostras diretas requerem A4=440 e vibrato externo desativado")
+                raise ValueError("Direct samples require A4=440 and external vibrato off")
             rel = max(0.02, min(1.25, 0.17 * sus))
             y = data[: round((gate + rel * 7.5) * SR)].copy()
             y *= np.exp(-np.maximum(np.arange(len(y)) / SR - gate, 0) / rel)
@@ -649,7 +649,7 @@ def render(s, dest, mp3=False):
     meter = pyln.Meter(SR)
     lu = meter.integrated_loudness(x)
     if not np.isfinite(lu):
-        raise ValueError("Sinal sem energia suficiente")
+        raise ValueError("Audio level is too low to measure")
     gain = min(10 ** ((s.get("lufs", -16) - lu) / 20), 0.80 / np.abs(x).max())
     x *= gain
     dest.parent.mkdir(parents=True, exist_ok=True)
@@ -661,7 +661,7 @@ def render(s, dest, mp3=False):
         sf.write(str(dest) + ".mp3", x, SR, compression_level=0.15)
     print(
         f"{dest}: {dur:.3f} s | {lu + 20 * math.log10(gain):.1f} LUFS | "
-        f"{20 * math.log10(np.abs(x).max()):.2f} dBFS | {len(ev)} eventos"
+        f"{20 * math.log10(np.abs(x).max()):.2f} dBFS | {len(ev)} events"
     )
 
 
@@ -695,7 +695,7 @@ if __name__ == "__main__":
     p.add_argument("--mp3", action="store_true")
     p.add_argument("--port", help="Transmit only to this exact MIDI output name")
     p.add_argument("--profile", type=Path)
-    p.add_argument("--samples", type=Path, help="Pasta de notas WAV isoladas, ex. pulse_69.wav")
+    p.add_argument("--samples", type=Path, help="Folder of isolated WAV notes, e.g. pulse_69.wav")
     p.add_argument("--dry-midi", action="store_true")
     a = p.parse_args()
     if a.tables:
@@ -716,10 +716,10 @@ if __name__ == "__main__":
                     g = math.gcd(SR, sr)
                     data = signal.resample_poly(data, SR // g, sr // g)
                 if np.max(abs(data)) < 1e-5:
-                    raise ValueError(f"Amostra silenciosa: {path}")
+                    raise ValueError(f"Silent sample: {path}")
                 library[(name, int(n))] = data
             if not library:
-                raise ValueError("Nenhum WAV na pasta de amostras")
+                raise ValueError("No WAV files in the sample folder")
             score["samples"] = library
         render(score, a.out, a.mp3)
         if a.dry_midi or a.port:

@@ -11,10 +11,10 @@ from scipy.signal import find_peaks
 
 def analyze(dest):
     dest.mkdir(exist_ok=True, parents=True)
-    with (dest / "espectro.csv").open("w", encoding="utf-8-sig", newline="") as f:
+    with (dest / "spectrum.csv").open("w", encoding="utf-8-sig", newline="") as f:
         w = csv.writer(f, delimiter=";")
         w.writerow(
-            ["preset", "camada", "sintese", "janela_ms", "centroide_Hz", "pico_Hz", "dB_relativos"]
+            ["preset", "layer", "synthesis", "window_ms", "centroid_Hz", "peak_Hz", "relative_dB"]
         )
         for preset, pair in VOICES.items():
             for layer, name in zip(("main", "sub"), pair):

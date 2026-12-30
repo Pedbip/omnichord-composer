@@ -1,25 +1,25 @@
 ---
 name: omnichord-composer
-description: Componha, edite e renderize trilhas originais com sonoridade de Suzuki Omnichord em Python local, com partitura JSON, WAV, MIDI e MP3. Use para harpa eletrônica com strumplate, Omni 1/2, demonstrações de timbres e consultas de notas ou afinação do OM-108.
+description: Compose, edit, and render original Suzuki Omnichord-inspired soundtracks in local Python. Use for electronic chord harp and strumplate arrangements, Omni 1 and 2, voice demos, OM-108 note and tuning questions, and JSON, WAV, MIDI, or MP3 exports.
 ---
 
 # Omnichord Composer • v2
 
-Para modos do painel, kits, timbres antigos, envio MIDI ou medição de notas isoladas, consulte [Painel e calibração](references/painel.md). Para priorizar a proximidade com o aparelho, use saída line e um modo do painel. A calibração física depende de notas gravadas.
+For panel modes, kits, vintage sounds, MIDI transmission, and isolated note measurements, see [Panel and calibration](references/panel.md). For a hardware-like sound, use line output and a panel mode. Physical calibration requires recorded notes.
 
-Para criar uma peça, escreva uma partitura em JSON na pasta de entrega e use `scripts/omni.py`. Comece por [partitura](references/partitura.md) e consulte [o exemplo autoral](assets/vagalumes.json) para ver como combinar gestos. Escreva material novo a cada encomenda, salvo quando o pedido for revisar uma peça existente. A seed varia a execução, a composição fica nas mãos de quem escreve o JSON.
+To create a cue, write a JSON score in the delivery folder and run `scripts/omni.py`. Read the [score reference](references/score.md) and see the [original example](assets/fireflies-on-the-porch.json) for gesture combinations. Compose new material unless revising an existing piece. The seed varies the performance. The score defines the composition.
 
-- Defina duração, clima, pontos de corte e espaço para a fala. Se faltarem detalhes, escolha um arco musical e informe as escolhas na entrega.
-- Para o caráter clássico, comece com `omni1` e dose `sub`. Alterne passadas curtas, uma nota solta e silêncio. Guarde a passada larga para uma mudança de cena. Use `omni2` para abrir espaço harmônico com cordas.
-- Para consultar timbres, limites do instrumento ou frequências, leia [pesquisa](references/omnichord.md). A síntese é uma interpretação. O guia distingue comportamento documentado e aproximações.
-- Use Python 3.10+ com os pacotes de `scripts/requirements.txt`. Procure primeiro o ambiente `.venv-omnichord` no projeto. Se necessário, crie um ambiente virtual local e instale com `python -m pip install -r "<skill>/scripts/requirements.txt"` usando o Python desse ambiente.
-- Execute com o caminho da skill no lugar de `<skill>`. O diretório de saída será criado. Escolha um nome livre para preservar versões anteriores.
+- Establish the duration, mood, edit points, and space for dialogue. If details are missing, choose a musical arc and mention the choices when delivering the work.
+- For a classic sound, start with `omni1` and adjust `sub`. Alternate short sweeps, single taps, and rests. Save a broad sweep for a scene change. Use `omni2` to add strings.
+- For voices, hardware limits, and frequencies, read the [instrument guide](references/omnichord.md). Distinguish documented behavior from synthesis estimates.
+- Use Python 3.10+ with `scripts/requirements.txt`. Look for `.venv-omnichord` in the project first. If needed, create a local virtual environment and run `python -m pip install -r "<skill>/scripts/requirements.txt"` with that environment’s interpreter.
+- Substitute the skill directory for `<skill>` below. The renderer creates the output folder. Use a fresh filename to preserve earlier versions.
 
 ```sh
-python "<skill>/scripts/omni.py" --score cena.json --out audio/cena --mp3
-python "<skill>/scripts/omni.py" --demo --out audio/timbres --mp3
-python "<skill>/scripts/omni.py" --tables --out tabelas
-python "<skill>/scripts/verificar.py" auditoria
+python "<skill>/scripts/omni.py" --score scene.json --out audio/scene --mp3
+python "<skill>/scripts/omni.py" --demo --out audio/voices --mp3
+python "<skill>/scripts/omni.py" --tables --out tables
+python "<skill>/scripts/verify.py" audit
 ```
 
-Confira duração, canais, pico e fim da cauda. Ouça a passagem de maior densidade e o desfecho se houver reprodução. Entregue o áudio, o MIDI para edição e o JSON quando pertinente. O MIDI usa programas GM aproximados e não carrega o timbre do WAV.
+Check duration, channels, peaks, and the final release. Listen to the densest passage and the ending when playback is available. Deliver audio, MIDI for editing, and the JSON score when useful. MIDI uses approximate GM programs and does not embed the synthesized audio.

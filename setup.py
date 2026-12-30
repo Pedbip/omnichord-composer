@@ -39,48 +39,48 @@ def register(agent, user):
             filecmp.cmp(SOURCE / p, dest / p, shallow=False) for p in expected
         ):
             raise SystemExit(
-                f"Há uma versão diferente em {dest}. Cópia preservada. "
-                "Compare as alterações e mova a anterior antes de reinstalar."
+                f"An existing skill at {dest} differs from this copy. Your files are unchanged. "
+                "Review the changes and move the existing copy before reinstalling."
             )
-        print("Skill já registrada em", dest)
+        print("Skill already registered at", dest)
         return
     shutil.copytree(SOURCE, dest, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
-    print("Skill registrada em", dest)
+    print("Skill registered at", dest)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--agente", choices=["codex", "claude", "ambos"])
+    parser.add_argument("--agent", choices=["codex", "claude", "both"])
     parser.add_argument(
-        "--usuario",
+        "--user",
         action="store_true",
-        help="Instalar para todos os projetos deste usuário",
+        help="Install the skill for all projects under the current user account",
     )
     parser.add_argument(
         "--midi",
         action="store_true",
-        help="Adicionar o driver para saída MIDI em tempo real",
+        help="Install the optional real-time MIDI output driver",
     )
     parser.add_argument(
-        "--testar",
+        "--test",
         action="store_true",
-        help="Auditar a skill e gerar a demonstração do painel",
+        help="Run the skill checks and render the panel demo",
     )
     args = parser.parse_args()
-    if args.usuario and not args.agente:
-        parser.error("--usuario requer --agente")
+    if args.user and not args.agent:
+        parser.error("--user requires --agent")
     if sys.version_info < (3, 10):  # noqa: UP036 - explain the minimum before installing
-        parser.error("Use Python 3.10 ou superior.")
+        parser.error("Use Python 3.10 or newer.")
     if not PYTHON.exists():
         venv.EnvBuilder(with_pip=True).create(ENV)
     deps = ["-r", str(SOURCE / "scripts" / "requirements.txt")]
     if args.midi:
         deps.append("python-rtmidi>=1.5")
     subprocess.run([str(PYTHON), "-m", "pip", "install", *deps], check=True)
-    if args.testar:
-        base = ROOT / "saida" / "teste"
+    if args.test:
+        base = ROOT / "output" / "test"
         subprocess.run(
-            [str(PYTHON), "-B", str(SOURCE / "scripts" / "verificar.py"), str(base)],
+            [str(PYTHON), "-B", str(SOURCE / "scripts" / "verify.py"), str(base)],
             check=True,
         )
         subprocess.run(
@@ -89,19 +89,19 @@ def main():
                 "-B",
                 str(SOURCE / "scripts" / "omni.py"),
                 "--score",
-                str(SOURCE / "assets" / "painel.json"),
+                str(SOURCE / "assets" / "panel.json"),
                 "--out",
-                str(base / "Painel"),
+                str(base / "panel"),
                 "--mp3",
                 "--dry-midi",
             ],
             check=True,
         )
-    if args.agente:
-        for agent in ["codex", "claude"] if args.agente == "ambos" else [args.agente]:
-            register(agent, args.usuario)
+    if args.agent:
+        for agent in ["codex", "claude"] if args.agent == "both" else [args.agent]:
+            register(agent, args.user)
     print(
-        "Pronto. Para ouvir os timbres, execute python compor.py --demo --out saida/timbres --mp3"
+        "Ready. To hear the voices, run python compose.py --demo --out output/voices --mp3"
     )
 
 

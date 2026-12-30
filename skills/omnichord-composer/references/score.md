@@ -1,0 +1,52 @@
+# Writing a score
+
+This page covers studio mode. See the [panel guide](panel.md) for automatic accompaniment, mono output, sustained contacts, vintage profiles, drums, fills, and MIDI.
+
+All musical times are in quarter-note beats, counting from zero in each bar. Only `seconds`, `tail`, and `fade` use seconds. Tuning is in Hz. This example has six seconds of music and a two-second tail.
+
+```json
+{
+  "bpm": 80, "meter": 4, "tail": 2, "voice": "omni1", "sub": 0.36,
+  "bars": [
+    {"chord":"Gm7", "sweeps":[[0,0,5,0.45,0.8],[2,6,3,0.6,0.5]],
+     "melody":[[0.75,"D5",1.25,0.65]], "bass":[[0,0,2,0.64]]},
+    {"chord":"C", "sweeps":[[0,0,6,1.1,0.68]], "bass":[], "pad":0.12}
+  ]
+}
+```
+
+## Global settings
+
+| Field | Default | Purpose |
+|---|---|---|
+| `bars` | required | List of bars |
+| `bpm`, `meter` | 90, 4 | 20–300 BPM, 3 or 4 beats per bar |
+| `tail` | 2.4 | Extra time after the score. Length = bars × meter × 60 / bpm + tail |
+| `seconds` | calculated | Total duration including fade. Overrides tail. Avoid cutting off releases. It does not stretch the piece |
+| `fade`, `room` | 0.67, 0.22 | Final fade length and stereo room gain. Use room 0 for a dry recording |
+| `a4` | 440 | Integer from 434 to 446. Affects the audio only |
+| `transpose`, `octave` | 0, 0 | −6 to +6 semitones for the plate, chords, and bass. Keyboard octave is −1, 0, or 1. To shift the entire piece, transpose the written melody as well |
+| `lufs`, `seed` | −16, 84 | Target integrated loudness with a sample peak ceiling of 0.80, and seed for timing, dynamics, and noise |
+
+To fit N bars into S seconds with a T-second tail, use `bpm = 60 × N × meter / (S − T)`. Start with a 1.5–2.5 second tail and adjust by ear. Memory usage scales with duration. For longer cues, render musical sections with tails and join them in the edit.
+
+## Inside each bar
+
+- `chord` accepts C, Db, D, Eb, E, F, F#, G, Ab, A, Bb, B and enharmonic spellings. Use `C Cm C7 Cmaj7 Cm7 Caug Cdim Csus4 Cadd9` as suffix examples. CM7 also works. Defaults to C in studio mode.
+- `sweeps` contains gestures of the form `[beat, first contact, last contact, sweep duration, intensity]`. Contact indices are integers from 0 to 12. The final attack lands at the end of the sweep. Reverse the indices to sweep back. Use `[2,4,4,0,0.7]` for a single tap. Default `[[0,0,5,0.48,0.7]]`. Octave jumps are part of the plate layout.
+- `melody` contains `[beat, note with octave or MIDI number, duration, intensity]`. Defaults to an empty list. The keyboard plays on a separate layer. Omni 1 gives priority to the last key pressed and resumes the earlier key on release.
+- `bass` uses the same format. An integer here is a semitone offset from the low root. An explicit note such as "A2" also works. Default `[[0,0,1.7,0.67]]`.
+- `level` scales the whole bar. Default 1. Normal gains and intensities range from 0 to 1. Use level 0 to mute a bar, or an empty list or zero gain for one part.
+
+These settings accept both global values and per-bar overrides.
+
+| Field | Default | Choices |
+|---|---|---|
+| `voice` and `key` | omni1 and omni2 | Plate and keyboard voices. Choose `omni1 omni2 harp celeste piano guitar fm organ vibes banjo` |
+| `main`, `sub`, `keySub` | 1, 0.31, 0.13 | Primary and secondary plate gains, then secondary keyboard gain |
+| `sustain` | 1.15 | Positive multiplier for release and pulse decay. Try 0.6 to 3 |
+| `pad` | 0.26 | Sustained chord gain. Set to zero to mute |
+| `rhythm` | off | `rock1 rock2 slowrock country swing disco hiphop funk bossanova` in 4/4 or `waltz` in 3/4 |
+| `drum` | 0.65 | Percussion gain. Try 0.25–0.45 under dialogue |
+
+Preset 0 writes type 1 MIDI with 960 ticks per quarter note. Channels 1, 2, 3, 4, and 10 carry the main plate, chords, bass, secondary plate, and drums. Channels 5 and 6 carry the keyboard layers. General MIDI sounds approximate the audio. Retain the JSON, WAV, and skill version for recall. MP3 requires MPEG support in libsndfile. Omit `--mp3` if unavailable.
