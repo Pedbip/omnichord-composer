@@ -339,3 +339,106 @@ def verify_hybrid():
 
 
 verify_hybrid()
+
+
+def verify_exchange():
+    from calibrate import scan_omni84
+    from duet import expand, locate, render_duet
+
+    test = {
+        "bpm": 108,
+        "meter": 3,
+        "model": "om84",
+        "mode": "manual",
+        "sync": True,
+        "a4": 442,
+        "transpose": 2,
+        "pad": 0,
+        "tail": 0.7,
+        "bars": [
+            {
+                "chord": "Bbmaj7",
+                "press": 0.5,
+                "instantOff": 2,
+                "sweeps": [[0.5, 0, 0, 0, 0.8], [0.75, 0, 0, 0, 0.6]],
+                "bass": [[0.5, 0, 1.4, 0.7]],
+            },
+            {"chord": "-", "sweeps": []},
+            {"chord": "Cm", "sweeps": [[0, 0, 2, 0.22, 0.6]]},
+        ],
+        "stylophone": {
+            "tracks": [
+                {"voice": "classic", "bars": [[[1, "C4", 0.4]], [], [[0.5, "G4", 0.8]]]},
+                {"voice": "pad", "follow": "chords"},
+                {"voice": "arp", "follow": "root", "shift": 12},
+                {"voice": "pluck", "follow": "plate"},
+                {"voice": "sub", "follow": "bass"},
+            ]
+        },
+    }
+    events, dur = o.arrange(test)
+    output = expand(test, events, dur)
+    assert output["a4"] == 442 and output["meter"] == 3 and output["seconds"] == dur
+    _, pad, arp, pluck, sub = output["tracks"]
+    assert pad["bars"][0][0][:3] == [0.5, ["C4", "E4", "B3"], 1.5]
+    assert arp["bars"][0][0][1] == "C3" and sub["bars"][0][0][1] == "C2"
+    assert all(not track["bars"][1] for track in output["tracks"])
+    assert pluck["bars"][0][0][2] == 0.25 and len(pluck["bars"][0]) == 2
+    assert "follow" in test["stylophone"]["tracks"][1]
+    for invalid in [
+        {"meter": 4},
+        {"tracks": [{"voice": "pad", "follow": "unknown"}]},
+        {"tracks": [{"voice": "pad", "follow": "plate", "bars": [[]]}]},
+    ]:
+        try:
+            expand({**test, "stylophone": invalid}, events, dur)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("Invalid score accepted")
+    with tempfile.TemporaryDirectory() as tmp:
+        dest = Path(tmp)
+        samples = dest / "Samples" / "SonicStrings"
+        samples.mkdir(parents=True)
+        t = np.arange(48000) / 48000
+        for stem, n in [
+            ("SonicStrings1_3A", 69),
+            ("SonicStrings2_3A", 69),
+            ("Keyboard_3C", 60),
+            ("Bass_1C", 36),
+        ]:
+            y = 0.55 * np.sin(2 * np.pi * o.freq(n) * t) * np.exp(-t / 0.65)
+            sf.write(samples / (stem + ".wav"), y, 48000)
+        profile = scan_omni84(dest)
+        assert {k: v[0]["note"] for k, v in profile.items()} == {
+            "pulse": 69,
+            "trem": 69,
+            "steady": 60,
+            "bass": 36,
+        }
+        assert abs(profile["pulse"][0]["measuredHz"] - 440) < 0.3
+        render_duet(test, dest / "exchange", False, None, o.arrange, o.render, dest / "score.json")
+        assert json.loads((dest / "score.json").read_text()) == output
+        print("Verified synth routing and Omni-84 filename mapping with synthetic test tones.")
+        try:
+            partner = locate(None)
+        except FileNotFoundError:
+            print("Stylophone Composer optional. Skipped joint audio test.")
+            return
+        render_duet(test, dest / "joint", True, partner.parents[1], o.arrange, o.render)
+
+        def read(name):
+            return sf.read(dest / f"joint{name}.wav")[0]
+
+        x = read("")
+        assert x.shape == (round(o.SR * dur), 2) and abs(x).max() <= 0.801
+        assert abs(x - read(".omnichord") - read(".stylophone")).max() < 3e-7
+        mid = mido.MidiFile(dest / "joint.mid")
+        channels = [{m.channel for m in track if m.type == "note_on"} for track in mid.tracks[1:]]
+        assert sum(map(len, channels)) == len(set.union(*channels))
+        assert len([m for m in mid if m.type == "set_tempo"]) == 1
+        assert (dest / "joint.stylophone.tabs.txt").stat().st_size > 0
+        print("Verified joint MIDI channels, numbered tabs, stem sum and sample alignment.")
+
+
+verify_exchange()

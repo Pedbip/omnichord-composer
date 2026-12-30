@@ -10,6 +10,10 @@ For sound, chord, or composition requests in this repository, read [the skill](s
 4. Render with `python compose.py --score output/scene.json --out output/scene --mp3`. The score stores the events. The seed controls subtle performance variations. Changing it alone leaves the composition intact.
 5. Check the exported files, actual duration, final release, edit points, and peak. Share the audio, MIDI, and JSON. Keep dense sweeps away from spoken lines.
 
+## Stylophone and synth collaboration
+
+Read the [duet guide](skills/omnichord-composer/references/duets.md) and [example](skills/omnichord-composer/assets/signal-lights.json) for joint cues. Keep one tempo, meter, tuning and ending. Use synth followers to avoid rewriting changed chords, and hand-write independent stylus phrases. Deliver the joint JSON, mix, two stems, combined MIDI and expanded partner score. Use a trusted installed companion or specify its checkout with `--stylophone-dir`. An absent companion still permits score export with `--export-stylophone`.
+
 ## Choosing the sound
 
 - Read the [v3 sound guide](skills/omnichord-composer/references/fidelity.md) for reference matching and sample provenance. For a classic sound, try `omni1` with `sub` at 0.30, a short sweep, two taps, and a rest. Set `output` to `line` for dry mono. Write explicit `sweeps` in manual and auto modes.

@@ -32,6 +32,10 @@ def save(path, x):
 
 
 def compare(score, out, seconds):
+    if "stylophone" in score:
+        raise ValueError(
+            "Use a solo Omnichord score for engine comparisons. Render duets with omni.py."
+        )
     if not np.isfinite(seconds) or seconds < 1:
         raise ValueError("Use an excerpt of at least one second")
     out.mkdir(exist_ok=True, parents=True)

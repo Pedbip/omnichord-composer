@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import re
 from pathlib import Path
 
 import numpy as np
@@ -107,6 +108,65 @@ def interpolate(choices, n):
     return out
 
 
+# File labels in the DecentSampler release use C3 for MIDI 60. The key
+# triggering a sample need not be the octave that sounds in the recording.
+OMNI84 = re.compile(r"(SonicStrings[12]|Bass|Keyboard)_([0-9])([A-G]#?)\.wav", re.IGNORECASE)
+LANES = {"sonicstrings1": "trem", "sonicstrings2": "pulse", "bass": "bass", "keyboard": "steady"}
+
+
+def scan_omni84(folder, a4=440):
+    """Measure local individual WAVs only. Never unpack a plugin or copy audio."""
+    result = {}
+    seen = set()
+    skipped = []
+    for path in sorted(folder.rglob("*")):
+        match = OMNI84.fullmatch(path.name)
+        if not match or not path.is_file():
+            continue
+        layer, octave, pc = match.groups()
+        lane = LANES[layer.lower()]
+        nominal = (
+            24
+            + 12 * int(octave)
+            + ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"].index(pc.upper())
+        )
+        try:
+            audio, sr = sf.read(path, frames=sf.info(path).samplerate, always_2d=True)
+            if len(audio) < 0.65 * sr or not np.isfinite(audio).all():
+                raise ValueError("short or invalid audio")
+            y = audio[:, np.argmax(audio.std(axis=0))]
+            power = abs(np.fft.rfft((y - y.mean()) * np.hanning(len(y)), sr * 2))
+
+            def strength(n, power=power):
+                f = 2 * a4 * 2 ** ((n - 69) / 12)
+                lo, hi = round(0.96 * f), round(1.04 * f) + 1
+                return power[lo:hi].max(initial=0)
+
+            choices = [n for n in (nominal, nominal - 12, nominal + 12) if 24 <= n <= 113]
+            note = max(choices, key=strength)
+            row = measure(path, note, a4)
+        except (ValueError, sf.LibsndfileError) as exc:
+            skipped.append((path.name, str(exc)))
+            continue
+        if (lane, note) in seen:
+            raise ValueError(
+                f"Duplicate {lane} note {note}. Select one library folder and check tuning."
+            )
+        row["triggerNote"] = nominal
+        seen.add((lane, note))
+        result.setdefault(lane, []).append(row)
+    for name, reason in skipped:
+        print(f"Skipped {name} ({reason})")
+    if not result:
+        raise ValueError(
+            "No measurable Omni-84 WAVs. Use a local DecentSampler Samples folder, not a plugin bundle."
+        )
+    for name, rows in result.items():
+        rows.sort(key=lambda row: row["note"])
+        print(f"{name} | {len(rows)} measured | MIDI {rows[0]['note']} to {rows[-1]['note']}")
+    return result
+
+
 def scan(folder, a4):
     result = {}
     for path in sorted(folder.glob("*.wav")):
@@ -124,6 +184,10 @@ if __name__ == "__main__":
     ap.add_argument("folder", type=Path)
     ap.add_argument("--a4", type=int, default=440, choices=range(434, 447))
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument(
+        "--omni84", action="store_true", help="Read authorized local Omni-84 DecentSampler WAVs"
+    )
     a = ap.parse_args()
-    result = scan(a.folder, a.a4)
+    result = scan_omni84(a.folder, a.a4) if a.omni84 else scan(a.folder, a.a4)
+    a.out.parent.mkdir(exist_ok=True, parents=True)
     a.out.write_text(json.dumps(result, indent=2, allow_nan=False), encoding="utf8")

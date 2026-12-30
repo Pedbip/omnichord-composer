@@ -1,10 +1,12 @@
-# Omnichord Composer 3.0
+# Omnichord Composer 3.1
 
 **An AI agent skill for composing original soundtracks inspired by the Suzuki Omnichord.** Describe a scene to Codex, Claude Code, or another agent that reads project instructions. The agent writes the notes, chords, and strumplate gestures into an editable JSON score. A local Python synthesizer renders it to WAV, MP3, and MIDI.
 
 > Write 30 seconds of music for a reunion scene. Start with the harp alone, leave room for dialogue, and bring in the strings at 15 seconds. End with two widely spaced notes.
 
 The synthesizer runs on your CPU and works offline after installation. It needs no API key. Your AI agent may have its own connection or subscription requirements.
+
+**New in 3.1** · [Compose with Stylophone and synths](#other-projects) · [Play the 21-second duet](https://raw.githubusercontent.com/Pedbip/omnichord-composer/main/previews/signal-lights.mp3) · [Calibrate from local Omni-84 WAVs](skills/omnichord-composer/references/fidelity.md#model-specific-om-84-references)
 
 ## Hear the difference
 
@@ -79,7 +81,7 @@ python setup.py --agent both --test
 The installer creates an isolated Python environment, installs dependencies, tests the engine, and registers the skill **in this project** for Codex and Claude Code. Listen to `output/test/panel.mp3`, then open the folder in your agent or start a new session there.
 
 - For one client, replace `both` with `codex` or `claude`.
-- To register the skill across your projects, run `python setup.py --agent both --user`. The installer upgrades unmodified v2 copies and leaves custom copies untouched.
+- To register the skill across your projects, run `python setup.py --agent both --user`. The installer upgrades unmodified v2 and v3.0 copies and leaves custom copies untouched.
 - To use the synthesizer alone, run `python setup.py`. [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md), and [SKILL.md](skills/omnichord-composer/SKILL.md) provide instructions for agents working in this repository.
 
 Try this prompt.
@@ -133,6 +135,25 @@ Each entry in `sweeps` describes a finger movement. In `[0, 0, 5, 0.5, 0.75]`, t
 The skill includes the ten OM-108 voice pairs, vintage sounds, 19 rhythmic styles, two 14-sound drum kits, four MIDI transmission presets, and a studio mode for editing. Score events control manual, automatic, and keyboard modes. The hybrid engine plays original rhythm arrangements.
 
 The repository includes the agent instructions and musical defaults. **Matching a physical unit requires recordings of that instrument.** Measure your own notes with `--calibrate notes`, apply a saved profile with `--profile`, play isolated WAV notes with `--samples` or use a measured cabinet response with `--output speaker --ir cabinet.wav`. See the [panel guide](skills/omnichord-composer/references/panel.md) for calibration and optional MIDI output.
+
+## Other projects
+
+### [Stylophone Composer](https://github.com/Pedbip/stylophone-composer)
+
+Write one piece across both projects. The Omnichord can play alongside a Stylophone melody, drive the companion synths directly, or do both. A pad can hold the selected chord, an arpeggiator can pick out its notes, a pluck can double the strumplate, and a synth bass can follow the root or played bass line. Change the harmony once and the linked synth tracks update on the next render.
+
+[**Listen to Signal Lights**](https://raw.githubusercontent.com/Pedbip/omnichord-composer/main/previews/signal-lights.mp3) · [Joint score](skills/omnichord-composer/assets/signal-lights.json) · [Combined MIDI](previews/signal-lights.mid) · [Stylophone tabs](previews/signal-lights.stylophone.tabs.txt) · [Standalone partner score](previews/signal-lights.stylophone.json)
+
+> Write a 20-second cue for Omnichord, Stylophone and synths. Let the harp open each phrase. Answer it with a short stylus slide, have the pad follow the chord buttons and double the root on the sub synth.
+
+After Omnichord setup, clone the companion into a sibling folder if needed and run the example from the Omnichord repository.
+
+```sh
+git clone https://github.com/Pedbip/stylophone-composer.git ../stylophone-composer
+python compose.py --score skills/omnichord-composer/assets/signal-lights.json --stylophone-dir ../stylophone-composer --out output/lights --mp3
+```
+
+If both skills are installed together, omit `--stylophone-dir`. The command exports a stereo mix, synchronized instrument stems, combined and separate MIDI, numbered tabs for the stylus, and an editable partner score. For two existing scores use `--stylophone-score`. To send the other agent an expanded JSON without installing the second engine, use `--export-stylophone`. See the [duet guide](skills/omnichord-composer/references/duets.md) for examples and routing.
 
 ## Further reading
 

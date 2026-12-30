@@ -1,13 +1,15 @@
 ---
 name: omnichord-composer
-description: Compose, edit, and render original Suzuki Omnichord-inspired soundtracks in local Python. Use for electronic chord harp and strumplate arrangements, hybrid sample playback, timbre calibration, Omni 1 and 2, voice demos, OM-108 note and tuning questions, and JSON, WAV, MIDI, or MP3 exports.
+description: Compose, edit, and render original Suzuki Omnichord-inspired soundtracks in local Python. Use for electronic chord harp and strumplate arrangements, Stylophone Composer duets, synth routing from Omnichord chords or sweeps, hybrid sample playback, timbre calibration, Omni 1 and 2, voice demos, OM-108 note and tuning questions, and JSON, WAV, MIDI, or MP3 exports.
 ---
 
-# Omnichord Composer • v3.0
+# Omnichord Composer • v3.1
+
+For joint music with Stylophone or its synths, read the [duet guide](references/duets.md) and [Signal Lights](assets/signal-lights.json). Use one timeline. Let a synth follow `chords`, `root`, `plate` or `bass`, or write independent tracks. For synth-only music with the harp, omit the stylus track. Run the usual render command and check the combined MIDI and the two stems. To exchange a plain partner score without rendering, add `--export-stylophone`. Use `--stylophone-score` to import the other agent’s JSON.
 
 Start with the bundled v3 engine. Read the [sound and calibration guide](references/fidelity.md) when matching hardware, comparing engines or working with recordings. For a vintage two-layer cue, use `"model":"om84","mode":"manual","output":"line"` and explicit sweeps. Choose `speaker` for a small cabinet sound or `studio` for stereo. See [After the Last Train](assets/last-train.json) for a complete example. The 84 recorded chord buttons come from an unspecified model. Harp oscillators and cabinet filtering are approximations. Avoid claims of a verified hardware match.
 
-For panel modes, kits, vintage sounds, MIDI transmission, and isolated note measurements, see [Panel and calibration](references/panel.md). For a hardware-like sound, use line output and a panel mode. Physical calibration requires recorded notes.
+For panel modes, kits, vintage sounds, MIDI transmission, and isolated note measurements, see [Panel and calibration](references/panel.md). For a hardware-like sound, use line output and a panel mode. For authorized Omni-84 DecentSampler WAVs, use [the local importer](references/fidelity.md#model-specific-om-84-references). Physical calibration requires recorded notes.
 
 To create a cue, write a JSON score in the delivery folder and run `scripts/omni.py`. Read the [score reference](references/score.md) and see the [original example](assets/fireflies-on-the-porch.json) for gesture combinations. Compose new material unless revising an existing piece. The seed varies the performance. The score defines the composition.
 

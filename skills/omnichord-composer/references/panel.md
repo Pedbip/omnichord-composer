@@ -1,4 +1,4 @@
-# Panel controls, MIDI output, and calibration • version 3.0
+# Panel controls, MIDI output, and calibration • version 3.1
 
 Program the panel by bar and by event in the JSON score. The skill renders the performance and can transmit a prepared sequence. Live gesture input would require a separate interface. See the [score reference](score.md) for notes and intensity, and the [panel](../assets/panel.json) and [drum kit](../assets/drum-kits.json) examples for complete scores.
 
@@ -51,7 +51,7 @@ For a requested hardware or virtual output, install `python-rtmidi` with `python
 
 ## Calibrate from your own recordings
 
-Record dry, isolated notes, one layer at a time. Capture at least 1.5 seconds per note in several registers. Hold contact, avoid clipping, and set sustain to 1 for comparison. Name the files after the internal voice and MIDI note, such as `pulse_57.wav`, `pulse_69.wav`, `pulse_81.wav`, and `trem_69.wav`. See `VOICES` and `LEGACY` in omni.py. Use a dedicated folder containing only the reference notes.
+For the Dehli Musikk Omni-84 WAV layout see [model-specific calibration](fidelity.md#model-specific-om-84-references). For your own instrument, record dry, isolated notes, one layer at a time. Capture at least 1.5 seconds per note in several registers. Hold contact, avoid clipping, and set sustain to 1 for comparison. Name the files after the internal voice and MIDI note, such as `pulse_57.wav`, `pulse_69.wav`, `pulse_81.wav`, and `trem_69.wav`. See `VOICES` and `LEGACY` in omni.py. Use a dedicated folder containing only the reference notes.
 
 Run the following from the skill directory using the environment’s Python.
 

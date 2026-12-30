@@ -16,16 +16,19 @@ ENV = ROOT / ".venv-omnichord"
 PYTHON = ENV / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
 
 
-# Only a byte-equivalent stock 2.0 tree is eligible for an in-place upgrade.
+# Only a known stock tree is eligible for an in-place upgrade.
 V2_DIGEST = "4a66a1be19d797c5b41bcb1136159b883c83de93f59a356426ff354d8f5f8f76"
 
 
-def stock_v2(path, files):
+V3_DIGEST = "4eeed5f4182ebd8f00f4d26a8d026144e329a3fa34754ca146d04871f2173af1"
+
+
+def stock_release(path, files):
     value = hashlib.sha256()
     for f in sorted(files, key=lambda p: p.as_posix()):
         data = (path / f).read_bytes().replace(b"\r\n", b"\n")
         value.update(f.as_posix().encode() + b"\0" + hashlib.sha256(data).digest())
-    return value.hexdigest() == V2_DIGEST
+    return value.hexdigest() in {V2_DIGEST, V3_DIGEST}
 
 
 def register(agent, user):
@@ -46,7 +49,7 @@ def register(agent, user):
             }
 
         expected = files(SOURCE)
-        if stock_v2(dest, files(dest)) and not any(
+        if stock_release(dest, files(dest)) and not any(
             p.is_symlink() for p in [dest, *dest.rglob("*")]
         ):
             shutil.copytree(
@@ -55,7 +58,7 @@ def register(agent, user):
                 dirs_exist_ok=True,
                 ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
             )
-            print("Updated stock v2 installation at", dest)
+            print("Updated stock installation at", dest)
             return
         if files(dest) != expected or not all(
             filecmp.cmp(SOURCE / p, dest / p, shallow=False) for p in expected

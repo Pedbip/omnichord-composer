@@ -329,6 +329,7 @@ class Performance(list):
         self.stops = []
         self.positions = {}
         self.buttons = {}
+        self.harmony = []
         self.transport = []
         self.raw = []
         self.cc = []
@@ -478,6 +479,8 @@ def arrange(s):
 
         if held:
             row = plate(held, tr, s.get("add9", "no3"))
+            if onset < until:
+                ev.harmony.append((onset, until - onset, row[:3], accent))
             for gesture in sweeps:
                 at, first, last, spread, vol = gesture[:5]
                 if (
@@ -859,6 +862,17 @@ if __name__ == "__main__":
     )
     p.add_argument("--samples", type=Path, help="Folder of isolated WAV notes, e.g. pulse_69.wav")
     p.add_argument("--dry-midi", action="store_true")
+    p.add_argument(
+        "--stylophone-dir", type=Path, help="Trusted Stylophone Composer checkout or skill folder"
+    )
+    p.add_argument(
+        "--stylophone-score", type=Path, help="Pair a second JSON score with this Omnichord score"
+    )
+    p.add_argument(
+        "--export-stylophone",
+        action="store_true",
+        help="Write a plain Stylophone JSON to OUT.stylophone.json without rendering",
+    )
     a = p.parse_args()
     if a.tables:
         tables(a.out)
@@ -891,7 +905,21 @@ if __name__ == "__main__":
             if not library:
                 raise ValueError("No WAV files in the sample folder")
             score["samples"] = library
-        render(score, a.out, a.mp3)
+        if a.stylophone_score:
+            if "stylophone" in score:
+                p.error("Choose either an embedded stylophone part or --stylophone-score")
+            score["stylophone"] = json.loads(a.stylophone_score.read_text(encoding="utf-8-sig"))
+        if "stylophone" in score:
+            from duet import render_duet
+
+            if a.port or a.dry_midi:
+                p.error("Duets export MIDI files only. Use a solo score for live MIDI.")
+            export = Path(str(a.out) + ".stylophone.json") if a.export_stylophone else None
+            render_duet(score, a.out, a.mp3, a.stylophone_dir, arrange, render, export)
+        else:
+            if a.export_stylophone or a.stylophone_dir or "duetMix" in score:
+                p.error("A duet requires a stylophone block or --stylophone-score")
+            render(score, a.out, a.mp3)
         if a.dry_midi or a.port:
             ev, duration = arrange(score)
             stream = live_messages(ev, score, duration)

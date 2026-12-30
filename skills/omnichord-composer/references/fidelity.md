@@ -1,4 +1,4 @@
-# Omnichord Composer 3.0 | Sound, sources and limits
+# Omnichord Composer 3.1 | Sound, sources and limits
 
 ## Choose a reference
 
@@ -67,3 +67,28 @@ python scripts/omni.py --score assets/last-train.json --output speaker --ir cabi
 ```
 
 The impulse input must be a non-silent mono WAV no longer than two seconds. Trim capture latency before use. Keep personal recordings outside the distributed skill. Only share recordings you have permission to redistribute.
+
+
+## Model-specific OM-84 references
+
+[Dehli Musikk’s Omni-84](https://benjamindehli.github.io/Omni-84/) identifies a Suzuki OM-84 System Two and lists 277 samples. The breakdown is 120 SonicStrings, 32 keyboard, 19 bass, 84 chord and 22 percussion sounds. The [publisher’s store](https://store.dehlimusikk.no/l/omni-84) offers several formats. The [source repository](https://github.com/benjamindehli/Omni-84#about-this-repository) excludes the recordings. Its code license does not establish redistribution rights for the audio. Check the terms of your own copy before using it for analysis or sharing a derived profile.
+
+For isolated notes, choose the DecentSampler edition with accessible WAV files. The plugin’s packed sample file is outside the importer's scope. No audio or measured profile from that library ships with this project. The existing CC0 button collection remains unchanged.
+
+| DecentSampler WAV prefix | Local profile | Reference |
+|---|---|---|
+| `SonicStrings2_` | `pulse` | [Standard voice](https://github.com/benjamindehli/Omni-84/blob/main/DecentSampler/SonicStrings.dspreset) |
+| `SonicStrings1_` | `trem` | [Modulated voice](https://github.com/benjamindehli/Omni-84/blob/main/DecentSampler/SonicStrings.dspreset) |
+| `Keyboard_` | `steady` | [Keyboard](https://github.com/benjamindehli/Omni-84/blob/main/DecentSampler/Keyboard.dspreset) |
+| `Bass_` | `bass` | [Bass](https://github.com/benjamindehli/Omni-84/blob/main/DecentSampler/Bass.dspreset) |
+
+Run the following from the skill directory using a Python environment with the requirements installed. Use only recordings you are authorized to analyze. Keep personal profiles in a private output directory.
+
+```sh
+python scripts/calibrate.py "path/to/Omni-84/Samples" --omni84 --out output/my-84.json
+python scripts/omni.py --score assets/last-train.json --profile output/my-84.json --out output/local-84 --mp3
+```
+
+The importer searches subdirectories and reads individual notes such as `SonicStrings2_3A.wav`. A file’s nominal trigger becomes `triggerNote`. The analyzer checks that register and its two neighboring octaves for the strongest fundamental candidate. It measures the selected pitch and saves the sounding MIDI note separately. Check the reported ranges and compare a few isolated tones by ear. Strong overtones can mislead octave selection. The importer reports invalid WAVs and stops on duplicate pitch assignments. Chords and percussion are excluded because a single fundamental cannot describe them. Without permission to analyze a library, use personal line recordings with the [standard workflow](panel.md#calibrate-from-your-own-recordings).
+
+The filename mapping and analysis were tested with synthetic signals. No accuracy claim for a physical OM-84 follows from this test. The [Omnidrums pack by Jake Lipiec](https://jakelipiec.gumroad.com/l/omnidrums) offers 11 individual drum sounds recorded through a preamp and tape. It is a separate reference for percussion with audible recording-chain coloration.

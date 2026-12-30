@@ -1,6 +1,6 @@
 # Writing a score
 
-This page covers studio mode. See the [panel guide](panel.md) for automatic accompaniment, mono output, sustained contacts, vintage profiles, drums, fills, and MIDI.
+For music with the Stylophone and synth engine, see the [duet guide](duets.md). This page covers studio mode. See the [panel guide](panel.md) for automatic accompaniment, mono output, sustained contacts, vintage profiles, drums, fills, and MIDI.
 
 All musical times are in quarter-note beats, counting from zero in each bar. Only `seconds`, `tail`, and `fade` use seconds. Tuning is in Hz. This example has six seconds of music and a two-second tail.
 
@@ -19,6 +19,8 @@ All musical times are in quarter-note beats, counting from zero in each bar. Onl
 
 | Field | Default | Purpose |
 |---|---|---|
+| `stylophone` | absent | Optional partner score containing written tracks or synth followers |
+| `duetMix` | optional | Post-render balance of the Omnichord and partner buses |
 | `engine` | `v3` | Hybrid rendering. Use `v2` for legacy synthesis |
 | `output` | `studio` | Stereo studio, dry mono `line` or mono `speaker`. The CLI can override this |
 | `recordedChords` | true | Use the bundled 84 buttons. False selects separate synthesized notes |
