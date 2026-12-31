@@ -17,7 +17,7 @@ from tempo import meter_beats
 
 SR = 48000
 PPQ = 960
-SYNTHS = {"pad", "sub", "arp", "pluck", "saw", "blip"}
+SYNTHS = {"cross", "pad", "sub", "arp", "pluck", "saw", "blip"}
 PITCHES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
 
 
@@ -132,6 +132,12 @@ def locate(folder):
             path = root / sub / "scripts/stylo.py"
             if path.is_file():
                 return path.resolve()
+    if not folder:
+        from orchestra import locations
+
+        installed = locations([])["stylophone"]
+        if installed:
+            return installed.resolve()
     raise FileNotFoundError(
         "Install Stylophone Composer or pass --stylophone-dir PATH to its repository or skill. Use --export-stylophone --out PREFIX for score-only exchange."
     )

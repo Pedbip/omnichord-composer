@@ -1,4 +1,4 @@
-# Omnichord Composer 4.1.0
+# Omnichord Composer 4.2.0
 
 **An AI agent skill for composing original soundtracks inspired by the Suzuki Omnichord.** Describe a scene to Codex, Claude Code, or another agent that reads project instructions. The agent writes the notes, chords, and strumplate gestures into an editable JSON score. A local Python synthesizer renders it to WAV, MP3, and MIDI.
 
@@ -8,7 +8,7 @@
 
 The synthesizer runs on your CPU and works offline after installation. It needs no API key. Your AI agent may have its own connection or subscription requirements.
 
-**[Compare one song on all nine models](#one-song-on-nine-omnichords)** · [45-second preview](https://raw.githubusercontent.com/Pedbip/omnichord-composer/main/previews/pocket-lights/quick-listen.mp3) · [Panel settings](#panel-settings) · [Model guide](#nine-models) · [Compose with Stylophone and synths](#other-projects) · [OM-84 measurements](skills/omnichord-composer/references/fidelity.md)
+[Hear all nine Composer skills](#compose-with-all-nine-skills) · [Chord buttons](#how-the-108-chords-work) · [Playing controls](#playing-controls) · **[Compare one song on all nine models](#one-song-on-nine-omnichords)** · [45-second preview](https://raw.githubusercontent.com/Pedbip/omnichord-composer/main/previews/pocket-lights/quick-listen.mp3) · [Panel settings](#panel-settings) · [Model guide](#nine-models) · [Compose with Stylophone and synths](#other-projects) · [OM-84 measurements](skills/omnichord-composer/references/fidelity.md)
 
 Version 4 synthesizes the harp, chords, bass, keyboard and drums in Python. It works offline after dependency installation. Everyone gets the same instrument without downloading a sound library.
 
@@ -62,7 +62,7 @@ Follow the prompts. Add `-g` for a personal installation across projects. Use `n
 
 ### Manual ZIP
 
-Download the [standalone skill ZIP](https://github.com/Pedbip/omnichord-composer/releases/download/v4.1.0/omnichord-composer-v4.1.0.zip). Extract the `omnichord-composer` folder into one of these locations. Use your home folder for `~`.
+Download the [standalone skill ZIP](https://github.com/Pedbip/omnichord-composer/releases/download/v4.2.0/omnichord-composer-v4.2.0.zip). Extract the `omnichord-composer` folder into one of these locations. Use your home folder for `~`.
 
 | Agent | Current project | All projects |
 |---|---|---|
@@ -92,7 +92,7 @@ python setup.py --agent both --test
 The installer creates an isolated Python environment, installs dependencies, tests the engine, and registers the skill **in this project** for Codex and Claude Code. Listen to `output/test/panel.mp3`, then open the folder in your agent or start a new session there.
 
 - For one client, replace `both` with `codex` or `claude`.
-- To register the skill across your projects, run `python setup.py --agent both --user`. The installer upgrades recognized, unmodified earlier releases through v4.0.0 and leaves custom copies untouched.
+- To register the skill across your projects, run `python setup.py --agent both --user`. The installer upgrades recognized, unmodified earlier releases through v4.1.0 and leaves custom copies untouched.
 - To use the synthesizer alone, run `python setup.py`. [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md), and [SKILL.md](skills/omnichord-composer/SKILL.md) provide instructions for agents working in this repository.
 
 ### Compose your first cue
@@ -108,6 +108,42 @@ For a revision, try “Keep the melody, remove the drums from the first two bars
 For Codex, refresh the source with `codex plugin marketplace upgrade pedbip-omnichord` and check the installed version with `codex plugin list --marketplace pedbip-omnichord`. For Claude Code, run `claude plugin marketplace update pedbip-omnichord` followed by `claude plugin update omnichord-composer@pedbip-omnichord`. Start a new session. For a Git checkout, run `git pull --ff-only` and repeat the original setup command.
 
 See the [Codex marketplace guide](https://developers.openai.com/plugins/build/plugins), [Claude Code marketplace guide](https://code.claude.com/docs/en/discover-plugins) and [Skills CLI reference](https://github.com/vercel-labs/skills) for client-specific options.
+
+## Compose with all nine skills
+
+**Night Crossing** is an original eight-bar piece in D minor at 100 BPM. Listen for the synth pluck echoing the handpan, then follow the low synth as the Omnichord chords change.
+
+[Listen to the mix · 22 seconds](https://raw.githubusercontent.com/Pedbip/omnichord-composer/main/previews/night-crossing.mp3) · [Edit the score](skills/omnichord-composer/assets/night-crossing.json) · [Download MIDI](https://raw.githubusercontent.com/Pedbip/omnichord-composer/main/previews/night-crossing.mid) · [Read the arrangement guide](skills/omnichord-composer/references/ensemble.md)
+
+> Write a short cue for handpan, theremin and an OM-84. Let the handpan lead, answer with the theremin and have a Stylophone synth double the handpan. Give me the mix, MIDI and separate tracks.
+
+Omnichord Composer coordinates the session. Each skill plays its own score with its own engine. Use any subset. For a session without an audible harp, set `includeOmnichord` to `false` and keep the guide bars for timing.
+
+| Composer | What you can write | Role in Night Crossing |
+|---|---|---|
+| [Omnichord](https://github.com/Pedbip/omnichord-composer) | Chord buttons, harp sweeps, keys and automatic accompaniment | OM-84 chord changes and strums |
+| [Handpan](https://github.com/Pedbip/handpan-composer) | Tuned fields, strike techniques and ringing metal | Pitched attacks that also trigger the synth |
+| [LIVEN Ambient](https://github.com/Pedbip/liven-ambient-composer) | Moving layers, steps and parameter locks | A sustained pad |
+| [Kaossilator](https://github.com/Pedbip/kaossilator-composer) | KO-1 programs, scales, XY touches and gates | Short L.00 gestures |
+| [Chiptune](https://github.com/Pedbip/chiptune-composer) | Chip and FM patches, patterned figures and bends | High glass accents |
+| [Handmusic](https://github.com/Pedbip/handmusic-composer) | Claps, fingers, footsteps and tabletop percussion | The rhythmic pulse |
+| [Seaboard](https://github.com/Pedbip/seaboard-composer) | Per-note pressure, bends, slides and releases | A soft RISE 2 line |
+| [Theremin](https://github.com/Pedbip/theremin-composer) | Continuous pitch, volume envelopes and vibrato | A floating response |
+| [Stylophone](https://github.com/Pedbip/stylophone-composer) | Stylus melodies and independent or triggered synth voices | Lead, bass and the handpan echo |
+
+Install just the skills you want from their marketplace instructions and use their dependencies in the Omnichord Python environment. Chiptune also needs Node.js 18 or later. To reproduce the complete demo, install all eight companions. In the repository, run the following commands after setup.
+
+```sh
+python compose.py --companions
+python compose.py --score skills/omnichord-composer/assets/night-crossing.json --out output/night --mp3
+python skills/omnichord-composer/scripts/check_ensemble.py output/night
+```
+
+Run the checker with the project environment active. If a companion is missing from discovery, add a trusted path such as `--composer-dir kaossilator=../kaossilator-composer` to the render command. The checker tests the supplied example, including a separate pass through seven synth voices.
+
+**Connect any part to a synth.** A Stylophone track with `"voice":"pluck","followPart":"handpan"` plays the handpan's MIDI attacks and velocities. For drums, add `"triggerNote":38` to play a single bass note. Adjust `triggerGate` in beats. The source keeps its own expressive curves. For Omnichord use `follow` with `root`, `chords`, `plate` or `bass`. Use written bars for independent synth melodies.
+
+**Keep the parts in time.** Omnichord, Stylophone, Theremin and a Handpan part starting at beat zero can share tempo ramps. For other parts, use separate entries on steady stretches or opt into `freeTime` for independent timing. Export a mix, aligned 48 kHz WAV stems, editable JSON, individual MIDI files and a multitrack MIDI file. Assign each part to its own instrument in your DAW. The MIDI file carries performance events and the WAV files preserve the sounds.
 
 ## One song on nine Omnichords
 
@@ -252,25 +288,25 @@ In C major, a sweep begins **C4, E4, G3**. That downward jump to G3 comes from t
 
 ## How the 108 chords work
 
-The panel combines **12 roots with nine chord types**. Each chord places three notes on the strumplate. Here are the software voicings for C. The same intervals apply to every other root.
+The OM-108 panel combines **12 roots with nine chord types**. Each chord places three notes on the strumplate. Press the listed buttons together. In these examples, F is the column immediately to the left of C. The notes show the software voicings for C. The same intervals apply to every other root.
 
-| Symbol | Chord type | Strumplate notes | Musical character |
-|---|---|---|---|
-| `C` | Major | C · E · G | Rest |
-| `Cm` | Minor | C · E♭ · G | Reflection |
-| `C7` | Dominant seventh | C · E · B♭ | Tension pulling toward resolution |
-| `Cmaj7` | Major seventh | C · E · B | Warmth with a little friction |
-| `Cm7` | Minor seventh | C · E♭ · B♭ | Gentle melancholy |
-| `Caug` | Augmented | C · E · G♯ | Instability |
-| `Cdim` | OM-108 diminished | C · E♭ · A | A tense passing chord |
-| `Csus4` | Suspended fourth | C · F · G | Delayed resolution |
-| `Cadd9` | Added ninth | C · D · G | An open sound without the third |
+| Symbol | OM-108 buttons | Chord type | Strumplate notes | Musical character |
+|---|---|---|---|---|
+| `C` | C major | Major | C · E · G | Rest |
+| `Cm` | C minor | Minor | C · E♭ · G | Reflection |
+| `C7` | C seventh | Dominant seventh | C · E · B♭ | Tension pulling toward resolution |
+| `Cmaj7` | C major + C seventh | Major seventh | C · E · B | Warmth with a little friction |
+| `Cm7` | C minor + C seventh | Minor seventh | C · E♭ · B♭ | Gentle melancholy |
+| `Caug` | All three C buttons | Augmented | C · E · G♯ | Instability |
+| `Cdim` | C major + C minor | OM-108 diminished | C · E♭ · A | A tense passing chord |
+| `Csus4` | C major + F seventh | Suspended fourth | C · F · G | Delayed resolution |
+| `Cadd9` | C major + F minor | Added ninth | C · D · G | An open sound without the third |
 
 The OM-108 omits the fifth in seventh chords and treats diminished chords as diminished sevenths without the fifth. That explains the A in `Cdim`. [Chord manual](https://www.suzuki-music.co.jp/manual/om-108_en/OM-108_En/Play_En/Play_En-9.htm) · [Suzuki’s explanation of diminished chords](https://www.suzuki-music.co.jp/support/faq/?child_category=&keyword=&parent_category=&question_id=55236)
 
 For `add9`, the default omits the third based on [an independent tuner check](https://www.reddit.com/r/Omnichord/comments/1ent5wx/the_om108_only_has_96_chords/). The contact order is an estimate. Set `add9` to `no3`, `fifthFirst`, or `no5` to compare the three available layouts.
 
-[All 1,404 chord positions](skills/omnichord-composer/references/strumplate.csv) · [MIDI frequencies for A4 from 434 to 446 Hz](skills/omnichord-composer/references/frequencies.csv)
+[All 108 button combinations, intervals and supported models](skills/omnichord-composer/references/chords.csv) · [All 1,404 chord positions](skills/omnichord-composer/references/strumplate.csv) · [MIDI frequencies for A4 from 434 to 446 Hz](skills/omnichord-composer/references/frequencies.csv)
 
 ## Render from the terminal
 
@@ -311,6 +347,23 @@ Save this as `scene.json` and run `python compose.py --score scene.json --out ou
 ```
 
 Each entry in `sweeps` describes a finger movement. In `[0, 0, 5, 0.5, 0.75]`, the sweep starts on beat zero, crosses contacts 0 through 5 in half a beat, and uses an intensity of 0.75. The two bars take six seconds. The tail adds two seconds for the sound to fade.
+
+## Playing controls
+
+Start with `python compose.py --models` to see the valid controls for your panel. The following recipes use [score fields](skills/omnichord-composer/references/score.md). Each row points to the complete settings and examples.
+
+| What you want to play | How it works |
+|---|---|
+| [A chord by hand](skills/omnichord-composer/references/panel.md) | In `manual` mode set `chord` and a local `press` beat. With `hold` on, leave the next chord out to continue or write `"-"` to release. With hold off, use `chordLength`. |
+| [A strum or a single tap](skills/omnichord-composer/references/omnichord.md) | Each entry in `sweeps` sets the beat, start contact, end contact, spread in beats, strength and optional gate. Try `[0,0,12,0.8,0.7]`. Reverse the contacts to sweep back or use the same number twice for one note. |
+| [Voice layers and pitch](skills/omnichord-composer/references/models.md) | Choose `voice` and balance `main` and `sub`. Adjust `sustain` for the decay and `vibrato` in cents. Tune `a4` from 434 to 446 Hz. Where available, `transpose` shifts chords, plate and bass. Edit keyboard pitches separately. |
+| [Keyboard and overdubs](skills/omnichord-composer/references/score.md) | In `keyboard` mode choose `key` for the melody, `keySub` for its second layer and `octave` for range. Use `studio` to overdub harp and keys. On OM-84 use memory to play melody over stored changes. |
+| [Accompaniment](skills/omnichord-composer/references/models.md) | In `auto` mode choose `rhythm` and `rhythmBank`. Use `sync` to wait for the chord. Lower `bassLevel`, write a `bass` line or use `"bass":[]` for silence. `chordPlus` adds offbeat replies on OM-150, OM-250M and OM-300. |
+| [Drums and breaks](skills/omnichord-composer/references/panel.md) | `kit` selects the sounds. Write `hits` for individual strikes and `fill` for a last-beat variation. On OM-250M and OM-300 use `section` for an intro or ending. `instantOff` stops a synchronized performance and plays a clap in OM-108 keyboard mode. |
+| [Memory and pedals](skills/omnichord-composer/references/om84.md) | Store changes in `memory`. Advance by bar or schedule `pedal` cues within a bar. OM-84 has 51 slots, OM-200M has 80 and OM-250M and OM-300 have 120. |
+| [Timing](skills/omnichord-composer/references/timing.md) | Count quarter notes from zero. Choose `meter`, then steps with `bpm` or `tempoMap` and ramps with `endBpm`. Allow `tail` for release. `seconds` fixes the file endpoint and can cut notes. |
+| [Output and MIDI](skills/omnichord-composer/references/panel.md) | `line` is dry mono, `speaker` models the cabinet and `studio` adds stereo room sound. For a single instrument preview MIDI transmission with `--dry-midi` before selecting an output. |
+| [Design and export sounds](skills/omnichord-composer/references/samples.md) | A `recipe` changes the native synthesis. Use `--make-bank` for reusable WAVs. Rendering needs no imported sample library. |
 
 ## Tempo and OM-84 controls
 

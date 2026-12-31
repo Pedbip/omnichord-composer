@@ -7,10 +7,10 @@
     {
       "name": "omnichord-composer",
       "source": "./",
-      "description": "Compose Omnichord scores, generate sample banks and render WAV, MP3 and MIDI with local Python."
+      "description": "Compose on nine Omnichord models, combine all nine Composer skills and render audio stems, MP3 and MIDI."
     }
   ],
   "metadata": {
-    "description": "Install the Omnichord Composer skill for local music and sample generation."
+    "description": "Install Omnichord Composer for AI-assisted composition, local synthesis and multi-instrument sessions."
   }
 }

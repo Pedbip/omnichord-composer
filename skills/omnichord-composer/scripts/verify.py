@@ -813,3 +813,57 @@ def verify_default_panel():
 
 
 verify_default_panel()
+
+
+def verify_ensemble():
+    import orchestra
+    from tempo import TempoMap
+
+    data = table("chords.csv")
+    assert len(data) == 108 and {d["symbol"] for d in data} == set(rows)
+    for row in data:
+        root, suffix = o.pitch(row["symbol"])
+        assert row["OM-108 buttons"] == o.buttons(
+            next(r for r in o.PANEL_ROOTS if o.pitch(r)[0] == root), suffix
+        )
+        assert row["first three contacts"] == " ".join(o.label(n) for n in rows[row["symbol"]][:3])
+    assert [sum(m in d["panels"].split() for d in data) for m in models.PANELS] == [
+        v["chords"] for v in models.PANELS.values()
+    ]
+    assert o.buttons("C", "sus4") == "C major + F seventh"
+    assert o.buttons("C", "add9") == "C major + F minor"
+    clock = TempoMap({"bpm": 120, "bars": [{}, {"bpm": 60}]})
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "ports.mid"
+        midi = mido.MidiFile(ticks_per_beat=480)
+        for port in [0, 1]:
+            tr = midi.add_track()
+            tr.append(mido.MetaMessage("midi_port", port=port))
+            tr.append(mido.Message("note_on", note=60 + port, time=480))
+            tr.append(mido.Message("note_off", note=60 + port, time=480))
+        midi.save(path)
+        messages = list(orchestra.stream(path, clock, 1.5))
+        assert [msg[:2] for msg in messages] == [(3840, 0), (3840, 1), (4320, 0), (4320, 1)]
+        for voice in orchestra.duet.SYNTHS:
+            track = {"voice": voice, "followPart": "guest", "triggerNote": 48}
+            orchestra.follow_part(track, {"guest": messages}, 2, 4)
+            assert len(track["bars"][1]) == 1 and track["bars"][1][0][1] == "C3"
+        missing = orchestra.locations([f"handpan={tmp}"])
+        assert missing["handpan"] is None
+        try:
+            orchestra.render_group(
+                {"ensemble": {"../escape": {"score": {}}}},
+                Path(tmp) / "unsafe",
+                False,
+                [],
+                o.arrange,
+                o.render,
+            )
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("Unsafe guest ID accepted")
+    print("Verified 108 chord entries, independent MIDI ports and all synth trigger voices.")
+
+
+verify_ensemble()

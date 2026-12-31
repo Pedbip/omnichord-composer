@@ -1,6 +1,8 @@
 # Writing a score
 
-All sounds are synthesized locally. Use [model selection](models.md) for a hardware-oriented score. Add an optional `recipe` object for [sound design](samples.md).
+See [multi-instrument sessions](ensemble.md) for `ensemble`, `includeOmnichord`, `mixLufs` and guest-to-synth routing. List companions with `--companions` and supply trusted locations with `--composer-dir name=path`.
+
+All Omnichord sounds are synthesized locally. `--bank builtin` and `"sampleBank":"builtin"` select the native path. The command line can override `engine` with `--engine v4` and `output` with `--output line`. Use [model selection](models.md) for a hardware-oriented score. Add an optional `recipe` object for [sound design](samples.md).
 
 For music with the Stylophone and synth engine, see the [duet guide](duets.md). This page covers studio mode. See the [panel guide](panel.md) for automatic accompaniment, mono output, sustained contacts, vintage profiles, drums, fills, and MIDI.
 

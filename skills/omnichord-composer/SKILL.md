@@ -1,9 +1,9 @@
 ---
 name: omnichord-composer
-description: Compose, edit and render original Suzuki Omnichord music in Python, or explain how to play and program the instrument. Use for OM-27, OM-36, OM-84, OM-100, OM-200M, OM-150, OM-250M, OM-300 and OM-108 controls, tempo changes and scene sync, rhythm and bass patterns, chord buttons and memory, pedal cues, strumplate gestures, keyboard, timbres, tuning, harmonics, native synthesis and sample export, MIDI routing and Stylophone or synth duets. Supports editable JSON scores and WAV, MP3 and MIDI output.
+description: Compose, edit and render original Suzuki Omnichord music in Python, or explain how to play and program the instrument. Use for OM-27, OM-36, OM-84, OM-100, OM-200M, OM-150, OM-250M, OM-300 and OM-108 controls, tempo changes and scene sync, rhythm and bass patterns, chord buttons and memory, pedal cues, strumplate gestures, keyboard, timbres, tuning, harmonics, native synthesis and sample export, MIDI routing and Stylophone or synth duets. Arrange sessions with Handpan, LIVEN Ambient, Kaossilator, Chiptune, Handmusic, Seaboard, Theremin and Stylophone Composer. Trigger synth voices from any guest and export synchronized stems. Supports editable JSON scores and WAV, MP3 and MIDI output.
 ---
 
-# Omnichord Composer • v4.1.0
+# Omnichord Composer • v4.2.0
 
 For a playing question, identify the model and explain the relevant physical controls and their score equivalents. For a composition, choose the musical gestures and timing that serve the request. Preserve existing score choices when editing. The engine shares controls across models. Distinguish documented panel behavior, reconstructed sounds and software extensions.
 
@@ -24,6 +24,8 @@ For a tour use [Nine Panels](assets/nine-panels.json). Explain when a family sha
 | Melody with or without chords | Use `keyboard` for melody and percussion, `studio` for independent overdubs or OM-84 memory for melody over stored chords. OM-84 `key:0` through `key:19` map to C4–G5. Omni 1 resumes the previous held key. See [score fields](references/score.md). |
 | Rhythm, intro, break or ending | Pick `rhythmBank` for the pattern and `kit` for the sounds. Use `sync:false` to start drums before the chord, `sync:true` to wait. Use `bass` for a written line, `hits` for manual drums and `fill` for a variation. Check [Instant Off and its keyboard exception](references/panel.md#performance-controls). |
 
+For fingering questions use [the complete button chart](references/chords.csv). Check the model column before suggesting a chord. The button combinations refer to the OM-108. Use `--models` for the selected model's roots, suffixes, `keyboardVoices`, rhythm combinations, memory and control limits. Use `chordPlus` for offbeat replies with auto rhythm on OM-150, OM-250M or OM-300. Use `section` for an intro or ending on OM-250M and OM-300. Shape keyboard layers with `keySub` and set `vibrato` globally or per bar for the plate and keys.
+
 For a classic cue, consider the 84 OM-84 chords, including the combined rows for sevenths, diminished and augmented chords. The OM-108 selection adds sus4 and add9 for 108 choices. Use [the 13-contact table](references/strumplate.csv) for pitches in playing order and [the tuning table](references/frequencies.csv) for Hz. `transpose` moves the harmony, plate and bass by −6 to +6 semitones. Transpose the written melody separately. `octave` shifts the keyboard. Integer `a4` from 434 to 446 Hz tunes audio.
 
 ## Plan time before writing notes
@@ -41,6 +43,15 @@ For a classic cue, consider the 84 OM-84 chords, including the combined rows for
 - **Timbre and space.** Choose `line` for dry mono, `speaker` for cabinet simulation or `studio` for stereo room sound. Performance `mode` and audio `output` are independent. See [spectrum measurements](references/spectrum.csv) and [the signal path](references/fidelity.md#what-actually-plays).
 - **MIDI.** See [routing, clock and control changes](references/panel.md#midi). Preset 0 exports editable parts. Use `--dry-midi` for a transmission preview on a solo score. Open `--port` or `--pedal-in` only for a requested, named device. Pedal capture precedes rendering. MIDI carries note events and timing, with approximate GM sounds.
 - **Stylophone and synths.** Read [the duet guide](references/duets.md) and [Signal Lights](assets/signal-lights.json). Keep one tempo map. A synth can follow `chords`, `root`, `plate` or `bass` without a stylus track. Check the mix, two stems and combined MIDI. Use `--export-stylophone` for score exchange or `--stylophone-score` to import. Keep the tempo sidecar with variable-speed exports.
+
+## Compose across the nine skills
+
+For a multi-instrument cue, read [the ensemble guide](references/ensemble.md) and [Night Crossing](assets/night-crossing.json). For only Omnichord and Stylophone, use the duet workflow above.
+
+1. Run `python scripts/omni.py --companions`. Resolve any missing trusted installation with `--composer-dir name=path`. Read the partner's own skill, score examples and sound catalog before selecting a model, patch, gesture or range. Use only the requested players.
+2. Plan the form, tempo, meter, tuning and ending once. Give each part a role and leave space for the next phrase. Preserve each native score inside `ensemble`. Keep `stylophone` at the root. For other instruments without audible Omnichord use `includeOmnichord:false` and keep the guide bars.
+3. To double a partner, set `followPart` on a Stylophone synth track to the guest ID. Choose a pitched or fixed-note trigger and gate. Keep pitch curves on the source. For a changing tempo check the guide's clock support before writing long parts. Split fixed-tempo passages or choose deliberate free timing.
+4. Render offline to a new directory. Check `manifest.json`, actual entries, shared ending, levels, port separation and the mix against the stems. Include source credits when generated. Use `python scripts/check_ensemble.py output/night` on the supplied nine-player demo.
 
 ## Render and check
 

@@ -240,6 +240,25 @@ def plate(symbol, transpose=0, add9="no3"):
     return [tones[i % 3] + 12 * (i // 3) for i in range(13)]
 
 
+PANEL_ROOTS = ["Db", "Ab", "Eb", "Bb", "F", "C", "G", "D", "A", "E", "B", "F#"]
+
+
+def buttons(root, quality):
+    """OM-108 combinations. The adjacent column is a fourth above the root."""
+    left = PANEL_ROOTS[PANEL_ROOTS.index(root) - 1]
+    return {
+        "": f"{root} major",
+        "m": f"{root} minor",
+        "7": f"{root} seventh",
+        "maj7": f"{root} major + {root} seventh",
+        "m7": f"{root} minor + {root} seventh",
+        "aug": f"{root} major + {root} minor + {root} seventh",
+        "dim": f"{root} major + {root} minor",
+        "sus4": f"{root} major + {left} seventh",
+        "add9": f"{root} major + {left} minor",
+    }[quality]
+
+
 def tables(dest):
     dest.mkdir(parents=True, exist_ok=True)
     with (dest / "frequencies.csv").open("w", encoding="utf-8-sig", newline="") as f:
@@ -247,10 +266,33 @@ def tables(dest):
         w.writerow(["MIDI", "note"] + [f"A4_{a}_Hz" for a in range(434, 447)])
         for n in range(128):
             w.writerow([n, label(n)] + [f"{freq(n, a):.5f}" for a in range(434, 447)])
+    with (dest / "chords.csv").open("w", encoding="utf-8-sig", newline="") as f:
+        w = csv.writer(f, delimiter=";")
+        w.writerow(
+            ["symbol", "OM-108 buttons", "intervals", "first three contacts", "panels", "voicing"]
+        )
+        for root in PANEL_ROOTS:
+            for suffix, intervals in SHAPES.items():
+                symbol = root + suffix
+                names = [
+                    m
+                    for m, v in models.PANELS.items()
+                    if models.ROOTS[pitch(root)[0] % 12] in v["roots"] and suffix in v["qualities"]
+                ]
+                w.writerow(
+                    [
+                        symbol,
+                        buttons(root, suffix),
+                        " ".join(map(str, intervals)),
+                        " ".join(map(label, plate(symbol)[:3])),
+                        " ".join(names),
+                        "estimated no3" if suffix == "add9" else "calculated",
+                    ]
+                )
     with (dest / "strumplate.csv").open("w", encoding="utf-8-sig", newline="") as f:
         w = csv.writer(f, delimiter=";")
         w.writerow(["chord", "position_0_12", "note", "MIDI", "Hz_A440", "model"])
-        for root in ["Db", "Ab", "Eb", "Bb", "F", "C", "G", "D", "A", "E", "B", "F#"]:
+        for root in PANEL_ROOTS:
             for shape in SHAPES:
                 for i, n in enumerate(plate(root + shape)):
                     w.writerow(
@@ -1058,6 +1100,14 @@ if __name__ == "__main__":
     group = p.add_mutually_exclusive_group(required=True)
     group.add_argument("--score", type=Path)
     group.add_argument("--demo", action="store_true")
+    group.add_argument("--companions", action="store_true", help="List companion skill paths")
+    p.add_argument(
+        "--composer-dir",
+        action="append",
+        default=[],
+        metavar="NAME=PATH",
+        help="Trusted companion checkout or skill, repeat for each",
+    )
     group.add_argument("--tables", action="store_true")
     group.add_argument(
         "--models",
@@ -1116,6 +1166,13 @@ if __name__ == "__main__":
     a = p.parse_args()
     if a.panel_only is not None and not (a.score or a.demo):
         p.error("Use --creative or --panel-only with --score or --demo")
+    if a.stylophone_dir:
+        a.composer_dir.append(f"stylophone={a.stylophone_dir}")
+    if a.companions:
+        import orchestra
+
+        print(json.dumps(orchestra.locations(a.composer_dir), default=str, indent=2))
+        sys.exit()
     if a.models:
         print(json.dumps(models.PANELS, indent=2))
         sys.exit()
@@ -1135,6 +1192,12 @@ if __name__ == "__main__":
             score["panelOnly"] = a.panel_only
             for bar in score["bars"]:
                 bar.pop("panelOnly", None)
+        if "ensemble" not in score and a.composer_dir and not a.stylophone_dir:
+            p.error("Use --composer-dir with an ensemble score or --companions")
+        if "ensemble" in score and (
+            a.pedal_in or a.port or a.dry_midi or a.ir or a.export_stylophone
+        ):
+            p.error("Use offline ensemble output without live MIDI, IR or score-only export")
         if a.pedal_in:
             import pedal
 
@@ -1171,7 +1234,11 @@ if __name__ == "__main__":
                     for bar, point in zip(score["bars"], grid["bars"]):
                         bar.update({k: point[k] for k in ("bpm", "endBpm") if k in point})
         try:
-            if "stylophone" in score:
+            if "ensemble" in score:
+                import orchestra
+
+                orchestra.render_group(score, a.out, a.mp3, a.composer_dir, arrange, render)
+            elif "stylophone" in score:
                 from duet import render_duet
 
                 if a.port or a.dry_midi:
@@ -1182,7 +1249,7 @@ if __name__ == "__main__":
                 if a.export_stylophone or a.stylophone_dir or "duetMix" in score:
                     p.error("A duet requires a stylophone block or --stylophone-score")
                 render(score, a.out, a.mp3)
-        except models.PanelError as exc:
+        except (ValueError, FileNotFoundError, FileExistsError) as exc:
             p.error(str(exc))
         if a.dry_midi or a.port:
             ev, duration = arrange(score)

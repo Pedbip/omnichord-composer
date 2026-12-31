@@ -10,6 +10,10 @@ For sound, chord, or composition requests in this repository, read [the skill](s
 4. Render with `python compose.py --score output/scene.json --out output/scene --mp3`. The score stores the events. The seed controls subtle performance variations. Changing it alone leaves the composition intact.
 5. Check the exported files, actual duration, final release, edit points, and peak. Share the audio, MIDI, and JSON. Keep dense sweeps away from spoken lines.
 
+## Multi-instrument sessions
+
+For combinations of Handpan, LIVEN Ambient, Kaossilator, Chiptune, Handmusic, Seaboard, Theremin, Stylophone and Omnichord, read the [ensemble guide](skills/omnichord-composer/references/ensemble.md). Run `python compose.py --companions` and read the selected engines' own instructions. Keep native scores, one bar plan and a clear lead for each phrase. Route any guest's attacks to a Stylophone synth with `followPart`. Preserve the shared MIDI ports, audio stems and credits. Check tempo compatibility before committing to a ramp. See [Night Crossing](skills/omnichord-composer/assets/night-crossing.json).
+
 ## Stylophone and synth collaboration
 
 Read the [duet guide](skills/omnichord-composer/references/duets.md) and [example](skills/omnichord-composer/assets/signal-lights.json) for joint cues. Keep one tempo map, meter, tuning and ending. Use synth followers to avoid rewriting changed chords, and hand-write independent stylus phrases. Deliver the joint JSON, mix, two stems, combined MIDI and expanded partner score. Use a trusted installed companion or specify its checkout with `--stylophone-dir`. An absent companion still permits score export with `--export-stylophone`.

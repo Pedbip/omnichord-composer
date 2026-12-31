@@ -1,5 +1,7 @@
 # Compose with Stylophone and synths
 
+For a synth triggered by another Composer skill, see [ensemble routing](ensemble.md). Set `followPart` to the guest ID instead of `follow`. Available synth voices are `cross`, `pad`, `sub`, `arp`, `pluck`, `saw` and `blip`. The stylus voices are `classic`, `bass` and `lead`.
+
 An Omnichord score can include a `stylophone` object or load a separate Stylophone Composer JSON file. The partner engine renders the stylus and synths. The Omnichord engine coordinates timing, exports the notes and combines the recordings offline. Neither engine requires a virtual MIDI cable, a DAW, a connected instrument or a live MIDI port.
 
 ## First session

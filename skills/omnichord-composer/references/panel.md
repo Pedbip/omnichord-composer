@@ -11,7 +11,7 @@ Program the panel by bar and by event in the JSON score. The skill renders the p
 | `hold` | Defaults to true. In manual and auto, omit the next chord to retain the current one. Use `"chord":"-"` to clear it. When false, `chordLength` gives the key hold time in beats and defaults to 1 |
 | `press` | Local beat of the new chord. Default zero. When delaying the chord, keep earlier beats clear of sweeps. Use one explicit chord per bar or [memory and pedal cues](om84.md#memory-buttons-and-pedal) to change several times |
 | `sync` | False starts the beat immediately, even without a chord. True waits for a chord attack and carries the groove into the next bar. Disabled in keyboard mode |
-| `instantOff` | Local stop time. In sync mode this silences the performance and clears the held chord. OM-84 chord modes also stop with direct rhythm start. In keyboard mode it triggers claps. Use line output to avoid a room tail |
+| `instantOff` | Local stop time. In sync mode this silences the performance and clears the held chord. OM-84 chord modes also stop with direct rhythm start. In OM-108 keyboard mode it triggers a clap. Use line output to avoid a room tail |
 | `sweeps` | Write gestures explicitly in manual and auto modes. An optional sixth value sets contact duration in beats. Try `[0,2,2,0,0.8,2]` |
 | `voice`, `key` | In keyboard mode, key defaults to voice except on the OM-84, which defaults to `omni1`, and on OM-250M and OM-300, which default to `organ`. Omit sweeps. Hold one key while tapping another in Omni 1 to hear the previous note resume. Notes may cross bars |
 | `add9` | Global. `no3` uses degrees 1, 2, 5. `fifthFirst` uses 1, 5, 2. `no5` restores version 1’s 1, 3, 2. Contact order is estimated |
@@ -19,7 +19,7 @@ Program the panel by bar and by event in the JSON score. The skill renders the p
 | `hits` | List of `[beat, MIDI drum number, intensity]`. An optional fourth value holds the contact for that many beats, repeating in eighth notes while the rhythm runs |
 | `fill` | True adds a fill on the last beat. `bassLevel` sets automatic bass gain. Write `bass` in auto mode to override it or `"bass":[]` to mute it |
 | `memory` | 51 slots on OM-84, 80 on OM-200M and 120 on OM-250M or OM-300. Use automatic bar advance or [pedal cues](om84.md#memory-buttons-and-pedal) |
-| `vibrato` | Global depth in cents, default zero. Try 8–18 cents at 5.1 Hz |
+| `vibrato` | Global or per-bar depth in cents on the plate and keyboard layers. Default zero. True selects 12 cents. Try 8–18 cents at 5.1 Hz |
 
 Use [the timing guide](timing.md) for the relationship between tempo, beat positions, gates, rhythm cycles and real seconds. In manual and auto modes, layer `melody` over the OM-84 by using `memory`. For pedal playback keep `hold:true` and omit `press`, `chord` and `chordLength` throughout the score.
 
@@ -43,7 +43,7 @@ See [the nine models](models.md) for the sound circuits, keyboard options and `p
 
 The [ten modern selectors](score.md#where-controls-belong) and `om27 om84 strings marimba steeldrum flute brass jazzorgan chimes synth` form the 20 plate choices. Independent `key` choices also include `trumpet harmonica electricbass humanvoice calliope`. Internal sample names like `pulse` and `steady` belong to [sample generation](samples.md). A profile name such as `om108` selects a model, not a voice.
 
-In addition to the ten modern rhythms, use `rock3 march blues jazz latin samba bluegrass foxtrot tango` in 4/4. Use `rhythmBank:"studio"` for studio arrangements. For styles outside the selected panel, also use `"panelOnly": false`. OM-36 and OM-84 default to [reconstructed panel rhythms](om84.md#rhythm-bank) and enables sync by default in auto mode. Fills and kit changes work across profiles.
+In addition to the ten modern rhythms, use `rock3 march blues jazz latin samba bluegrass foxtrot tango` in 4/4. Use `rhythmBank:"studio"` for studio arrangements. For styles outside the selected panel, also use `"panelOnly": false`. OM-36 and OM-84 default to [reconstructed panel rhythms](om84.md#rhythm-bank) and enable sync by default in auto mode. Fills and kit changes work across profiles.
 
 ## MIDI
 

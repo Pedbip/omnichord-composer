@@ -2,7 +2,7 @@
 
 The library covers the nine OM models on [Suzuki’s timeline](https://www.suzuki-music.co.jp/special/omnichord_om-108/en/index.html). Color editions use their parent panel. The PC-27, OH Organettes and QC-1 QChord belong to other product lines.
 
-Run `python scripts/omni.py --models` for the exact selector names, rhythm choices, chord roots, suffixes, memory limits, keyboard options and physical MIDI output flags. Use `model` globally or per bar. Case and hyphens are optional. See [Nine Panels](../assets/nine-panels.json) for a tour.
+Run `python scripts/omni.py --models` for the exact selector names, rhythm choices, chord roots, suffixes, memory limits, keyboard options (`keyboardVoices`) and physical MIDI output flags. Use `model` globally or per bar. Case and hyphens are optional. See [Nine Panels](../assets/nine-panels.json) for a tour.
 
 ```json
 {
